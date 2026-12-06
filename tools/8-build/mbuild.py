@@ -151,7 +151,29 @@ def passed_values(text):
                 out.add(v)                              # stored to memory, not to a local
             elif re.match(r'\s*\*', line):
                 out.add(v)
+            else:
+                kept = re.match(r'\s*([A-Za-z_]\w*)\s*=', line)
+                if kept and after.startswith(';') and _local_handed_on(text[m.end():], kept.group(1)):
+                    out.add(v)                          # kept in a local that is handed on afterwards
     return out
+
+
+def _local_handed_on(rest, name):
+    """True when the local, set just before rest, is an argument of a call, stored to memory or returned later in the same function
+    (up to its closing brace) before it is set again. Read in the order of the text: a branch that sets it again ends the search."""
+    end = re.search(r'^\}', rest, re.M)
+    rest = rest[:end.start()] if end else rest
+    again = re.search(r'(?<![\w.>])%s\s*=(?!=)' % name, rest)
+    rest = rest[:again.start()] if again else rest
+    cast = r'(?:\(\s*(?:unsigned\s+)?\w+\s*\**\s*\)\s*)*'
+    use = r'(?<![\w.>])%s(?!\w)' % name
+    for m in re.finditer(r'([A-Za-z_]\w*)\s*\(([^;{}]*)\)\s*;', rest):      # a call: the local alone as one of its arguments
+        if m.group(1) not in ('if', 'while', 'for', 'switch', 'sizeof') and \
+                re.search(r'(?:^|,)\s*%s%s\s*(?:,|$)' % (cast, use), m.group(2)):
+            return True
+    if re.search(r'(?:^\s*\*[^;=]*|->\s*\w+\s*|\]\s*)=\s*%s%s\s*;' % (cast, use), rest, re.M):
+        return True
+    return bool(re.search(r'\breturn\s*%s%s\s*;' % (cast, use), rest))
 
 
 def unlisted_entries(values, half, decode, reach=0x200):
@@ -617,6 +639,53 @@ def pool_items(B, F, end):
     return items
 
 
+def gap_pool_items(B, F, end):
+    """(name, reading instruction, pool address) of every pc-relative load in code no listed entry covers: a routine reached only
+    through a pointer table or an address handed on. It stays as bytes and moves with its piece, and its constant can lie past a
+    listed entry: a unit cut there and padded apart makes the load read the padding (a call to address 0, and the machine resets)."""
+    import boundaries
+    listed = sorted(a for a, s, n in F)
+    spans = sorted((a, a + s) for a, s, n in F)
+    first = [a for a, e in spans]
+
+    def covered(x):
+        i = bisect.bisect_right(first, x) - 1
+        return i >= 0 and x < spans[i][1]
+    roots = set(boundaries.discover())
+    roots = {(r & 0x1FFFFFFF) | 0x0C000000 for r in roots}
+    items, done = [], set()
+    for r in sorted(roots):
+        if r & 1 or not B.BASE <= r < end or covered(r) or r in done:
+            continue
+        try:
+            _e, seen, flags = B.reach(r, tails=set(listed), funcs=set(listed) | roots)
+        except Exception:
+            continue
+        if flags & {'wild', 'off', 'back'}:                      # words that are no code
+            continue
+        done |= seen
+        name = 'unlisted code at %08X' % r
+        for x in sorted(seen):
+            if covered(x) or x >= end:
+                continue
+            w = B.word(x)
+            if w >> 12 == 0xD or w >> 8 == 0xC7:
+                items.append((name, x, ((x + 4) & ~3) + 4 * (w & 0xFF)))
+            elif w >> 12 == 0x9:
+                items.append((name, x, x + 4 + 2 * (w & 0xFF)))
+    return items
+
+
+def tie_reads(groups, items, piece):
+    """groups (the piece indexes where a unit may start) without those between a load of items and its constant."""
+    out = sorted(groups)
+    for _n, x, p in items:
+        lo, hi = sorted((piece(x), piece(p)))
+        if lo != hi:
+            out = [g for g in out if not lo < g <= hi]
+    return out
+
+
 def map_symbols(path):
     out = {}
     for m in re.finditer(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa-f]{8})', open(path, errors='replace').read()):
@@ -729,10 +798,13 @@ def main():
         lo_, hi_ = min(lo_, piece(p_)), max(hi_, piece(p_))       # 0C0E62CA -> quick_strcpy1: groups split, the braf landed 0x1DC0 short)
         if end > t_ >= B.BASE:
             G = [g_ for g_ in G if not lo_ < g_ <= hi_]
+    loose = [i_ for i_ in gap_pool_items(B, F, end) if B.BASE <= i_[2] < end]     # unlisted code and the constants it reads
+    G = tie_reads(G, loose, piece)
     gstart = sorted(G)
     if MIXED:          # a copy may hold pieces without C: it is tied by pools only (a bsr out of it goes through a veneer), plus the conditional branches
         gstart_c = sorted(movecheck.groups(starts, listed, [(a, s) for a, s, n in F], B.word, pools, end, stay=game[0] if game else None,
                                            pool32=lambda a: struct.unpack_from('<i', B.BIN, a - B.BASE)[0], bsr_ties=False))
+        gstart_c = tie_reads(gstart_c, loose, piece)
         gix_c = lambda i: bisect.bisect_right(gstart_c, i) - 1
         ties = cond_ties([(a, s) for a, s, n in F], B.word, pools, end, starts[0], lambda a: gix_c(piece(a)))
     else:
@@ -1178,7 +1250,7 @@ def main():
             len(wrong), '; '.join('%s at %08X reaches %08X, wanted %08X' % w for w in wrong[:4])))
         sys.exit(1)
     say('distance branches: all reach what they reached in the original')
-    far = [(n, x, p) for n, x, p in pool_items(B, F, end) if piece(x) != piece(p) and None not in (bsym(x), bsym(p))
+    far = [(n, x, p) for n, x, p in pool_items(B, F, end) + loose if piece(x) != piece(p) and None not in (bsym(x), bsym(p))
            and bsym(p) - bsym(x) != p - x]
     if far:                                    # a pool read across pieces whose distance changed reads another word (psgSetState, 2026-11-01)
         say('[ERROR] %d pool reads across pieces read another place than in the original, e.g. %s' % (
@@ -1190,6 +1262,12 @@ def main():
         os.path.getsize(OUT + '/game.bin'), len(B.BIN), hi, fixed, fit_text(hi, fixed)))
     if hi >= fixed:
         sys.exit(1)
+    try:                                        # last: the payload goes after everything the checks above read
+        import gen_dbg_patch as dbg_patch       # this game's copy: PROMPT_serial_debug.md writes it
+    except ImportError:
+        import dbg_patch_template as dbg_patch  # none yet: SERIAL_DEBUG=1 stops and says what to run
+    if dbg_patch.wanted():
+        say(dbg_patch.apply(OUT + '/game.bin', OUT + '/game.map'))
 
 
 def keep_escapes(items, keep, mirror=lambda a: a):

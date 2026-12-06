@@ -75,6 +75,8 @@ models.txt (curated rules, one per line, `#` comments, `_` is a space in labels)
   segmentset <model file> <n> <set>             every model of the file inside segment n of a container (a table of (offset, size) 32-bit
                                                 pairs at the start of the file) takes texture set <set>: it looks its texture numbers up in
                                                 the [textures] rows of that set, not the file's own (a file with a texture list in each segment)
+  modelset <model file> <offset hex> <set>      the model at that offset of the file takes texture set <set> (a file whose models each
+                                                have a texture list of their own, with nothing in the file's layout to tell which)
   fileparts <group> <sub> file=<model file> models=<addr>:<n> bones=<addr> parents=<addr>:<root> [extra=<models addr>:<n>:<vec addr>:<links addr>] [mot=<motion file>]
                                                 a character whose parts are models of one file, placed in bind pose with no motion: models is
                                                 an array of n offsets into the file in the executable (hex address; bone i carries model i),
@@ -460,6 +462,106 @@ def find_object_trees(data):
         if models:
             out.append((o, nodes, radius))
     return out, base
+
+
+OFFSET_TREE_REACH = 4 << 20       # a link of an offset-linked tree is looked for this far around its object
+OFFSET_TREE_STARTS = 256          # the most containers of offset-linked trees taken from one stretch
+
+
+def find_offset_trees(data):
+    """[(offset of the root object, objects, radius, container start)] for every tree of Ninja objects whose links are
+    offsets from the start of a container inside the file (an archive entry the game loads anywhere and turns into
+    addresses itself), with no knowledge of the container: the same objects and models as find_object_trees, a link a
+    multiple of 4 inside the file. Where each container starts is found by voting, as the load address is there: a child or
+    sibling offset of a plausible object, taken from the place of another plausible object, is a start; every start with 3
+    votes or more that holds a tree of two objects or more whose models are valid under it is a container, which ends where
+    the next one starts."""
+    n = len(data) // 4
+    if n < 16:
+        return []
+    w = struct.unpack("<%dI" % n, data[:n * 4])
+    size = len(data)
+
+    def link(v):
+        return v == 0 or (v & 3 == 0 and 0x10 <= v < size)
+
+    def num(v):
+        return 0x3A800000 <= v <= 0x447A0000
+
+    cand, empty = [], []
+    for i in range(n - 12):
+        if w[i] > 0x3FF or not (link(w[i + 1]) and link(w[i + 11]) and link(w[i + 12])):
+            continue
+        if not (num(w[i + 8]) and num(w[i + 9]) and num(w[i + 10])):
+            continue
+        if any(w[i + k] & 0x7F800000 == 0x7F800000 for k in (2, 3, 4)):
+            continue
+        if w[i + 1] or w[i + 11] or w[i + 12]:
+            cand.append(i * 4)
+        else:
+            empty.append(i * 4)
+    if len(cand) < 2:
+        return []
+    places = sorted(cand + empty)
+    votes = collections.Counter()
+    for o in cand:
+        lo, hi = bisect.bisect_left(places, o - OFFSET_TREE_REACH), bisect.bisect_right(places, o + OFFSET_TREE_REACH)
+        for ptr in (w[o // 4 + 11], w[o // 4 + 12]):
+            if ptr:
+                for o2 in places[lo:hi]:
+                    b = o2 - ptr
+                    if 0 <= b <= o and b & 3 == 0:
+                        votes[b] += 1
+    def under(start, end):
+        """the trees among the objects of [start, end) when the container starts at start"""
+        good = {}
+        for o in cand[bisect.bisect_left(cand, start):bisect.bisect_left(cand, end)]:
+            m = w[o // 4 + 1]
+            if m == 0 or model_radius(data, m + start, -start) is not None:
+                good[o] = (m, w[o // 4 + 11], w[o // 4 + 12])
+        for o in empty[bisect.bisect_left(empty, start):bisect.bisect_left(empty, end)]:
+            good[o] = (0, 0, 0)
+        changed = True
+        while changed:
+            changed = False
+            for o, (m, ch, sb) in list(good.items()):
+                if (ch and ch + start not in good) or (sb and sb + start not in good):
+                    del good[o]
+                    changed = True
+        referenced = set()
+        for o, (m, ch, sb) in good.items():
+            for ptr in (ch, sb):
+                if ptr:
+                    referenced.add(ptr + start)
+        found = []
+        for o in sorted(good):
+            if o in referenced:
+                continue
+            nodes, todo, seen, radius, models = 0, [o], set(), 0.0, 0
+            while todo:
+                x = todo.pop()
+                if x in seen:
+                    continue
+                seen.add(x)
+                m, ch, sb = good[x]
+                nodes += 1
+                if m:
+                    models += 1
+                    radius = max(radius, model_radius(data, m + start, -start))
+                for ptr in (ch, sb):
+                    if ptr:
+                        todo.append(ptr + start)
+            if models and nodes >= 2:
+                found.append((o, nodes, radius, start))
+        return found
+
+    # two containers of the same layout: the objects of the second are valid under the first one's start too (their links
+    # land on the first one's objects). So a container ends where the next one that holds trees starts
+    starts = sorted(b for b, count in votes.most_common(OFFSET_TREE_STARTS) if count >= 3 and under(b, size))
+    out = []
+    for k, start in enumerate(starts):
+        out += under(start, starts[k + 1] if k + 1 < len(starts) else size)
+    return sorted(out)
 
 
 PRESSED = b"PRESSED"
@@ -864,6 +966,8 @@ class ModelScan(object):
         trees, base = find_object_trees(data)
         for off, objs, radius in trees:
             self.trees.setdefault(start + off, (start + off, objs, radius, base - start))
+        for off, objs, radius, at in find_offset_trees(data):   # links counted from a container's start: the file's first byte
+            self.trees.setdefault(start + off, (start + off, objs, radius, -(start + at)))   # is that far below address 0
         for off, nbytes, objs, radius, names in find_ninja(data):
             self.ninja.setdefault(start + off, (start + off, nbytes, objs, radius, names))
         for x in find_motions(data):
@@ -1592,6 +1696,16 @@ def record_parts(rules, disc, models):
             bones.append([rig, sub, str(i), str(parent) if parent >= 0 and parent in world else "", label if m is not None else "",
                           "%.5f" % off[0], "%.5f" % off[1], "%.5f" % off[2]])
     return rows, rigs, bones
+
+
+def model_sets(rules, models):
+    """The `modelset` rules: modelset <file> <offset hex> <set>: the model at that offset of the file takes texture set <set>, so it
+    looks its texture numbers up in the rows of that set."""
+    want = dict(((r[1].upper(), int(r[2], 16)), r[3]) for r in rules if r[0] == "modelset" and len(r) >= 4)
+    for m in models:
+        name = want.get((m["file"].upper(), m["offset"]))
+        if name is not None:
+            m["texset"] = name
 
 
 def segment_sets(rules, disc, models):
@@ -2428,6 +2542,7 @@ def main():
     fplaced, frigs, fbones, fmbones, fposes = file_parts(rules, exe, base, models)
     rplaced, rrigs, rbones = record_parts(rules, disc, models)
     segment_sets(rules, disc, models)
+    model_sets(rules, models)
     fplaced, frigs, fbones = fplaced + rplaced, frigs + rrigs, fbones + rbones
     placed = assemble(rules, disc, ptr_at, models, by_addr, char_parts, exe, base) + fplaced
     rigs, bones = bone_rigs(rules, exe, base, slots_by_group)

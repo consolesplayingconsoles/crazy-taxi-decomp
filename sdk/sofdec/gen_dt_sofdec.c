@@ -15,7 +15,6 @@ int nlMvSetShadowObjPutPol(int);
 int nlMvNotShadowObjPutPol(int);
 int nlsndSeqRequest(void);
 int Sound_Request(int, int);
-int adxf_ChkPrmGfr(int);
 extern float getNearLineIndex();
 int kmiCopyFromFrameBuffer(int, int, int);
 int kmtex_GetTextureLevel(int, int);
@@ -25,7 +24,6 @@ int nlObjPutSetVtxColorMode(int);
 int nlSprPut(int);
 int kmtex_ConvertSmallVQFromMem(int a4, int a5, int a6, int a7);
 int lcdSetData(int a4, int a5, int a6, int a7, int a8);
-int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
 int nd_StartWait_PutMessage(void);
 int menuCursor(int a4, int a5, int a6);
 int nlMvObjPutSub(int a4, int a5);
@@ -43,140 +41,101 @@ struct o24_float { char p[0x24]; float v; };
 struct o4_int { char p[0x4]; int v; };
 
 
+struct o4C_uint { char p[0x4C]; unsigned int v; };
+struct o71_uchar { char p[0x71]; unsigned char v; };
+int ADXCRS_Lock(void);
+int ADXCRS_Unlock(void);
+int ADXERR_CallErrFunc(int, int, int, int, int);
+int ADXSJD_SetInSj(int, int);
+int ADXSJD_Start(int);
+int ADXSTMF_Create(int, int, int, int);
+int ADXSTM_Tell(int);
+int ADXT_Stop(int);
+int SJ_SplitChunk(int, int, int, int);
+int adxf_ChkPrmGfr(int, int);
+int gdFsOpenRange(int, int);
+int gdFsSeek(int, int, int);
+int memset(int, int, int);
+int strncpy(int, int, int);
+int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
+int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
+int ADXT_StartSj(int a4, int a5, int a6, int a7);
+int adxt_start_sj(int a4, int a5, int a6, int a7);
+int ADXSTM_OpenRange(int a4, int a5, int a6);
+int ADXSTM_Seek(int a4, int a5);
+
 int ADXF_GetFileRange(int a4, int a5, int a6, int a7)
 {
-    int t0;
-    int t1;
-    int t2;
-    int t3;
-    int t4;
-    int t5;
-    int t6;
-    int t7;
-    int t8;
-    int t9;
-    int t10;
-    int t11;
-    int t12;
-    int t13;
-    int t15;
-    int t16;
-    int t17;
-    int t18;
-    int t19;
-    int t22;
-    int t29;
-    int t30;
-    int t31;
-    int t14;
+    register int t3;
+    register int t7;
+    register int t2;
+    register int t0;
+    register int t1;
+    register int t5;
+    register int t6;
+    register int t4;
 
-    t0 = adxf_ChkPrmGfr(a4);
-    if ((int)t0 < 0) {
-        *(unsigned int *)((a6 + 0x0)) = 0xFFFFFFFF;
-        *(unsigned int *)((a7 + 0x0)) = 0xFFFFFFFF;
-    } else {
-        t1 = *(int *)(((a4 << 2) + 0xC2B9F38));
+    t1 = adxf_ChkPrmGfr(a4, a5);
+    if ((int)t1 >= 0) {
+        t2 = (*(int *)(((a4 << 2) + 0xC2B9F38)));
+        t3 = t0;
         for (;;) {
-            t2 = *(int *)((t1 + 0x0));
-            if (t2 == 0) {
-                t3 = *(short *)(((t1 + 0x14) + 0x0));
+            if ((*(int *)((t2 + 0x0))) == 0) {
+                t3 = t2;
+                t3 = (t3 + 0x14);
+                t0 = *(short *)((t3 + 0x0));
+                t4 = t3;
+                t3 = 0x0;
                 if ((int)a5 > 0) {
-                    t4 = (0x0 + ((t1 + 0x14) + 0x2));
-                    t5 = 0x0;
-                    t6 = (unsigned short)t3;
+                    t5 = (0x0 + (t4 + 0x2));
+                    t6 = (unsigned short)t0;
                     for (;;) {
-                        t7 = *(short *)((t4 + 0x0));
-                        t4 = (t4 + 0x2);
-                        t5 = (t5 + 0x1);
-                        t6 = (t6 + (unsigned short)t7);
-                        if ((int)t5 >= (int)a5) {
+                        t7 = *(short *)((t5 + 0x0));
+                        t5 = (t5 + 0x2);
+                        t3 = (t3 + 0x1);
+                        t7 = (unsigned short)t7;
+                        t6 = (t6 + t7);
+                        if ((int)t3 >= (int)a5) {
                             break;
                         }
                     }
-                    t8 = *(int *)((t1 + 0x8));
-                    *(unsigned int *)((a6 + 0x0)) = (t6 + t8);
-                    t9 = *(short *)((((t1 + 0x14) + 0x2) + (a5 << 1)));
-                    *(unsigned int *)((a7 + 0x0)) = (unsigned short)t9;
-                    return t0;
+                    t7 = (*(int *)((t2 + 0x8)));
+                    *(unsigned int *)((a6 + 0x0)) = (t6 + t7);
+                } else {
+                    t7 = (*(int *)((t2 + 0x8)));
+                    *(unsigned int *)((a6 + 0x0)) = ((unsigned short)t0 + t7);
                 }
-                t10 = *(int *)((t1 + 0x8));
-                *(unsigned int *)((a6 + 0x0)) = ((unsigned short)t3 + t10);
-                t11 = *(short *)((((t1 + 0x14) + 0x2) + (a5 << 1)));
-                *(unsigned int *)((a7 + 0x0)) = (unsigned short)t11;
-                return t0;
+                t7 = (*(short *)(((t4 + 0x2) + (a5 << 1))));
+                t7 = (unsigned short)t7;
+                *(unsigned int *)((a7 + 0x0)) = t7;
+                return t1;
             }
-            t12 = (t1 + 0x14);
-            t13 = t2;
-            t15 = t1;
-            t16 = a5;
-            t17 = 0x0;
+            t0 = 0x0;
             for (;;) {
-                t18 = *(short *)((t15 + 0x10));
-                if ((int)t17 >= (int)(unsigned short)t18) {
-                    t19 = *(int *)((t15 + 0x0));
-                    t15 = t19;
-                    t13 = *(int *)((t15 + 0x0));
-                    if (t13 == 0) {
-                        t16 = t15;
-                        t16 = (t16 + 0x14);
-                        t17 = *(short *)((t16 + 0x0));
-                        t12 = t16;
-                        t16 = 0x0;
-                        t17 = (unsigned short)t17;
-                        t12 = (t12 + 0x2);
-                        if ((int)a5 > 0) {
-                            t22 = (0x0 + t12);
-                            for (;;) {
-                                t14 = *(short *)((t22 + 0x0));
-                                t22 = (t22 + 0x2);
-                                t16 = (t16 + 0x1);
-                                t14 = (unsigned short)t14;
-                                t17 = (t17 + t14);
-                                if ((int)t16 >= (int)a5) {
-                                    break;
-                                }
-                            }
-                            t14 = *(int *)((t15 + 0x8));
-                            t17 = (t17 + t14);
-                            *(unsigned int *)((a6 + 0x0)) = t17;
-                            t14 = *(short *)((t12 + (a5 << 1)));
-                            t14 = (unsigned short)t14;
-                            *(unsigned int *)((a7 + 0x0)) = t14;
-                            return t0;
-                        }
-                        t14 = *(int *)((t15 + 0x8));
-                        t17 = (t17 + t14);
-                        *(unsigned int *)((a6 + 0x0)) = t17;
-                        t14 = *(short *)((t12 + (a5 << 1)));
-                        t14 = (unsigned short)t14;
-                        *(unsigned int *)((a7 + 0x0)) = t14;
-                        return t0;
-                    }
-                    t12 = t15;
-                    t12 = (t12 + 0x14);
-                    t17 = 0x0;
-                    continue;
-                }
-                t16 = t17;
-                t16 = (t16 << 2);
-                t16 = (t16 << 1);
-                t16 = (t16 + t12);
-                t14 = *(short *)((t16 + 0x0));
-                t14 = (unsigned short)t14;
-                if (t14 == a5) {
+                if ((int)t0 >= (int)(unsigned short)(*(short *)((t2 + 0x10)))) {
                     break;
                 }
-                t17 = (t17 + 0x1);
+                t3 = t0;
+                t3 = (t3 << 2);
+                t3 = (t3 << 1);
+                t3 = (t3 + (t2 + 0x14));
+                t7 = (*(short *)((t3 + 0x0)));
+                t7 = (unsigned short)t7;
+                if (t7 == a5) {
+                    t7 = (*(int *)((t3 + 0x4)));
+                    *(unsigned int *)((a6 + 0x0)) = ((*(int *)((t2 + 0x8))) + t7);
+                    *(unsigned int *)((a7 + 0x0)) = (unsigned short)(*(short *)((t3 + 0x2)));
+                    return t1;
+                }
+                t0 = (t0 + 0x1);
             }
-            break;
+            t2 = (*(int *)((t2 + 0x0)));
         }
-        t29 = *(int *)((t15 + 0x8));
-        t30 = *(int *)((t16 + 0x4));
-        *(unsigned int *)((a6 + 0x0)) = (t29 + t30);
-        t31 = *(short *)((t16 + 0x2));
-        *(unsigned int *)((a7 + 0x0)) = (unsigned short)t31;
     }
-    return t0;
+    *(unsigned int *)((a6 + 0x0)) = 0xFFFFFFFF;
+    *(unsigned int *)((a7 + 0x0)) = 0xFFFFFFFF;
+    return t1;
 }
 
 

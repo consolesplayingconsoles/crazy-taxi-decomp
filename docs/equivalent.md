@@ -2559,10 +2559,35 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 28 of 28 instructions
 
 ### ADXF_GetFileRange (`0C1533BA`, 210 bytes, `sdk/sofdec/gen_dt_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dt_sofdec/ADXF_GetFileRange.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 49 of 85 instructions
+- equivalent on 14 development and 13 holdout cases, in `tests/gen_dt_sofdec/ADXF_GetFileRange.json`
+- case 25
+- case 10
+- case 1
+- case 3
+- case 6
+- case 8
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 27
+- case 32
+- case 4
+- case 0
+- case 2
+- case 5
+- case 7
+- case 9
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 26
+- case 30
+- the cases run 86 of 86 instructions
 
 ### ADXF_GetFsizeByte (`0C1532F8`, 28 bytes, `sdk/sofdec/sdk_j_sofdec.c`)
 - equivalent on 2 development and 1 holdout cases, in `tests/sdk_j_sofdec/ADXF_GetFsizeByte.json`
@@ -2694,45 +2719,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 170 of 192 instructions
 
-### ADXF_Ocbi (`0C1697EE`, 140 bytes, `sdk/sofdec/gen_ft_sofdec.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_ft_sofdec/ADXF_Ocbi.json`
-- case 0
-- case 8
-- case 66
+### ADXF_Ocbi (`0C1697EE`, 558 bytes, `sdk/sofdec/gen_ag_sofdec.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_sofdec/ADXF_Ocbi.json`
+- case 73
+- case 61
 - case 1
+- case 38
+- case 5
+- case 66
+- case 0
 - case 2
 - case 3
 - case 4
-- case 5
 - case 6
 - case 7
+- case 8
 - case 9
 - case 10
 - case 11
 - case 12
 - case 13
-- case 14
-- case 15
-- case 16
-- case 99
-- case 119
-- case 86
-- case 75
-- case 49
-- case 145
-- case 68
-- case 38
-- case 65
 - case 89
-- case 144
-- case 61
-- case 110
-- case 64
-- case 113
-- case 125
-- case 84
-- case 121
-- the cases run 51 of 51 instructions
+- case 57
+- case 109
+- case 135
+- case 40
+- case 78
+- case 117
+- case 60
+- case 88
+- case 155
+- case 47
+- case 49
+- case 154
+- case 119
+- case 152
+- case 96
+- case 150
+- case 120
+- the cases run 211 of 211 instructions
 
 ### ADXF_Open (`0C152D24`, 92 bytes, `sdk/sofdec/gen_y_sofdec.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_y_sofdec/ADXF_Open.json`
@@ -5895,17 +5920,86 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 232
 - the cases run 56 of 56 instructions
 
-### ADXSTM_OpenRange (`0C168A60`, 94 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_sofdec/ADXSTM_OpenRange.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 26 of 47 instructions
+### ADXSTM_OpenRange (`0C168A60`, 94 bytes, `sdk/sofdec/gen_cw.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cw/ADXSTM_OpenRange.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 45
+- case 62
+- case 85
+- case 113
+- case 75
+- case 39
+- case 55
+- case 50
+- case 64
+- case 44
+- case 89
+- case 81
+- case 99
+- case 98
+- case 53
+- case 65
+- case 92
+- case 66
+- the cases run 34 of 47 instructions
+- not run: 0c168a7a-0c168a92 (13)
 
-### ADXSTM_Seek (`0C168C0C`, 64 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_sofdec/ADXSTM_Seek.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 29 of 32 instructions
+### ADXSTM_Seek (`0C168C0C`, 64 bytes, `sdk/sofdec/gen_cw.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cw/ADXSTM_Seek.json`
+- case 4
+- case 1
+- case 0
+- case 2
+- case 3
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 100
+- case 37
+- case 74
+- case 117
+- case 98
+- case 90
+- case 79
+- case 70
+- case 92
+- case 80
+- case 87
+- case 52
+- case 76
+- case 82
+- case 114
+- case 68
+- case 72
+- case 101
+- the cases run 32 of 32 instructions
 
 ### ADXSTM_SetBufSize (`0C168E58`, 8 bytes, `sdk/sofdec/sdk_t_sofdec.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/sdk_t_sofdec/ADXSTM_SetBufSize.json`
@@ -6130,10 +6224,16 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 208 of 208 instructions
 
 ### ADXT_Destroy (`0C151E66`, 264 bytes, `sdk/sofdec/gen_aty_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_sofdec/ADXT_Destroy.json`
+- equivalent on 4 development and 3 holdout cases, in `tests/gen_aty_sofdec/ADXT_Destroy.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 0 of 119 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- fuzz: 41 new instructions
+- fuzz: 3 new instructions
+- fuzz: 3 new instructions
+- fuzz: 3 new instructions
+- fuzz: 24 new instructions
+- fuzz: 6 new instructions
+- the cases run 96 of 120 instructions
+- not run: 0c151ee4-0c151ef2 (8), 0c151f00-0c151f0e (8), 0c151f1c-0c151f2a (8)
 
 ### ADXT_DiscardSmpl (`0C1524BA`, 46 bytes, `sdk/sofdec/gen_n.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_n/ADXT_DiscardSmpl.json`
@@ -6526,10 +6626,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 38 of 38 instructions
 
 ### ADXT_InsertSilence (`0C1525D4`, 242 bytes, `sdk/sofdec/gen_aty_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_sofdec/ADXT_InsertSilence.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_aty_sofdec/ADXT_InsertSilence.json`
 - rescue: empty case
 - the cases run 120 of 121 instructions
+- not run: 0c1525ea (1)
+- 1 cases compared without the values the original took from frame words it never set
 
 ### ADXT_IsCompleted (`0C152336`, 10 bytes, `sdk/sofdec/gen_akb.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_akb/ADXT_IsCompleted.json`
@@ -6614,42 +6715,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 ### ADXT_IsHeader (`0C1524EE`, 124 bytes, `sdk/sofdec/gen_aaf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aaf/ADXT_IsHeader.json`
 - case 0
-- case 2
-- case 4
-- case 6
-- case 8
-- case 10
-- case 12
-- case 14
-- case 16
-- case 18
-- case 20
-- case 22
-- case 24
-- case 26
-- case 28
-- case 30
-- case 32
-- case 34
 - case 1
+- case 2
 - case 3
+- case 4
 - case 5
+- case 6
 - case 7
+- case 8
 - case 9
+- case 10
 - case 11
+- case 12
 - case 13
+- case 14
 - case 15
+- case 16
 - case 17
-- case 19
-- case 21
-- case 23
-- case 25
-- case 27
-- case 29
-- case 31
-- case 33
-- case 35
-- the cases run 0 of 61 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 48
+- case 149
+- case 141
+- case 79
+- case 39
+- case 158
+- case 126
+- case 147
+- case 140
+- case 153
+- case 64
+- case 75
+- case 58
+- case 130
+- case 152
+- case 83
+- case 86
+- case 118
+- the cases run 26 of 62 instructions
+- not run: 0c15251a-0c152550 (28), 0c15255a-0c152568 (8)
 
 ### ADXT_IsIbufSafety (`0C1522F0`, 64 bytes, `sdk/sofdec/gen_aad.c`)
 - equivalent on 18 development and 17 holdout cases, in `tests/gen_aad/ADXT_IsIbufSafety.json`
@@ -6878,17 +6980,17 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 337
 - the cases run 50 of 50 instructions
 
-### ADXT_StartFname (`0C151B04`, 74 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_sofdec/ADXT_StartFname.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 34 of 37 instructions
+### ADXT_StartFname (`0C151B04`, 74 bytes, `sdk/sofdec/gen_dr.c`)
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_dr/ADXT_StartFname.json`
+- rescue: empty case, a null pointer given a block
+- fuzz: 3 new instructions
+- the cases run 37 of 37 instructions
 
 ### ADXT_StartMem (`0C151B4E`, 78 bytes, `sdk/sofdec/gen_atu_sofdec.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_sofdec/ADXT_StartMem.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 34 of 39 instructions
+- fuzz: 5 new instructions
+- the cases run 39 of 39 instructions
 
 ### ADXT_StartMemIdx (`0C151B9C`, 202 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aub_sofdec/ADXT_StartMemIdx.json`
@@ -6930,11 +7032,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 41 of 99 instructions
 
-### ADXT_StartSj (`0C152030`, 102 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_sofdec/ADXT_StartSj.json`
-- rescue: empty case
-- rescue: empty case
+### ADXT_StartSj (`0C152030`, 102 bytes, `sdk/sofdec/gen_cw.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cw/ADXT_StartSj.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 13
+- case 14
+- case 16
+- case 20
+- case 23
+- case 27
+- case 129
+- case 37
+- case 108
+- case 39
+- case 76
+- case 118
+- case 61
+- case 147
+- case 73
+- case 158
+- case 96
+- case 90
+- case 67
+- case 110
+- case 40
+- case 114
+- case 111
+- case 80
 - the cases run 40 of 51 instructions
+- not run: 0c15204c-0c152060 (11)
 
 ### ADXT_Stop (`0C152096`, 112 bytes, `sdk/sofdec/gen_aae.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aae/ADXT_Stop.json`
@@ -6980,41 +7117,42 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_y_2_sofdec/ADX_DecodeInfo.json`
 - case 0
 - case 2
-- case 4
-- case 6
-- case 8
-- case 10
-- case 12
-- case 14
-- case 16
-- case 18
-- case 20
-- case 22
-- case 24
-- case 26
-- case 28
-- case 30
-- case 32
-- case 34
 - case 1
 - case 3
+- case 4
 - case 5
+- case 6
 - case 7
+- case 8
 - case 9
+- case 10
 - case 11
+- case 12
 - case 13
+- case 14
 - case 15
+- case 16
 - case 17
-- case 19
-- case 21
-- case 23
-- case 25
-- case 27
-- case 29
-- case 31
-- case 33
-- case 35
-- the cases run 0 of 127 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 104
+- case 56
+- case 77
+- case 111
+- case 46
+- case 114
+- case 39
+- case 90
+- case 84
+- case 89
+- case 59
+- case 108
+- case 88
+- case 36
+- case 47
+- case 55
+- case 53
+- case 67
+- the cases run 32 of 127 instructions
+- not run: 0c167d70-0c167e2c (95)
 
 ### ADX_DecodeInfoAiff (`0C172F52`, 152 bytes, `sdk/sofdec/gen_y_sofdec.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_y_sofdec/ADX_DecodeInfoAiff.json`
@@ -12104,15 +12242,83 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 32 of 32 instructions
 
 ### CourseControlGet (`0C04D1D8`, 22 bytes, `src/gen_ahw.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_ahw/CourseControlGet.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ahw/CourseControlGet.json`
+- case 0
+- case 4
+- case 7
+- case 9
+- case 10
+- case 12
+- case 13
+- case 14
+- case 16
+- case 18
+- case 19
+- case 21
+- case 22
+- case 24
+- case 25
+- case 26
+- case 27
+- case 28
+- case 107
+- case 99
+- case 81
+- case 88
+- case 77
+- case 120
+- case 65
+- case 129
+- case 84
+- case 69
+- case 148
+- case 62
+- case 103
+- case 71
+- case 130
+- case 150
+- case 139
+- case 111
 - the cases run 11 of 11 instructions
 
 ### CourseFlagGet (`0C04D21A`, 24 bytes, `src/gen_ahx.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_ahx/CourseFlagGet.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ahx/CourseFlagGet.json`
+- case 0
+- case 4
+- case 7
+- case 9
+- case 10
+- case 12
+- case 13
+- case 17
+- case 19
+- case 20
+- case 21
+- case 22
+- case 23
+- case 24
+- case 28
+- case 30
+- case 32
+- case 35
+- case 98
+- case 114
+- case 105
+- case 117
+- case 159
+- case 156
+- case 75
+- case 115
+- case 140
+- case 94
+- case 92
+- case 138
+- case 69
+- case 102
+- case 77
+- case 88
+- case 72
+- case 116
 - the cases run 12 of 12 instructions
 
 ### CourseObj_Init (`0C04EAC0`, 98 bytes, `src/game_k.c`)
@@ -14781,11 +14987,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 121 of 121 instructions
 
 ### ExecColliObj (`0C032B54`, 1380 bytes, `src/gen_tj.c`)
-- equivalent on 2 development and 1 holdout cases, in `tests/gen_tj/ExecColliObj.json`
-- rescue: empty case
-- widen 5
-- rescue: empty case
-- the cases run 165 of 600 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_tj/ExecColliObj.json`
+- case 77
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 75
+- case 102
+- case 148
+- case 80
+- case 65
+- case 35
+- case 53
+- case 151
+- case 128
+- case 129
+- case 68
+- case 41
+- case 143
+- case 131
+- case 110
+- case 99
+- case 107
+- case 97
+- the cases run 412 of 611 instructions
+- not run: 0c032b8c-0c032b94 (5), 0c032c52-0c032c56 (3), 0c032cd6-0c032cfa (19), 0c032d1c-0c032d2a (8), 0c032ddc-0c032dde (2), 0c032dea-0c032eee (131), 0c032fba-0c032fde (19), 0c033076-0c03308c (12)
 
 ### ExecEffect (`0C036BD8`, 1202 bytes, `src/gen_agw.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_agw/ExecEffect.json`
@@ -15032,11 +15272,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 132
 - the cases run 67 of 67 instructions
 
-### ExecNameEntryScroll (`0C03A07C`, 164 bytes, `src/gen_hq.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_hq/ExecNameEntryScroll.json`
+### ExecNameEntryScroll (`0C03A07C`, 164 bytes, `src/gen_co.c`)
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_co/ExecNameEntryScroll.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 75 of 82 instructions
+- fuzz: 7 new instructions
+- the cases run 82 of 82 instructions
 
 ### ExecNameEntrySelect (`0C039E58`, 516 bytes, `src/gen_kt.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_kt/ExecNameEntrySelect.json`
@@ -16331,11 +16571,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 156
 - the cases run 214 of 249 instructions
 
-### FBSortQueue (`0C157580`, 172 bytes, `sdk/kamui/gen_et_kamui.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_et_kamui/FBSortQueue.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 26 of 86 instructions
+### FBSortQueue (`0C157580`, 172 bytes, `sdk/kamui/gen_cu.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cu/FBSortQueue.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 8
+- case 9
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 18
+- case 19
+- case 54
+- case 126
+- case 75
+- case 74
+- case 135
+- case 70
+- case 40
+- case 35
+- case 101
+- case 146
+- case 39
+- case 43
+- case 140
+- case 118
+- case 50
+- case 71
+- case 139
+- case 59
+- the cases run 56 of 86 instructions
+- not run: 0c1575dc-0c157616 (30)
 
 ### FBmovedata (`0C15748A`, 194 bytes, `sdk/kamui/gen_y_kamui.c`)
 - equivalent on 19 development and 18 holdout cases, in `tests/gen_y_kamui/FBmovedata.json`
@@ -16377,6 +16652,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 54
 - case 59
 - the cases run 76 of 76 instructions
+
+### FUN_0c010000 (`0C010000`, 24 bytes, `sdk/boot/gen_ag_boot.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_boot/FUN_0c010000.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 40
+- case 154
+- case 45
+- case 120
+- case 133
+- case 87
+- case 116
+- case 79
+- case 91
+- case 82
+- case 43
+- case 104
+- case 67
+- case 107
+- case 94
+- case 101
+- case 130
+- case 49
+- the cases run 12 of 12 instructions
 
 ### FUN_0c14e2ec (`0C14E2EC`, 22 bytes, `src/gen_atu.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_atu/FUN_0c14e2ec.json`
@@ -16777,6 +17092,26 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 48
 - case 131
 - the cases run 12 of 12 instructions
+
+### FUN_0c14f544 (`0C14F544`, 70 bytes, `sdk/shinobi/gen_ag_shinobi_2.c`)
+- equivalent on 8 development and 8 holdout cases, in `tests/gen_ag_shinobi_2/FUN_0c14f544.json`
+- case 10
+- case 41
+- case 77
+- case 108
+- case 120
+- case 138
+- case 147
+- case 152
+- case 33
+- case 43
+- case 101
+- case 119
+- case 126
+- case 139
+- case 151
+- case 159
+- the cases run 35 of 35 instructions
 
 ### FUN_0c151b4e (`0C151B4E`, 78 bytes, `src/gen_atu.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/FUN_0c151b4e.json`
@@ -17705,10 +18040,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 24 of 24 instructions
 
 ### GetStopPosCenter (`0C025A28`, 218 bytes, `src/gen_aqt.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aqt/GetStopPosCenter.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_aqt/GetStopPosCenter.json`
+- rescue: empty case, a null pointer given a block
 - the cases run 108 of 109 instructions
+- not run: 0c025ade (1)
 
 ### Get_Bowling_Gate (`0C05CB52`, 6 bytes, `src/gen_b.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_b/Get_Bowling_Gate.json`
@@ -17830,45 +18165,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 16 of 16 instructions
 
-### HesLate (`0C07243C`, 198 bytes, `src/gen_lk.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_lk/HesLate.json`
+### HesLate (`0C07243C`, 198 bytes, `src/gen_da.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_da/HesLate.json`
+- case 28
 - case 0
-- case 8
-- case 12
-- case 16
-- case 21
-- case 25
-- case 29
-- case 32
-- case 35
-- case 37
-- case 41
-- case 43
-- case 45
-- case 49
-- case 54
-- case 57
-- case 63
-- case 65
+- case 2
 - case 4
+- case 6
+- case 7
+- case 8
 - case 10
+- case 11
+- case 13
+- case 14
 - case 15
-- case 20
-- case 24
-- case 27
-- case 31
-- case 34
-- case 36
-- case 39
-- case 42
+- case 16
+- case 17
+- case 18
+- case 19
+- case 21
+- case 23
+- case 155
+- case 137
+- case 100
+- case 66
+- case 114
+- case 115
+- case 103
 - case 44
-- case 46
-- case 50
-- case 55
-- case 61
-- case 64
-- case 69
-- the cases run 0 of 97 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 92
+- case 51
+- case 81
+- case 82
+- case 58
+- case 62
+- case 159
+- case 48
+- case 98
+- case 59
+- the cases run 42 of 99 instructions
+- not run: 0c072484-0c0724f4 (57)
 
 ### HomingAngle1 (`0C02BB60`, 60 bytes, `src/gen_j.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_j/HomingAngle1.json`
@@ -22517,20 +22853,17 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 93 of 93 instructions
 
 ### Put_Adv_FreePlay (`0C057EE2`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_FreePlay.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_FreePlay.json`
 - rescue: empty case
 - the cases run 27 of 27 instructions
 
 ### Put_Adv_InsertCoin (`0C057F18`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_InsertCoin.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_InsertCoin.json`
 - rescue: empty case
 - the cases run 27 of 27 instructions
 
 ### Put_Adv_InsertMoreCoin (`0C057FAC`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_InsertMoreCoin.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_InsertMoreCoin.json`
 - rescue: empty case
 - the cases run 27 of 27 instructions
 
@@ -23309,11 +23642,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 27 of 27 instructions
 
-### Put_ProposalWalker (`0C05FB06`, 448 bytes, `src/gen_hu.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_hu/Put_ProposalWalker.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 110 of 172 instructions
+### Put_ProposalWalker (`0C05FB06`, 448 bytes, `src/gen_bs.c`)
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_bs/Put_ProposalWalker.json`
+- rescue: empty case, a null pointer given a block
+- the cases run 114 of 178 instructions
+- not run: 0c05fb2a-0c05fb6e (35), 0c05fc30-0c05fc68 (29)
 
 ### Put_Ranking (`0C058234`, 1476 bytes, `src/gen_ek.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ek/Put_Ranking.json`
@@ -24400,10 +24733,44 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 116
 - the cases run 158 of 195 instructions
 
-### Reflection (`0C04D5C2`, 74 bytes, `src/gen_aqz.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aqz/Reflection.json`
-- rescue: empty case
-- rescue: empty case
+### Reflection (`0C04D5C2`, 74 bytes, `src/gen_dq.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_dq/Reflection.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 74
+- case 94
+- case 43
+- case 97
+- case 61
+- case 110
+- case 98
+- case 103
+- case 116
+- case 92
+- case 106
+- case 119
+- case 114
+- case 64
+- case 63
+- case 117
+- case 49
+- case 76
 - the cases run 37 of 37 instructions
 
 ### ResetBreakBeachFlag (`0C038F78`, 8 bytes, `src/game_c.c`)
@@ -25637,42 +26004,42 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 ### SEGA_LOGO_SetColor (`0C058F08`, 48 bytes, `src/gen_y.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_y/SEGA_LOGO_SetColor.json`
 - case 0
-- case 2
-- case 4
-- case 6
-- case 8
-- case 10
-- case 12
-- case 14
-- case 16
-- case 18
-- case 20
-- case 22
-- case 24
-- case 26
-- case 28
-- case 30
-- case 32
-- case 34
 - case 1
+- case 2
 - case 3
+- case 4
 - case 5
+- case 6
 - case 7
+- case 8
 - case 9
+- case 10
 - case 11
+- case 12
 - case 13
+- case 14
 - case 15
+- case 16
 - case 17
-- case 19
-- case 21
-- case 23
-- case 25
-- case 27
-- case 29
-- case 31
-- case 33
-- case 35
-- the cases run 0 of 24 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 42
+- case 48
+- case 86
+- case 87
+- case 92
+- case 127
+- case 154
+- case 98
+- case 96
+- case 100
+- case 149
+- case 117
+- case 68
+- case 50
+- case 159
+- case 128
+- case 123
+- case 72
+- the cases run 24 of 24 instructions
 
 ### SEGA_LOGO_SetFog (`0C058F38`, 94 bytes, `src/game_p.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/game_p/SEGA_LOGO_SetFog.json`
@@ -25735,9 +26102,19 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### SJMEM_Error (`0C16AF66`, 4 bytes, `sdk/sofdec/gen_fq_2.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_fq_2/SJMEM_Error.json`
-- hand: the error trap never returns; both run to the step limit
-- hand: the error trap never returns; both run to the step limit
+- equivalent on 6 development and 6 holdout cases, in `tests/gen_fq_2/SJMEM_Error.json`
+- endless case 0
+- endless case 1
+- endless case 2
+- endless case 3
+- endless case 4
+- endless case 5
+- endless case 6
+- endless case 7
+- endless case 8
+- endless case 9
+- endless case 10
+- endless case 11
 - the cases run 2 of 2 instructions
 
 ### SJMEM_Finish (`0C16AF86`, 14 bytes, `sdk/sofdec/gen_q_sofdec.c`)
@@ -26253,9 +26630,19 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### SJRBF_Error (`0C16B23A`, 4 bytes, `sdk/sofdec/gen_fq_2.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_fq_2/SJRBF_Error.json`
-- hand: the error trap never returns; both run to the step limit
-- hand: the error trap never returns; both run to the step limit
+- equivalent on 6 development and 6 holdout cases, in `tests/gen_fq_2/SJRBF_Error.json`
+- endless case 0
+- endless case 1
+- endless case 2
+- endless case 3
+- endless case 4
+- endless case 5
+- endless case 6
+- endless case 7
+- endless case 8
+- endless case 9
+- endless case 10
+- endless case 11
 - the cases run 2 of 2 instructions
 
 ### SJRBF_Finish (`0C16B25A`, 14 bytes, `sdk/sofdec/gen_q_sofdec.c`)
@@ -26809,9 +27196,19 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### SJUNI_Error (`0C16B65E`, 4 bytes, `sdk/sofdec/gen_fq.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_fq/SJUNI_Error.json`
-- hand: the error trap never returns; both run to the step limit
-- hand: the error trap never returns; both run to the step limit
+- equivalent on 6 development and 6 holdout cases, in `tests/gen_fq/SJUNI_Error.json`
+- endless case 0
+- endless case 1
+- endless case 2
+- endless case 3
+- endless case 4
+- endless case 5
+- endless case 6
+- endless case 7
+- endless case 8
+- endless case 9
+- endless case 10
+- endless case 11
 - the cases run 2 of 2 instructions
 
 ### SJUNI_Finish (`0C16B67E`, 14 bytes, `sdk/sofdec/gen_q_sofdec.c`)
@@ -28687,11 +29084,22 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 2 of 2 instructions
 
 ### SklIpPlay (`0C068730`, 3680 bytes, `src/gen_aea.c`)
-- equivalent on 2 development and 1 holdout cases, in `tests/gen_aea/SklIpPlay.json`
-- rescue: empty case
-- widen 0
-- rescue: empty case
-- the cases run 1050 of 1302 instructions
+- equivalent on 7 development and 6 holdout cases, in `tests/gen_aea/SklIpPlay.json`
+- case 100
+- case 25
+- case 2
+- case 6
+- case 10
+- case 65
+- case 131
+- case 0
+- case 77
+- case 35
+- case 4
+- case 49
+- case 83
+- the cases run 1110 of 1440 instructions
+- not run: 0c0687fe-0c068806 (5), 0c068950-0c068978 (21), 0c068980-0c0689a8 (21), 0c068af8-0c068b2c (27), 0c068b34-0c068b44 (9), 0c068b52-0c068b68 (12), 0c068b70-0c068bd4 (51), 0c068bdc-0c068c34 (45) and 13 more
 
 ### SklPlay (`0C067DE0`, 2384 bytes, `src/gen_rp.c`)
 - equivalent on 9 development and 7 holdout cases, in `tests/gen_rp/SklPlay.json`
@@ -29619,10 +30027,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 23 of 23 instructions
 
 ### TrailerInit (`0C047980`, 430 bytes, `src/gen_dm.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dm/TrailerInit.json`
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_dm/TrailerInit.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 23 of 165 instructions
+- the cases run 23 of 167 instructions
+- not run: 0c0479a2-0c047a56 (91), 0c047ab8-0c047b20 (53)
 
 ### TrainCarInit (`0C047880`, 256 bytes, `src/gen_any.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_any/TrainCarInit.json`
@@ -29665,10 +30073,36 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 78 of 102 instructions
 
 ### TrainInit (`0C047B2E`, 342 bytes, `src/gen_ace.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_ace/TrainInit.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 21 of 146 instructions
+- equivalent on 18 development and 9 holdout cases, in `tests/gen_ace/TrainInit.json`
+- case 7
+- case 15
+- case 17
+- case 18
+- case 20
+- case 22
+- case 30
+- case 34
+- case 37
+- case 39
+- case 51
+- case 54
+- case 62
+- case 63
+- case 66
+- case 69
+- case 72
+- case 85
+- case 142
+- case 152
+- case 131
+- case 154
+- case 144
+- case 129
+- case 148
+- case 146
+- case 138
+- the cases run 142 of 147 instructions
+- not run: 0c047b6a-0c047b72 (5)
 
 ### VQAllocEntry (`0C157CC8`, 44 bytes, `sdk/kamui/sdk_l_kamui.c`)
 - equivalent on 2 development and 5 holdout cases, in `tests/sdk_l_kamui/VQAllocEntry.json`
@@ -30658,8 +31092,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 97 of 114 instructions
 
 ### _its (`0C088928`, 278 bytes, `sdk/runtime/gen_dp_runtime.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dp_runtime/_its.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_dp_runtime/_its.json`
 - rescue: empty case
 - the cases run 53 of 138 instructions
 
@@ -30715,44 +31148,22 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 38 of 38 instructions
 
 ### _lsfts (`0C089270`, 76 bytes, `sdk/runtime/gen_aw.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_aw/_lsfts.json`
+- equivalent on 7 development and 6 holdout cases, in `tests/gen_aw/_lsfts.json`
 - case 11
-- case 14
-- case 16
-- case 25
-- case 28
-- case 44
-- case 49
-- case 55
-- case 62
-- case 78
-- case 86
-- case 99
-- case 103
-- case 113
-- case 127
-- case 134
-- case 143
-- case 149
-- case 13
-- case 15
-- case 20
-- case 27
-- case 34
+- case 21
 - case 47
-- case 52
-- case 58
-- case 63
-- case 81
-- case 93
-- case 102
-- case 111
-- case 122
+- case 88
+- case 106
 - case 130
-- case 140
-- case 148
-- case 151
-- the cases run 0 of 38 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 139
+- case 18
+- case 31
+- case 86
+- case 102
+- case 107
+- case 138
+- the cases run 8 of 38 instructions
+- not run: 0c08927c-0c0892b6 (30)
 
 ### _mult (`0C089B18`, 186 bytes, `sdk/runtime/gen_dp_runtime.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_dp_runtime/_mult.json`
@@ -32119,8 +32530,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 29 of 29 instructions
 
 ### adxsjd_decode_prep (`0C16837C`, 228 bytes, `sdk/sofdec/gen_aub_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_sofdec/adxsjd_decode_prep.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_aub_sofdec/adxsjd_decode_prep.json`
 - rescue: empty case
 - the cases run 37 of 97 instructions
 
@@ -32192,7 +32602,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 83
 - case 78
 - case 44
-- the cases run 37 of 164 instructions
+- the cases run 37 of 165 instructions
+- not run: 0c168c90-0c168d12 (66), 0c168d28-0c168d3e (12), 0c168d6a-0c168dcc (50)
 
 ### adxt_RcvrReplay (`0C16948C`, 136 bytes, `sdk/sofdec/gen_atf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_atf/adxt_RcvrReplay.json`
@@ -32285,10 +32696,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 56 of 56 instructions
 
 ### adxt_start_sj (`0C151F6E`, 94 bytes, `sdk/sofdec/gen_auc_sofdec.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_auc_sofdec/adxt_start_sj.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_auc_sofdec/adxt_start_sj.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 20
+- case 21
+- case 90
+- case 52
+- case 133
+- case 144
+- case 75
+- case 120
+- case 85
+- case 131
+- case 114
+- case 118
+- case 119
+- case 154
+- case 106
+- case 102
+- case 129
+- case 91
+- case 135
+- case 80
 - the cases run 36 of 47 instructions
+- not run: 0c151f84-0c151f98 (11)
 
 ### adxt_start_stm (`0C151FCC`, 62 bytes, `sdk/sofdec/gen_e_sofdec.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_e_sofdec/adxt_start_stm.json`
@@ -32719,7 +33165,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 61
 - case 101
 - case 123
-- the cases run 21 of 40 instructions
+- the cases run 21 of 42 instructions
 
 ### bootDevCommand (`0C0110E6`, 68 bytes, `sdk/boot/gen_cu_boot.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_cu_boot/bootDevCommand.json`
@@ -33048,7 +33494,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 142
 - case 59
 - case 46
-- the cases run 101 of 170 instructions
+- the cases run 101 of 171 instructions
 
 ### bootEndTransfer (`0C0109C4`, 50 bytes, `sdk/boot/small_c_boot.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/small_c_boot/bootEndTransfer.json`
@@ -33131,8 +33577,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 11 of 11 instructions
 
 ### bootInitBuffers (`0C010C18`, 206 bytes, `sdk/boot/gen_atu_boot.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_boot/bootInitBuffers.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_boot/bootInitBuffers.json`
 - rescue: empty case
 - the cases run 103 of 103 instructions
 
@@ -33342,7 +33787,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - hand 3
 - hand 5
 - hand 7
-- the cases run 80 of 177 instructions
+- the cases run 80 of 182 instructions
 
 ### bootNop (`0C0119A4`, 4 bytes, `sdk/boot/gen_atu_boot.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_atu_boot/bootNop.json`
@@ -35339,10 +35784,34 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 37 of 37 instructions
 
 ### cableCarDrive (`0C046FF8`, 784 bytes, `src/gen_lb.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_lb/cableCarDrive.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 187 of 354 instructions
+- equivalent on 13 development and 12 holdout cases, in `tests/gen_lb/cableCarDrive.json`
+- case 55
+- case 20
+- case 37
+- case 39
+- case 74
+- case 80
+- case 90
+- case 101
+- case 104
+- case 112
+- case 128
+- case 137
+- case 150
+- case 15
+- case 31
+- case 38
+- case 53
+- case 79
+- case 85
+- case 95
+- case 103
+- case 106
+- case 125
+- case 130
+- case 140
+- the cases run 189 of 355 instructions
+- not run: 0c0470b2-0c0470ba (5), 0c0470cc-0c047140 (59), 0c047168-0c0471a0 (29), 0c0471ee-0c0471f0 (2), 0c0471f6-0c047202 (7), 0c04724c-0c0472ca (64)
 
 ### cableCarExec (`0C0483E0`, 672 bytes, `src/gen_bt.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_bt/cableCarExec.json`
@@ -35385,10 +35854,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 25 of 290 instructions
 
 ### cableControlExec (`0C047C84`, 1602 bytes, `src/gen_atz.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atz/cableControlExec.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 229 of 688 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_atz/cableControlExec.json`
+- case 1
+- case 4
+- case 2
+- case 3
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 18
+- case 82
+- case 78
+- case 40
+- case 57
+- case 94
+- case 119
+- case 132
+- case 56
+- case 97
+- case 61
+- case 80
+- case 98
+- case 69
+- case 95
+- case 131
+- case 102
+- case 37
+- case 48
+- the cases run 40 of 713 instructions
+- not run: 0c047cbc-0c047cbe (2), 0c047cf0-0c047e3c (167), 0c047e5c-0c047f7c (145), 0c047f98-0c048088 (121), 0c0480bc-0c0481a0 (115), 0c0481b8-0c0482ac (123)
 
 ### calcCheck (`0C045A2E`, 236 bytes, `src/gen_tx.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_tx/calcCheck.json`
@@ -38005,10 +38509,42 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 16 of 16 instructions
 
 ### colliObjPairHit (`0C033234`, 852 bytes, `src/gen_aop.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aop/colliObjPairHit.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 313 of 374 instructions
+- equivalent on 15 development and 18 holdout cases, in `tests/gen_aop/colliObjPairHit.json`
+- case 2
+- case 1
+- case 3
+- case 4
+- case 5
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 17
+- case 28
+- case 31
+- case 32
+- case 98
+- case 93
+- case 227
+- case 97
+- case 137
+- case 35
+- case 51
+- case 246
+- case 225
+- case 158
+- case 90
+- case 76
+- case 78
+- case 201
+- case 102
+- case 210
+- case 62
+- case 238
+- the cases run 190 of 379 instructions
+- not run: 0c0332a0-0c0332c4 (19), 0c0333ce-0c033408 (30), 0c03341a-0c0334c2 (85), 0c0334fc-0c033568 (55)
 
 ### colliSphereSphere (`0C0335D2`, 430 bytes, `src/gen_hm.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_hm/colliSphereSphere.json`
@@ -38284,11 +38820,27 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 22 of 22 instructions
 
 ### courseStatusGet (`0C0421EC`, 428 bytes, `src/gen_iy.c`)
-- equivalent on 2 development and 1 holdout cases, in `tests/gen_iy/courseStatusGet.json`
-- rescue: empty case
-- directed: flips 0C042264 (taken)
-- rescue: empty case
-- the cases run 134 of 211 instructions
+- equivalent on 9 development and 9 holdout cases, in `tests/gen_iy/courseStatusGet.json`
+- case 68
+- case 89
+- case 0
+- case 19
+- case 36
+- case 50
+- case 108
+- case 138
+- case 142
+- case 13
+- case 14
+- case 11
+- case 29
+- case 47
+- case 106
+- case 117
+- case 139
+- case 148
+- the cases run 197 of 214 instructions
+- not run: 0c0422b0-0c0422d0 (17)
 
 ### courseStatusInit (`0C0420F4`, 162 bytes, `src/game_p.c`)
 - equivalent on 3 development and 2 holdout cases, in `tests/game_p/courseStatusInit.json`
@@ -39123,16 +39675,84 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### fcvCalcAngle (`0C067960`, 200 bytes, `src/gen_ry.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_ry/fcvCalcAngle.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 43 of 93 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ry/fcvCalcAngle.json`
+- case 1
+- case 75
+- case 0
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 101
+- case 80
+- case 99
+- case 91
+- case 159
+- case 107
+- case 129
+- case 128
+- case 157
+- case 151
+- case 130
+- case 85
+- case 41
+- case 56
+- case 73
+- case 117
+- case 143
+- case 88
+- the cases run 93 of 93 instructions
 
 ### fcvCalcPosition (`0C0678A4`, 188 bytes, `src/gen_afg.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_afg/fcvCalcPosition.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 43 of 94 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_afg/fcvCalcPosition.json`
+- case 29
+- case 1
+- case 0
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 151
+- case 101
+- case 123
+- case 42
+- case 117
+- case 120
+- case 64
+- case 52
+- case 153
+- case 122
+- case 121
+- case 39
+- case 46
+- case 60
+- case 137
+- case 83
+- case 62
+- case 142
+- the cases run 94 of 94 instructions
 
 ### fcvHermite (`0C067B30`, 94 bytes, `src/gen_adf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_adf/fcvHermite.json`
@@ -41586,11 +42206,12 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 61
 - the cases run 12 of 12 instructions
 
-### gdFsDaGetInfoG (`0C14E216`, 150 bytes, `src/gen_aub.c`)
+### gdFsDaGetInfoG (`0C14E216`, 150 bytes, `sdk/shinobi/gen_aub.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/gen_aub/gdFsDaGetInfoG.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 25 of 74 instructions
+- fuzz: 32 new instructions
+- the cases run 57 of 75 instructions
+- not run: 0c14e262-0c14e282 (17), 0c14e29e (1)
 
 ### gdFsDaPause (`0C14E51C`, 34 bytes, `sdk/shinobi/gen_atu_shinobi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_atu_shinobi/gdFsDaPause.json`
@@ -41792,11 +42413,12 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 86
 - the cases run 12 of 12 instructions
 
-### gdFsDaReleaseG (`0C14E0F6`, 288 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/gdFsDaReleaseG.json`
+### gdFsDaReleaseG (`0C14E0F6`, 288 bytes, `sdk/shinobi/gen_cv.c`)
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_cv/gdFsDaReleaseG.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 27 of 122 instructions
+- fuzz: 38 new instructions
+- the cases run 65 of 124 instructions
+- not run: 0c14e138-0c14e148 (9), 0c14e154-0c14e196 (34), 0c14e1ce-0c14e1ea (15), 0c14e206 (1)
 
 ### gdFsDaStop (`0C14E504`, 24 bytes, `src/gen_atu_2.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_atu_2/gdFsDaStop.json`
@@ -43412,6 +44034,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 86
 - case 139
 - the cases run 57 of 60 instructions
+- not run: 0c14dae0-0c14dae4 (3)
 
 ### gdFsOpenRange (`0C14E41C`, 24 bytes, `sdk/shinobi/sdk_d_2_shinobi.c`)
 - equivalent on 3 development and 1 holdout cases, in `tests/sdk_d_2_shinobi/gdFsOpenRange.json`
@@ -43596,10 +44219,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 8 of 11 instructions
 
 ### gdFsReinitG (`0C14D752`, 234 bytes, `sdk/shinobi/gen_aub_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_shinobi/gdFsReinitG.json`
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_aub_shinobi/gdFsReinitG.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 21 of 110 instructions
+- the cases run 21 of 111 instructions
+- not run: 0c14d76c-0c14d81e (90)
 
 ### gdFsReopenHn (`0C15FF7A`, 78 bytes, `sdk/shinobi/vt_gen_cb.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_cb/gdFsReopenHn.json`
@@ -43731,13 +44354,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 56 of 56 instructions
 
 ### gdFsSearchPath_dds (`0C15FD8E`, 342 bytes, `sdk/shinobi/gen_ko.c`)
-- equivalent on 3 development and 2 holdout cases, in `tests/gen_ko/gdFsSearchPath_dds.json`
-- rescue: empty case
-- directed: flips 0C15FDCE (not taken)
-- directed: flips 0C15FE3E (taken)
-- rescue: empty case
-- directed: flips 0C15FE20 (taken)
-- the cases run 100 of 158 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ko/gdFsSearchPath_dds.json`
+- case 151
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 93
+- case 131
+- case 46
+- case 120
+- case 58
+- case 125
+- case 82
+- case 118
+- case 84
+- case 157
+- case 61
+- case 104
+- case 105
+- case 90
+- case 156
+- case 95
+- case 37
+- case 159
+- the cases run 107 of 159 instructions
+- not run: 0c15fe40-0c15fe94 (43), 0c15fea0-0c15feb0 (9)
 
 ### gdFsSeek (`0C160072`, 76 bytes, `sdk/shinobi/vt_gen_cb.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_cb/gdFsSeek.json`
@@ -44894,17 +45549,52 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - one
 - the cases run 24 of 24 instructions
 
-### gdc_CoursePointChk (`0C02EF24`, 262 bytes, `src/gen_za.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_za/gdc_CoursePointChk.json`
-- rescue: empty case
+### gdc_CoursePointChk (`0C02EF24`, 262 bytes, `src/gen_ax.c`)
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_ax/gdc_CoursePointChk.json`
 - rescue: empty case
 - the cases run 77 of 131 instructions
+- not run: 0c02ef50-0c02ef54 (3), 0c02ef5e-0c02ef62 (3), 0c02ef90-0c02efbe (24), 0c02efd8-0c02f006 (24)
 
 ### gdc_CoursePointLoadReq (`0C02EE20`, 260 bytes, `src/gen_jx.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_jx/gdc_CoursePointLoadReq.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 51 of 129 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_jx/gdc_CoursePointLoadReq.json`
+- case 0
+- case 3
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 1
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- the cases run 97 of 130 instructions
+- not run: 0c02ee5c-0c02ee90 (27), 0c02eec2-0c02eec6 (3), 0c02eefe-0c02ef02 (3)
 
 ### gdc_CoursePut (`0C02EB86`, 340 bytes, `src/gen_pz.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_pz/gdc_CoursePut.json`
@@ -45930,9 +46620,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 189 of 189 instructions
 
 ### gdc_SpriteSetMode4 (`0C0308D4`, 64 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/gdc_SpriteSetMode4.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/gdc_SpriteSetMode4.json`
 - case 4
-- the cases run 8 of 30 instructions
+- fuzz: 24 new instructions
+- the cases run 32 of 32 instructions
 
 ### gdc_StopStreamSongAll (`0C02E15A`, 8 bytes, `src/game_a.c`)
 - equivalent on 1 development and 4 holdout cases, in `tests/game_a/gdc_StopStreamSongAll.json`
@@ -46316,15 +47007,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### getNearCoursePoint (`0C049ECE`, 450 bytes, `src/gen_sh.c`)
-- equivalent on 4 development and 3 holdout cases, in `tests/gen_sh/getNearCoursePoint.json`
-- rescue: empty case
-- directed: flips 0C049F0C (not taken)
-- directed: flips 0C049F16 (taken)
-- directed: flips 0C049F1E (taken)
-- rescue: empty case
-- directed: flips 0C04A04E (taken)
-- directed: flips 0C049F1A (taken)
-- the cases run 214 of 218 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_sh/getNearCoursePoint.json`
+- case 53
+- case 19
+- case 21
+- case 63
+- case 49
+- case 0
+- case 4
+- case 7
+- case 8
+- case 9
+- case 14
+- case 15
+- case 16
+- case 17
+- case 18
+- case 20
+- case 22
+- case 24
+- case 141
+- case 121
+- case 104
+- case 127
+- case 142
+- case 135
+- case 136
+- case 101
+- case 87
+- case 120
+- case 116
+- case 128
+- case 82
+- case 133
+- case 126
+- case 91
+- case 111
+- case 145
+- the cases run 216 of 219 instructions
+- not run: 0c049f92-0c049f96 (3)
 
 ### getNearLineIndex (`0C049CE6`, 488 bytes, `src/gen_app.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_app/getNearLineIndex.json`
@@ -46521,45 +47242,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 3 of 3 instructions
 
-### getReplayPassenger (`0C04BF20`, 210 bytes, `src/gen_lg.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_lg/getReplayPassenger.json`
+### getReplayPassenger (`0C04BF20`, 210 bytes, `src/gen_ag.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag/getReplayPassenger.json`
+- case 119
 - case 9
-- case 11
-- case 14
-- case 16
-- case 19
-- case 21
-- case 23
-- case 25
-- case 30
-- case 33
-- case 37
-- case 39
-- case 42
-- case 47
-- case 50
-- case 52
-- case 56
-- case 60
 - case 10
+- case 11
+- case 12
 - case 13
 - case 15
+- case 16
 - case 17
 - case 20
+- case 21
 - case 22
 - case 24
 - case 26
-- case 32
-- case 36
-- case 38
-- case 40
-- case 45
-- case 48
-- case 51
+- case 27
+- case 28
+- case 29
+- case 30
+- case 158
+- case 121
+- case 97
+- case 141
 - case 55
-- case 57
-- case 61
-- the cases run 0 of 105 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 70
+- case 59
+- case 124
+- case 90
+- case 147
+- case 69
+- case 106
+- case 93
+- case 142
+- case 95
+- case 120
+- case 148
+- case 56
+- the cases run 99 of 105 instructions
+- not run: 0c04bf3a-0c04bf44 (6)
 
 ### getReplayPoint (`0C04BEC2`, 50 bytes, `src/gen_ar.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ar/getReplayPoint.json`
@@ -48873,9 +49595,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 52 of 52 instructions
 
 ### kdSetCallback (`0C1627A0`, 36 bytes, `sdk/shinobi/vt_gen_ca.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_ca/kdSetCallback.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_ca/kdSetCallback.json`
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 33
+- case 36
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 32
+- case 35
+- case 37
 - the cases run 18 of 18 instructions
 
 ### kdSetDeviceResetEx (`0C16287C`, 126 bytes, `sdk/shinobi/gen_are_shinobi.c`)
@@ -51726,11 +52482,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - none
 - the cases run 14 of 14 instructions
 
-### kmSetSystemConfiguration (`0C14BB80`, 1552 bytes, `sdk/kamui/gen_cg_kamui.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_cg_kamui/kmSetSystemConfiguration.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 460 of 626 instructions
+### kmSetSystemConfiguration (`0C14BB80`, 1552 bytes, `sdk/kamui/gen_br.c`)
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_br/kmSetSystemConfiguration.json`
+- rescue: empty case, a null pointer given a block
+- the cases run 461 of 629 instructions
+- not run: 0c14bbb6-0c14bbb8 (2), 0c14bbc2-0c14bbc4 (2), 0c14bbce-0c14bbd0 (2), 0c14bc2a-0c14bc2e (3), 0c14bc4a-0c14bc4c (2), 0c14bc58-0c14bc60 (5), 0c14bc80-0c14bc96 (12), 0c14bd28-0c14bd44 (15) and 13 more
 
 ### kmSetTexOverflowCallback (`0C158D92`, 28 bytes, `sdk/kamui/sdk_j_kamui.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/sdk_j_kamui/kmSetTexOverflowCallback.json`
@@ -53304,10 +54060,28 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 123 of 123 instructions
 
 ### kmiFBControl (`0C16CCC0`, 1474 bytes, `sdk/kamui/gen_arl.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_arl/kmiFBControl.json`
+- equivalent on 10 development and 8 holdout cases, in `tests/gen_arl/kmiFBControl.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 298 of 550 instructions
+- directed: flips 0C16CD46 (not taken)
+- directed: flips 0C16CD68 (taken)
+- directed: flips 0C16CDF8 (taken)
+- directed: flips 0C16CE14 (not taken)
+- directed: flips 0C16D140 (taken)
+- directed: flips 0C16CDFC (not taken)
+- directed: flips 0C16CE20 (not taken)
+- directed: flips 0C16CFAE (not taken)
+- directed: flips 0C16D038 (taken)
+- directed: flips 0C16CD52 (taken)
+- directed: flips 0C16CDE8 (taken)
+- directed: flips 0C16CE0A (taken)
+- directed: flips 0C16CE7C (taken)
+- directed: flips 0C16CD70 (not taken)
+- directed: flips 0C16CE00 (not taken)
+- directed: flips 0C16CE9A (taken)
+- directed: flips 0C16CFCE (taken)
+- the cases run 519 of 557 instructions
+- not run: 0c16ce58 (1), 0c16d00a-0c16d014 (6), 0c16d090-0c16d092 (2), 0c16d0b4-0c16d0c2 (8), 0c16d116-0c16d136 (17), 0c16d1c4-0c16d1c6 (2), 0c16d202-0c16d204 (2)
+- 3 cases compared without the values the original took from frame words it never set
 
 ### kmiFBFitBlock (`0C1566A0`, 162 bytes, `sdk/kamui/gen_q_kamui.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_q_kamui/kmiFBFitBlock.json`
@@ -53646,28 +54420,155 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 24 of 24 instructions
 
 ### kmiFBgetfreemem (`0C156340`, 550 bytes, `sdk/kamui/gen_aph.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aph/kmiFBgetfreemem.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 64 of 201 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_aph/kmiFBgetfreemem.json`
+- case 67
+- case 26
+- case 67
+- case 0
+- case 72
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 97
+- case 38
+- case 121
+- case 49
+- case 53
+- case 109
+- case 148
+- case 113
+- case 89
+- case 101
+- case 84
+- case 56
+- case 103
+- case 85
+- case 98
+- case 34
+- case 152
+- case 125
+- the cases run 174 of 207 instructions
+- not run: 0c1563d8-0c1563f8 (17), 0c156484-0c156490 (7), 0c1564c0-0c1564ca (6), 0c1564d2-0c1564d6 (3)
 
 ### kmiFBgetfreememEx (`0C156566`, 136 bytes, `sdk/kamui/gen_et_kamui.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_et_kamui/kmiFBgetfreememEx.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 32 of 68 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_et_kamui/kmiFBgetfreememEx.json`
+- case 5
+- case 47
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 79
+- case 61
+- case 103
+- case 98
+- case 38
+- case 35
+- case 89
+- case 100
+- case 80
+- case 40
+- case 48
+- case 87
+- case 36
+- case 69
+- case 68
+- case 55
+- case 70
+- case 113
+- the cases run 68 of 68 instructions
 
 ### kmiFBinit (`0C155A20`, 396 bytes, `sdk/kamui/gen_aty_kamui.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_kamui/kmiFBinit.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 61 of 155 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_aty_kamui/kmiFBinit.json`
+- case 26
+- case 1
+- case 0
+- case 3
+- case 4
+- case 6
+- case 8
+- case 10
+- case 11
+- case 12
+- case 14
+- case 15
+- case 16
+- case 17
+- case 18
+- case 19
+- case 20
+- case 21
+- case 85
+- case 100
+- case 68
+- case 132
+- case 115
+- case 145
+- case 63
+- case 114
+- case 153
+- case 127
+- case 94
+- case 142
+- case 81
+- case 46
+- case 155
+- case 124
+- case 111
+- case 72
+- the cases run 139 of 159 instructions
+- not run: 0c155a54-0c155a72 (16), 0c155aa2-0c155aa4 (2), 0c155b7c-0c155b7e (2)
 
 ### kmiFBreset (`0C155960`, 160 bytes, `sdk/kamui/gen_et_kamui.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_et_kamui/kmiFBreset.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 50 of 80 instructions
+- equivalent on 13 development and 12 holdout cases, in `tests/gen_et_kamui/kmiFBreset.json`
+- case 1
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 0
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- the cases run 80 of 80 instructions
 
 ### kmiFatalErrorEntry (`0C158828`, 10 bytes, `sdk/kamui/gen_ado.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ado/kmiFatalErrorEntry.json`
@@ -56459,11 +57360,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 32
 - the cases run 158 of 188 instructions
 
-### kmiStartRenderTextureEntry (`0C15A840`, 360 bytes, `sdk/kamui/gen_adp.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_adp/kmiStartRenderTextureEntry.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 79 of 131 instructions
+### kmiStartRenderTextureEntry (`0C15A840`, 360 bytes, `sdk/kamui/gen_br.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_br/kmiStartRenderTextureEntry.json`
+- case 22
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 38
+- case 93
+- case 90
+- case 41
+- case 45
+- case 85
+- case 152
+- case 118
+- case 105
+- case 130
+- case 52
+- case 67
+- case 109
+- case 94
+- case 96
+- case 157
+- case 123
+- case 37
+- the cases run 85 of 131 instructions
+- not run: 0c15a8be-0c15a8dc (16), 0c15a8e2-0c15a91c (30)
 
 ### kmiTAallocEx (`0C155D80`, 108 bytes, `sdk/kamui/gen_q_kamui.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_q_kamui/kmiTAallocEx.json`
@@ -56559,17 +57495,53 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 32
 - the cases run 98 of 98 instructions
 
-### kmiVQFBfree (`0C156230`, 226 bytes, `sdk/kamui/gen_lh.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_lh/kmiVQFBfree.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 30 of 113 instructions
+### kmiVQFBfree (`0C156230`, 226 bytes, `sdk/kamui/gen_cu.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cu/kmiVQFBfree.json`
+- case 82
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 63
+- case 154
+- case 123
+- case 138
+- case 81
+- case 74
+- case 102
+- case 65
+- case 157
+- case 112
+- case 93
+- case 92
+- case 88
+- case 134
+- case 43
+- case 56
+- case 146
+- case 115
+- the cases run 67 of 113 instructions
+- not run: 0c156290-0c156296 (4), 0c1562ac-0c1562fe (42)
 
-### kmiVQalloc (`0C155FF2`, 328 bytes, `sdk/kamui/gen_dj.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dj/kmiVQalloc.json`
+### kmiVQalloc (`0C155FF2`, 328 bytes, `sdk/kamui/gen_cu.c`)
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_cu/kmiVQalloc.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 35 of 136 instructions
+- fuzz: 17 new instructions
+- the cases run 52 of 137 instructions
+- not run: 0c15602e-0c15604a (15), 0c156066-0c1560a8 (34), 0c1560e0-0c156104 (19), 0c15610a-0c15612a (17)
 
 ### kmiVQallocFB (`0C157852`, 802 bytes, `sdk/kamui/gen_aoq.c`)
 - equivalent on 15 development and 14 holdout cases, in `tests/gen_aoq/kmiVQallocFB.json`
@@ -56606,43 +57578,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 
 ### kmiWaitAccurate (`0C158800`, 40 bytes, `sdk/kamui/gen_aai.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aai/kmiWaitAccurate.json`
+- case 11
 - case 0
-- case 2
-- case 4
-- case 6
-- case 8
-- case 10
-- case 13
-- case 15
-- case 17
-- case 19
-- case 21
-- case 23
-- case 25
-- case 27
-- case 29
-- case 31
-- case 33
-- case 36
 - case 1
+- case 2
 - case 3
+- case 4
 - case 5
+- case 6
 - case 7
+- case 8
 - case 9
+- case 10
 - case 12
 - case 14
+- case 15
 - case 16
+- case 17
 - case 18
-- case 20
-- case 22
-- case 24
-- case 26
-- case 28
-- case 30
-- case 32
-- case 35
-- case 37
-- the cases run 0 of 20 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 55
+- case 112
+- case 53
+- case 40
+- case 107
+- case 68
+- case 127
+- case 158
+- case 159
+- case 101
+- case 56
+- case 85
+- case 139
+- case 135
+- case 91
+- case 69
+- case 111
+- case 108
+- the cases run 20 of 20 instructions
 
 ### kmiWaitForFinishDMA (`0C1558C0`, 22 bytes, `sdk/kamui/sdk_i_kamui.c`)
 - equivalent on 2 development and 1 holdout cases, in `tests/sdk_i_kamui/kmiWaitForFinishDMA.json`
@@ -56698,10 +57670,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 46 of 46 instructions
 
 ### kmiWriteFBRegister (`0C16CB20`, 384 bytes, `sdk/kamui/gen_ark.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_ark/kmiWriteFBRegister.json`
+- equivalent on 2 development and 0 holdout cases, in `tests/gen_ark/kmiWriteFBRegister.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 159 of 170 instructions
+- directed: flips 0C16CB9A (taken)
+- the cases run 170 of 170 instructions
 
 ### kmiWriteRegister (`0C159AE4`, 10 bytes, `sdk/kamui/sdk_h_kamui.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/sdk_h_kamui/kmiWriteRegister.json`
@@ -58994,10 +59966,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 42 of 42 instructions
 
 ### menuPutSprites (`0C03B192`, 402 bytes, `src/gen_yu.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_yu/menuPutSprites.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 51 of 175 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_yu/menuPutSprites.json`
+- case 5
+- case 0
+- case 2
+- case 3
+- case 4
+- case 9
+- case 10
+- case 11
+- case 13
+- case 15
+- case 21
+- case 23
+- case 25
+- case 26
+- case 28
+- case 29
+- case 30
+- case 32
+- case 72
+- case 39
+- case 120
+- case 93
+- case 102
+- case 145
+- case 78
+- case 51
+- case 105
+- case 140
+- case 136
+- case 55
+- case 130
+- case 67
+- case 116
+- case 149
+- case 86
+- case 144
+- the cases run 166 of 181 instructions
+- not run: 0c03b25a-0c03b268 (8), 0c03b27a-0c03b286 (7)
 
 ### menuReadPad (`0C03B81E`, 810 bytes, `src/gen_xl.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_xl/menuReadPad.json`
@@ -63637,7 +64644,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 62 of 67 instructions
 
 ### navi_GetRouteDataB (`0C02B220`, 182 bytes, `src/gen_la.c`)
-- equivalent on 20 development and 19 holdout cases, in `tests/gen_la/navi_GetRouteDataB.json`
+- equivalent on 20 development and 18 holdout cases, in `tests/gen_la/navi_GetRouteDataB.json`
 - case 0
 - case 8
 - case 12
@@ -63676,17 +64683,50 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 96
 - case 100
 - case 105
-- rescue: empty case
 - the cases run 91 of 91 instructions
 
-### navi_GetRouteDataC (`0C02B146`, 150 bytes, `src/gen_agn.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_agn/navi_GetRouteDataC.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 69 of 74 instructions
+### navi_GetRouteDataC (`0C02B146`, 150 bytes, `src/gen_co.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_co/navi_GetRouteDataC.json`
+- case 26
+- case 16
+- case 24
+- case 31
+- case 43
+- case 48
+- case 59
+- case 62
+- case 78
+- case 82
+- case 87
+- case 92
+- case 98
+- case 101
+- case 115
+- case 125
+- case 130
+- case 136
+- case 13
+- case 23
+- case 25
+- case 38
+- case 46
+- case 56
+- case 61
+- case 77
+- case 81
+- case 85
+- case 89
+- case 95
+- case 99
+- case 111
+- case 120
+- case 129
+- case 134
+- case 144
+- the cases run 75 of 75 instructions
 
 ### navi_GetRouteTbl (`0C02B8C4`, 668 bytes, `src/gen_iw.c`)
-- equivalent on 22 development and 22 holdout cases, in `tests/gen_iw/navi_GetRouteTbl.json`
+- equivalent on 22 development and 21 holdout cases, in `tests/gen_iw/navi_GetRouteTbl.json`
 - case 1
 - case 6
 - case 2
@@ -63727,7 +64767,6 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 31
 - case 33
 - case 35
-- rescue: empty case
 - directed: flips 0C02B994 (not taken)
 - directed: flips 0C02BAB8 (taken)
 - directed: flips 0C02BAFA (taken)
@@ -65687,10 +66726,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 54 of 54 instructions
 
 ### nlCreateVertexBuffer_clx22 (`0C074F10`, 384 bytes, `sdk/naomi/gen_is_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_is_naomi/nlCreateVertexBuffer_clx22.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 93 of 173 instructions
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_is_naomi/nlCreateVertexBuffer_clx22.json`
+- rescue: empty case, a null pointer given a block
+- the cases run 93 of 174 instructions
+- not run: 0c074f2c-0c074f36 (6), 0c074f48-0c074f4c (3), 0c074f54-0c074f5a (4), 0c074f68-0c074f6c (3), 0c074fa4-0c074fcc (21), 0c074fe0-0c074ffa (14), 0c075004-0c075020 (15), 0c075038-0c075052 (14) and 1 more
 
 ### nlDecMatrixPtr (`0C0781A0`, 96 bytes, `sdk/naomi/gen_di.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_di/nlDecMatrixPtr.json`
@@ -67028,16 +68067,84 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 20 of 22 instructions
 
 ### nlGetMatrix8 (`0C077470`, 44 bytes, `sdk/naomi/gen_dp_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dp_naomi/nlGetMatrix8.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_dp_naomi/nlGetMatrix8.json`
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
+- case 15
 - the cases run 20 of 20 instructions
 
 ### nlGetNormalCalcMatrix (`0C0774A0`, 148 bytes, `sdk/naomi/vt_gen_yv_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yv_naomi/nlGetNormalCalcMatrix.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 55 of 65 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yv_naomi/nlGetNormalCalcMatrix.json`
+- case 6
+- case 1
+- case 3
+- case 5
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 0
+- case 2
+- case 4
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
+- the cases run 65 of 65 instructions
 
 ### nlGetPaletteID (`0C0740E0`, 16 bytes, `sdk/naomi/sdk_b_naomi.c`)
 - equivalent on 3 development and 2 holdout cases, in `tests/sdk_b_naomi/nlGetPaletteID.json`
@@ -67170,8 +68277,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 ### nlInitInterrupt0 (`0C07B570`, 186 bytes, `sdk/naomi/gen_m.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/gen_m/nlInitInterrupt0.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 81 of 93 instructions
+- fuzz: 12 new instructions
+- the cases run 93 of 93 instructions
 
 ### nlInitInterruptDC (`0C07B640`, 4 bytes, `sdk/naomi/gen_co_naomi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_co_naomi/nlInitInterruptDC.json`
@@ -68064,9 +69171,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 4 of 4 instructions
 
 ### nlIntrSetVectorFunction (`0C07B6E0`, 26 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlIntrSetVectorFunction.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_atu_naomi/nlIntrSetVectorFunction.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 104
+- case 136
+- case 84
+- case 123
+- case 53
+- case 127
+- case 139
+- case 108
+- case 147
+- case 101
+- case 94
+- case 80
+- case 81
+- case 135
+- case 59
+- case 126
+- case 79
+- case 89
 - the cases run 13 of 13 instructions
 
 ### nlInvLightVector (`0C07B220`, 50 bytes, `sdk/naomi/nlobjput.c`)
@@ -68962,10 +70103,44 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 8 of 8 instructions
 
 ### nlLookAt (`0C077890`, 160 bytes, `sdk/naomi/vt_gen_yv_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yv_naomi/nlLookAt.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 77 of 80 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yv_naomi/nlLookAt.json`
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
+- the cases run 80 of 80 instructions
 
 ### nlLookAtUp (`0C077A00`, 224 bytes, `sdk/naomi/gen_ag_naomi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_naomi/nlLookAtUp.json`
@@ -69008,9 +70183,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 112 of 112 instructions
 
 ### nlLookAtUp_L (`0C077930`, 196 bytes, `sdk/naomi/vt_gen_yu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yu_naomi/nlLookAtUp_L.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yu_naomi/nlLookAtUp_L.json`
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
 - the cases run 98 of 98 instructions
 
 ### nlMakeFastModelProjectMatrix (`0C079DA0`, 208 bytes, `sdk/naomi/gen_hx.c`)
@@ -69231,9 +70440,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 37 of 37 instructions
 
 ### nlMirrorDouble (`0C077D00`, 220 bytes, `sdk/naomi/vt_gen_yu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yu_naomi/nlMirrorDouble.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yu_naomi/nlMirrorDouble.json`
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
 - the cases run 110 of 110 instructions
 
 ### nlMultiLineSub (`0C07BC00`, 304 bytes, `sdk/naomi/gen_cn_naomi.c`)
@@ -69675,10 +70918,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 16 of 16 instructions
 
 ### nlMvObjPut (`0C07C740`, 240 bytes, `sdk/naomi/gen_qd.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_qd/nlMvObjPut.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_qd/nlMvObjPut.json`
 - rescue: empty case
 - the cases run 84 of 102 instructions
+- not run: 0c07c7ae-0c07c7c8 (14), 0c07c810-0c07c816 (4)
 
 ### nlMvObjPutSub (`0C07C870`, 312 bytes, `sdk/naomi/gen_dt_naomi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_dt_naomi/nlMvObjPutSub.json`
@@ -70165,11 +71408,13 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 55
 - the cases run 73 of 73 instructions
 
-### nlMvSetShadowIndexPol (`0C07D650`, 70 bytes, `sdk/naomi/gen_fo.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_fo/nlMvSetShadowIndexPol.json`
+### nlMvSetShadowIndexPol (`0C07D650`, 70 bytes, `sdk/naomi/gen_dm_naomi.c`)
+- equivalent on 2 development and 1 holdout cases, in `tests/gen_dm_naomi/nlMvSetShadowIndexPol.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 15 of 27 instructions
+- directed: flips 0C07D65A (taken)
+- directed: flips 0C07D674 (taken)
+- the cases run 24 of 28 instructions
+- not run: 0c07d66a-0c07d66c (2), 0c07d680-0c07d682 (2)
 
 ### nlMvSetShadowObjPutPol (`0C07D5C0`, 34 bytes, `sdk/naomi/sdk_m_naomi.c`)
 - equivalent on 3 development and 1 holdout cases, in `tests/sdk_m_naomi/nlMvSetShadowObjPutPol.json`
@@ -70237,16 +71482,86 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 27 of 146 instructions
 
 ### nlObjPutCheckSideCulling (`0C07B020`, 202 bytes, `sdk/naomi/vt_gen_yu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yu_naomi/nlObjPutCheckSideCulling.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 54 of 95 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yu_naomi/nlObjPutCheckSideCulling.json`
+- case 17
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
+- the cases run 82 of 95 instructions
+- not run: 0c07b0ba-0c07b0c8 (8), 0c07b0e0-0c07b0e8 (5)
 
 ### nlObjPutCheckSideFarCulling (`0C07B0F0`, 170 bytes, `sdk/naomi/vt_gen_yv_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_yv_naomi/nlObjPutCheckSideFarCulling.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 55 of 80 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_yv_naomi/nlObjPutCheckSideFarCulling.json`
+- case 44
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 12
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- the cases run 68 of 80 instructions
+- not run: 0c07b16e-0c07b17a (7), 0c07b190-0c07b198 (5)
 
 ### nlObjPutFreeTextureOnce (`0C07A520`, 6 bytes, `sdk/naomi/gen_bq_naomi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_bq_naomi/nlObjPutFreeTextureOnce.json`
@@ -71279,46 +72594,6 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 19 of 19 instructions
 
-### nlObjPut_vtxcolbridge (`0C0868C0`, 26 bytes, `sdk/naomi/gen_cw_naomi.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_cw_naomi/nlObjPut_vtxcolbridge.json`
-- case 1
-- case 0
-- case 2
-- case 3
-- case 4
-- case 5
-- case 6
-- case 7
-- case 8
-- case 9
-- case 10
-- case 11
-- case 12
-- case 13
-- case 14
-- case 15
-- case 16
-- case 17
-- case 36
-- case 87
-- case 75
-- case 37
-- case 76
-- case 80
-- case 49
-- case 64
-- case 50
-- case 119
-- case 99
-- case 96
-- case 53
-- case 103
-- case 52
-- case 63
-- case 116
-- case 107
-- the cases run 13 of 13 instructions
-
 ### nlOuterProduct (`0C078B00`, 52 bytes, `sdk/naomi/sdk_a.c`)
 - equivalent on 4 development and 4 holdout cases, in `tests/sdk_a/nlOuterProduct.json`
 - x cross y
@@ -71572,16 +72847,20 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 262 of 268 instructions
 
 ### nlPerspective_L (`0C079530`, 422 bytes, `sdk/naomi/gen_is_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_is_naomi/nlPerspective_L.json`
+- equivalent on 3 development and 1 holdout cases, in `tests/gen_is_naomi/nlPerspective_L.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 176 of 204 instructions
+- fuzz: 9 new instructions
+- fuzz: 2 new instructions
+- fuzz: 17 new instructions
+- the cases run 204 of 204 instructions
 
 ### nlPerspective_L_0c079730 (`0C079730`, 422 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlPerspective_L_0c079730.json`
+- equivalent on 2 development and 1 holdout cases, in `tests/gen_atu_naomi/nlPerspective_L_0c079730.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 172 of 199 instructions
+- fuzz: 11 new instructions
+- fuzz: 14 new instructions
+- the cases run 197 of 199 instructions
+- not run: 0c079824-0c079826 (2)
 
 ### nlPopMatrix (`0C078200`, 64 bytes, `sdk/naomi/gen_ho.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ho/nlPopMatrix.json`
@@ -71817,9 +73096,43 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 5 of 5 instructions
 
 ### nlProjectScreen (`0C0798E0`, 126 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlProjectScreen.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_atu_naomi/nlProjectScreen.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 138
+- case 113
+- case 148
+- case 99
+- case 142
+- case 144
+- case 112
+- case 58
+- case 67
+- case 86
+- case 37
+- case 49
+- case 122
+- case 131
+- case 94
+- case 108
+- case 120
+- case 158
 - the cases run 63 of 63 instructions
 
 ### nlProjectScreen3D (`0C079960`, 32 bytes, `sdk/naomi/sdk_b_naomi.c`)
@@ -72061,10 +73374,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 92 of 92 instructions
 
 ### nlRenderTextureEnd (`0C076F70`, 158 bytes, `sdk/naomi/gen_l.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_l/nlRenderTextureEnd.json`
+- equivalent on 2 development and 0 holdout cases, in `tests/gen_l/nlRenderTextureEnd.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 67 of 74 instructions
+- directed: flips 0C076F82 (not taken)
+- the cases run 74 of 74 instructions
 
 ### nlRenderTextureFree (`0C076DB0`, 156 bytes, `sdk/naomi/gen_ac_naomi.c`)
 - equivalent on 19 development and 19 holdout cases, in `tests/gen_ac_naomi/nlRenderTextureFree.json`
@@ -72720,32 +74033,27 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 15 of 15 instructions
 
 ### nlRotateRX_L (`0C078770`, 30 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlRotateRX_L.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlRotateRX_L.json`
 - rescue: empty case
 - the cases run 15 of 15 instructions
 
 ### nlRotateRY (`0C078790`, 30 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlRotateRY.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlRotateRY.json`
 - rescue: empty case
 - the cases run 15 of 15 instructions
 
 ### nlRotateRY_L (`0C0787B0`, 30 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlRotateRY_L.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlRotateRY_L.json`
 - rescue: empty case
 - the cases run 15 of 15 instructions
 
 ### nlRotateRZ (`0C0787D0`, 30 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlRotateRZ.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlRotateRZ.json`
 - rescue: empty case
 - the cases run 15 of 15 instructions
 
 ### nlRotateRZ_L (`0C0787F0`, 30 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlRotateRZ_L.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlRotateRZ_L.json`
 - rescue: empty case
 - the cases run 15 of 15 instructions
 
@@ -73414,16 +74722,51 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### nlSetCommonTextureParameter (`0C073CD0`, 52 bytes, `sdk/naomi/gen_is_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_is_naomi/nlSetCommonTextureParameter.json`
-- rescue: empty case
-- rescue: empty case
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_is_naomi/nlSetCommonTextureParameter.json`
+- case 0
+- case 4
+- case 7
+- case 14
+- case 16
+- case 17
+- case 18
+- case 29
+- case 31
+- case 32
+- case 33
+- case 34
+- case 35
+- case 36
+- case 39
+- case 43
+- case 45
+- case 47
+- case 143
+- case 157
+- case 137
+- case 142
+- case 129
+- case 128
+- case 136
+- case 155
+- case 146
+- case 133
+- case 127
+- case 103
+- case 121
+- case 141
+- case 149
+- case 151
+- case 113
+- case 140
 - the cases run 26 of 26 instructions
 
 ### nlSetDisplayConfig (`0C074B50`, 86 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlSetDisplayConfig.json`
+- equivalent on 2 development and 1 holdout cases, in `tests/gen_atu_naomi/nlSetDisplayConfig.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 39 of 43 instructions
+- fuzz: 2 new instructions
+- fuzz: 2 new instructions
+- the cases run 43 of 43 instructions
 
 ### nlSetDummyTextureParameter (`0C073FD0`, 28 bytes, `sdk/naomi/sdk_d.c`)
 - equivalent on 3 development and 2 holdout cases, in `tests/sdk_d/nlSetDummyTextureParameter.json`
@@ -73817,10 +75160,10 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 3 of 3 instructions
 
 ### nlSetPalette (`0C07E3A0`, 324 bytes, `sdk/naomi/gen_atu_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu_naomi/nlSetPalette.json`
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu_naomi/nlSetPalette.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 45 of 148 instructions
+- the cases run 45 of 150 instructions
+- not run: 0c07e3de-0c07e408 (22), 0c07e418-0c07e468 (41), 0c07e470-0c07e4b2 (34), 0c07e4c0-0c07e4ce (8)
 
 ### nlSetPaletteData (`0C0770F0`, 44 bytes, `sdk/naomi/gen_fp.c`)
 - equivalent on 3 development and 3 holdout cases, in `tests/gen_fp/nlSetPaletteData.json`
@@ -74372,11 +75715,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 144
 - the cases run 377 of 430 instructions
 
-### nlSprPutPosSet (`0C07E4F0`, 142 bytes, `sdk/naomi/gen_dl_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dl_naomi/nlSprPutPosSet.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 59 of 71 instructions
+### nlSprPutPosSet (`0C07E4F0`, 142 bytes, `sdk/naomi/gen_cx.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cx/nlSprPutPosSet.json`
+- case 1
+- case 0
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 67
+- case 58
+- case 156
+- case 126
+- case 153
+- case 53
+- case 110
+- case 46
+- case 61
+- case 115
+- case 113
+- case 106
+- case 42
+- case 80
+- case 138
+- case 141
+- case 142
+- case 135
+- the cases run 71 of 71 instructions
 
 ### nlSpriteClearSpriteIndex (`0C07E7B0`, 30 bytes, `sdk/naomi/sdk_d.c`)
 - equivalent on 3 development and 3 holdout cases, in `tests/sdk_d/nlSpriteClearSpriteIndex.json`
@@ -74578,10 +75955,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 53 of 57 instructions
 
 ### nlSpriteLoadTextureGI (`0C07DB40`, 70 bytes, `sdk/naomi/gen_dr_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_dr_naomi/nlSpriteLoadTextureGI.json`
-- rescue: flips 0C07DB74
-- rescue: flips 0C07DB74
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_dr_naomi/nlSpriteLoadTextureGI.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 67
+- case 132
+- case 145
+- case 37
+- case 52
+- case 116
+- case 100
+- case 44
+- case 115
+- case 107
+- case 39
+- case 96
+- case 66
+- case 111
+- case 65
+- case 93
+- case 154
+- case 114
 - the cases run 24 of 32 instructions
+- not run: 0c07db60-0c07db6e (8)
 
 ### nlSpriteLoadTextureOnce_Sub (`0C07D860`, 612 bytes, `sdk/naomi/gen_ape.c`)
 - equivalent on 11 development and 8 holdout cases, in `tests/gen_ape/nlSpriteLoadTextureOnce_Sub.json`
@@ -74607,16 +76019,86 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 162 of 240 instructions
 
 ### nlSpriteSetGarbagedTexture (`0C07DC10`, 66 bytes, `sdk/naomi/gen_et_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_et_naomi/nlSpriteSetGarbagedTexture.json`
-- rescue: flips 0C07DC42
-- rescue: flips 0C07DC42
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_et_naomi/nlSpriteSetGarbagedTexture.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 159
+- case 135
+- case 95
+- case 123
+- case 112
+- case 115
+- case 106
+- case 37
+- case 96
+- case 87
+- case 125
+- case 70
+- case 102
+- case 121
+- case 50
+- case 86
+- case 128
+- case 72
 - the cases run 21 of 28 instructions
+- not run: 0c07dc30-0c07dc3c (7)
 
 ### nlSpriteSetGarbagedTextureGI (`0C07DC60`, 66 bytes, `sdk/naomi/gen_et_naomi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_et_naomi/nlSpriteSetGarbagedTextureGI.json`
-- rescue: flips 0C07DC92
-- rescue: flips 0C07DC92
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_et_naomi/nlSpriteSetGarbagedTextureGI.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 119
+- case 99
+- case 130
+- case 157
+- case 37
+- case 118
+- case 115
+- case 81
+- case 53
+- case 152
+- case 98
+- case 135
+- case 147
+- case 42
+- case 70
+- case 107
+- case 65
+- case 38
 - the cases run 21 of 28 instructions
+- not run: 0c07dc80-0c07dc8c (7)
 
 ### nlSpriteSetGarbagedTextureOnce_Sub (`0C07DB90`, 114 bytes, `sdk/naomi/vt_gen_al.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_al/nlSpriteSetGarbagedTextureOnce_Sub.json`
@@ -79894,9 +81376,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - b only
 - the cases run 79 of 79 instructions
 
-### pdLcdGetDirection (`0C162CC0`, 108 bytes, `src/gen_aub.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub/pdLcdGetDirection.json`
-- rescue: empty case
+### pdLcdGetDirection (`0C162CC0`, 108 bytes, `sdk/shinobi/gen_aub.c`)
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_aub/pdLcdGetDirection.json`
 - rescue: empty case
 - the cases run 43 of 45 instructions
 
@@ -79938,10 +81419,12 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 21
 
 ### pdVibEnumUnitCallback (`0C151864`, 110 bytes, `sdk/shinobi/gen_is_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_is_shinobi/pdVibEnumUnitCallback.json`
+- equivalent on 2 development and 1 holdout cases, in `tests/gen_is_shinobi/pdVibEnumUnitCallback.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 30 of 55 instructions
+- fuzz: 16 new instructions
+- fuzz: 9 new instructions
+- the cases run 55 of 55 instructions
+- 2 cases compared without the values the original took from frame words it never set
 
 ### pdVibEnumerateUnit (`0C1518D2`, 94 bytes, `sdk/shinobi/gen_yl.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_yl/pdVibEnumerateUnit.json`
@@ -80036,8 +81519,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 ### pdVibGetUnitInfoCallback (`0C151828`, 52 bytes, `sdk/shinobi/gen_is_shinobi.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/gen_is_shinobi/pdVibGetUnitInfoCallback.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 0 of 25 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- fuzz: 13 new instructions
+- the cases run 26 of 26 instructions
 
 ### pdVibIsReady (`0C15155C`, 38 bytes, `sdk/shinobi/sdk_k_shinobi.c`)
 - equivalent on 2 development and 1 holdout cases, in `tests/sdk_k_shinobi/pdVibIsReady.json`
@@ -80126,11 +81609,31 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 34
 - the cases run 69 of 92 instructions
 
-### pdVibStart (`0C151636`, 234 bytes, `sdk/shinobi/gen_cg_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_cg_shinobi/pdVibStart.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 27 of 111 instructions
+### pdVibStart (`0C151636`, 234 bytes, `sdk/shinobi/gen_cv.c`)
+- equivalent on 11 development and 10 holdout cases, in `tests/gen_cv/pdVibStart.json`
+- case 29
+- case 22
+- case 4
+- case 8
+- case 14
+- case 23
+- case 25
+- case 28
+- case 32
+- case 36
+- case 41
+- case 9
+- case 2
+- case 7
+- case 10
+- case 21
+- case 24
+- case 26
+- case 30
+- case 33
+- case 38
+- the cases run 104 of 111 instructions
+- not run: 0c15169e (1), 0c1516a6 (1), 0c1516ae-0c1516b6 (5)
 
 ### pdVmsLcdBlt (`0C1501B0`, 42 bytes, `sdk/shinobi/vt_gen_ca.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_ca/pdVmsLcdBlt.json`
@@ -81963,10 +83466,44 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 1217 of 1277 instructions
 
 ### psgPickExitSide (`0C070D04`, 390 bytes, `src/gen_uf.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_uf/psgPickExitSide.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 129 of 157 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_uf/psgPickExitSide.json`
+- case 0
+- case 33
+- case 1
+- case 2
+- case 3
+- case 5
+- case 7
+- case 9
+- case 10
+- case 13
+- case 14
+- case 15
+- case 17
+- case 18
+- case 19
+- case 20
+- case 21
+- case 22
+- case 99
+- case 103
+- case 88
+- case 59
+- case 48
+- case 107
+- case 119
+- case 128
+- case 47
+- case 118
+- case 56
+- case 145
+- case 125
+- case 44
+- case 90
+- case 55
+- case 114
+- case 127
+- the cases run 157 of 157 instructions
 
 ### psgPlayBlend (`0C071198`, 136 bytes, `src/game_p.c`)
 - equivalent on 3 development and 2 holdout cases, in `tests/game_p/psgPlayBlend.json`
@@ -82307,12 +83844,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 54 of 54 instructions
 
 ### psgUpdatePartTracks (`0C0713D8`, 282 bytes, `src/gen_agi.c`)
-- equivalent on 2 development and 2 holdout cases, in `tests/gen_agi/psgUpdatePartTracks.json`
-- rescue: empty case
-- directed: flips 0C0713F2 (taken)
-- rescue: empty case
-- directed: flips 0C071488 (taken)
-- the cases run 88 of 108 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_agi/psgUpdatePartTracks.json`
+- case 55
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 14
+- case 15
+- case 16
+- case 18
+- case 102
+- case 104
+- case 133
+- case 101
+- case 99
+- case 156
+- case 76
+- case 127
+- case 115
+- case 117
+- case 144
+- case 74
+- case 158
+- case 103
+- case 62
+- case 136
+- case 147
+- case 69
+- the cases run 92 of 110 instructions
+- not run: 0c0713f8-0c0713fe (4), 0c071418-0c071430 (13), 0c071470 (1)
 
 ### putCarModel (`0C044248`, 812 bytes, `src/gen_gl.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_gl/putCarModel.json`
@@ -82514,11 +84084,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 158
 - the cases run 295 of 298 instructions
 
-### putPlayerCarByView (`0C0200E4`, 772 bytes, `src/gen_it.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_it/putPlayerCarByView.json`
+### putPlayerCarByView (`0C0200E4`, 772 bytes, `src/gen_bk.c`)
+- equivalent on 1 development and 0 holdout cases, in `tests/gen_bk/putPlayerCarByView.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 229 of 313 instructions
+- the cases run 233 of 318 instructions
+- not run: 0c020122-0c020178 (44), 0c020194-0c0201c8 (27), 0c020266-0c02026c (4), 0c02028a-0c02028e (3), 0c0202a4-0c0202a8 (3), 0c0202d4-0c0202da (4)
 
 ### putRecordFrame (`0C03CD2C`, 316 bytes, `src/gen_jf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_jf/putRecordFrame.json`
@@ -82640,11 +84210,12 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 116 of 127 instructions
 
-### putTrainModel (`0C044576`, 848 bytes, `src/gen_aee.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aee/putTrainModel.json`
+### putTrainModel (`0C044576`, 848 bytes, `src/gen_bk.c`)
+- equivalent on 2 development and 0 holdout cases, in `tests/gen_bk/putTrainModel.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 300 of 361 instructions
+- directed: flips 0C0445A8 (taken)
+- the cases run 307 of 367 instructions
+- not run: 0c0445d2-0c044616 (35), 0c0446fc-0c0446fe (2), 0c044768-0c044782 (14), 0c0447da-0c0447de (3), 0c0447fc-0c044800 (3), 0c04483a-0c04483e (3)
 
 ### rankingCalcDigitRoll (`0C0534EC`, 114 bytes, `src/gen_lv.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_lv/rankingCalcDigitRoll.json`
@@ -83841,42 +85412,42 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 ### selectLoadAxes (`0C051AA8`, 58 bytes, `src/gen_ln.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ln/selectLoadAxes.json`
 - case 0
-- case 2
-- case 4
-- case 6
-- case 8
-- case 10
-- case 12
-- case 14
-- case 16
-- case 18
-- case 20
-- case 22
-- case 24
-- case 26
-- case 28
-- case 30
-- case 32
-- case 34
 - case 1
+- case 2
 - case 3
+- case 4
 - case 5
+- case 6
 - case 7
+- case 8
 - case 9
+- case 10
 - case 11
+- case 12
 - case 13
+- case 14
 - case 15
+- case 16
 - case 17
-- case 19
-- case 21
-- case 23
-- case 25
-- case 27
-- case 29
-- case 31
-- case 33
-- case 35
-- the cases run 0 of 29 instructions (nothing compared: no case showed a write, a call, a device access or a change of SR, and the C returns nothing)
+- case 82
+- case 93
+- case 44
+- case 106
+- case 116
+- case 43
+- case 105
+- case 87
+- case 51
+- case 62
+- case 80
+- case 41
+- case 61
+- case 76
+- case 97
+- case 109
+- case 95
+- case 112
+- the cases run 0 of 29 instructions (nothing compared: no case showed a write, a call, a device access, a cache operation or a change of SR, and the C returns nothing)
 
 ### selectPlayPickMotion (`0C05187A`, 280 bytes, `src/gen_wb.c`)
 - equivalent on 20 development and 19 holdout cases, in `tests/gen_wb/selectPlayPickMotion.json`
@@ -85160,58 +86731,12 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 43 of 43 instructions
 
 ### syCacheMOVCAL (`0C14F408`, 8 bytes, `sdk/shinobi/gen_aka.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aka/syCacheMOVCAL.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 4 of 4 instructions
-
-### syCacheOCBI (`0C14ECD0`, 142 bytes, `sdk/shinobi/gen_ft_shinobi.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_ft_shinobi/syCacheOCBI.json`
-- case 0
-- case 2
-- case 20
-- case 1
-- case 3
-- case 4
-- case 5
-- case 6
-- case 7
-- case 8
-- case 9
-- case 10
-- case 11
-- case 12
-- case 13
-- case 14
-- case 15
-- case 16
-- case 149
-- case 152
-- case 147
-- case 119
-- case 50
-- case 36
-- case 104
-- case 127
-- case 113
-- case 136
-- case 145
-- case 64
-- case 93
-- case 71
-- case 45
-- case 90
-- case 151
-- case 78
-- the cases run 53 of 53 instructions
-
-### syCacheOCBP (`0C14EF2E`, 596 bytes, `sdk/shinobi/gen_adm.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_adm/syCacheOCBP.json`
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_aka/syCacheMOVCAL.json`
 - case 0
 - case 1
-- case 4
 - case 2
 - case 3
+- case 4
 - case 5
 - case 6
 - case 7
@@ -85225,25 +86750,105 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 15
 - case 16
 - case 17
-- case 79
-- case 151
-- case 155
-- case 114
-- case 47
-- case 36
-- case 139
-- case 144
-- case 38
+- case 55
+- case 51
+- case 70
+- case 68
+- case 74
+- case 93
+- case 54
+- case 89
+- case 50
+- case 119
+- case 56
+- case 107
+- case 92
+- case 71
+- case 100
+- case 39
 - case 48
-- case 96
-- case 69
-- case 117
-- case 82
-- case 52
+- case 76
+- the cases run 4 of 4 instructions
+
+### syCacheOCBI (`0C14ECD0`, 606 bytes, `sdk/shinobi/gen_ag_shinobi.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_shinobi/syCacheOCBI.json`
+- case 83
+- case 26
+- case 0
+- case 88
+- case 51
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 73
+- case 92
+- case 91
+- case 100
+- case 152
+- case 132
+- case 120
+- case 59
+- case 112
+- case 127
+- case 94
+- case 49
+- case 70
+- case 75
+- case 67
+- case 128
+- case 61
 - case 122
-- case 137
+- the cases run 226 of 228 instructions
+
+### syCacheOCBP (`0C14EF2E`, 596 bytes, `sdk/shinobi/gen_s.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_s/syCacheOCBP.json`
+- case 72
+- case 61
+- case 1
+- case 8
+- case 0
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 93
+- case 60
+- case 91
+- case 150
+- case 131
+- case 154
+- case 136
 - case 134
-- the cases run 58 of 58 instructions
+- case 156
+- case 155
+- case 118
+- case 65
+- case 81
+- case 140
+- case 36
+- case 132
+- case 47
+- case 45
+- the cases run 228 of 228 instructions
 
 ### syCacheOCI_P2_ (`0C14ECC6`, 10 bytes, `sdk/shinobi/gen_ajz.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_ajz/syCacheOCI_P2_.json`
@@ -85285,11 +86890,15 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 85
 - the cases run 5 of 5 instructions
 
-### syCacheOCWB (`0C14F182`, 596 bytes, `sdk/shinobi/gen_apf.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_apf/syCacheOCWB.json`
+### syCacheOCWB (`0C14F182`, 596 bytes, `sdk/shinobi/gen_s.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_s/syCacheOCWB.json`
+- case 116
+- case 19
 - case 0
+- case 128
+- case 73
+- case 116
 - case 1
-- case 17
 - case 2
 - case 3
 - case 4
@@ -85301,29 +86910,25 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 10
 - case 11
 - case 12
-- case 13
-- case 14
-- case 15
-- case 16
-- case 135
-- case 85
-- case 136
-- case 110
-- case 126
-- case 52
-- case 131
-- case 86
-- case 108
-- case 80
-- case 150
-- case 63
-- case 96
 - case 95
-- case 84
-- case 77
+- case 113
 - case 37
-- case 151
-- the cases run 58 of 58 instructions
+- case 119
+- case 35
+- case 61
+- case 36
+- case 142
+- case 136
+- case 132
+- case 121
+- case 149
+- case 92
+- case 72
+- case 85
+- case 55
+- case 53
+- case 82
+- the cases run 228 of 228 instructions
 
 ### syCachePREF (`0C14F3D6`, 50 bytes, `sdk/shinobi/gen_tf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_tf/syCachePREF.json`
@@ -87309,10 +88914,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 19 of 25 instructions
 
 ### syRtcCountToDate (`0C14FB64`, 354 bytes, `sdk/shinobi/gen_av.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_av/syRtcCountToDate.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 112 of 164 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_av/syRtcCountToDate.json`
+- case 16
+- case 1
+- case 0
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 17
+- case 50
+- case 116
+- case 148
+- case 68
+- case 58
+- case 57
+- case 52
+- case 139
+- case 42
+- case 158
+- case 153
+- case 105
+- case 134
+- case 49
+- case 94
+- case 141
+- case 40
+- case 155
+- the cases run 134 of 165 instructions
+- not run: 0c14fbe2-0c14fc06 (19), 0c14fc18-0c14fc20 (5), 0c14fc40-0c14fc42 (2), 0c14fc8c-0c14fc94 (5)
 
 ### syRtcDbgSetLogAddr (`0C14FF34`, 20 bytes, `src/gen_zz.c`)
 - equivalent on 15 development and 7 holdout cases, in `tests/gen_zz/syRtcDbgSetLogAddr.json`
@@ -87445,8 +89085,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 59 of 59 instructions
 
 ### syRtcGetCountForce (`0C14FD3C`, 108 bytes, `sdk/shinobi/vt_gen_cc_2.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/vt_gen_cc_2/syRtcGetCountForce.json`
-- rescue: empty case
+- equivalent on 1 development and 0 holdout cases, in `tests/vt_gen_cc_2/syRtcGetCountForce.json`
 - rescue: empty case
 - the cases run 52 of 54 instructions
 
@@ -90442,10 +92081,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 57 of 57 instructions
 
 ### vmsfs_fread1 (`0C164F28`, 238 bytes, `sdk/shinobi/gen_aub_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_shinobi/vmsfs_fread1.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 26 of 95 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_aub_shinobi/vmsfs_fread1.json`
+- case 36
+- case 14
+- case 36
+- case 149
+- case 36
+- case 0
+- case 1
+- case 2
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 13
+- case 18
+- case 124
+- case 118
+- case 112
+- case 144
+- case 83
+- case 116
+- case 119
+- case 75
+- case 122
+- case 114
+- case 79
+- case 84
+- case 131
+- case 100
+- case 97
+- case 69
+- case 148
+- case 132
+- the cases run 96 of 98 instructions
+- not run: 0c164fee-0c164ff0 (2)
 
 ### vmsfs_frename (`0C1657EA`, 278 bytes, `sdk/shinobi/gen_aua.c`)
 - equivalent on 18 development and 13 holdout cases, in `tests/gen_aua/vmsfs_frename.json`
@@ -90637,11 +92311,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 32
 - the cases run 72 of 74 instructions
 
-### vmsfs_fwrite1 (`0C164C92`, 284 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/vmsfs_fwrite1.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 31 of 115 instructions
+### vmsfs_fwrite1 (`0C164C92`, 284 bytes, `sdk/shinobi/gen_cc.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cc/vmsfs_fwrite1.json`
+- case 0
+- case 4
+- case 1
+- case 2
+- case 3
+- case 0
+- case 1
+- case 2
+- case 3
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 14
+- case 19
+- case 59
+- case 57
+- case 48
+- case 133
+- case 138
+- case 103
+- case 141
+- case 123
+- case 142
+- case 52
+- case 82
+- case 95
+- case 61
+- case 109
+- case 88
+- case 51
+- case 78
+- case 128
+- the cases run 97 of 117 instructions
+- not run: 0c164d12-0c164d2a (13), 0c164d64-0c164d70 (7)
 
 ### vmsfs_getinfo (`0C1642F2`, 282 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aty_shinobi/vmsfs_getinfo.json`
@@ -91642,29 +93351,169 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 132
 - the cases run 75 of 75 instructions
 
-### vmsfs_xwrite1 (`0C164DAE`, 264 bytes, `sdk/shinobi/gen_aua.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aua/vmsfs_xwrite1.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 34 of 104 instructions
+### vmsfs_xwrite1 (`0C164DAE`, 264 bytes, `sdk/shinobi/gen_cv.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cv/vmsfs_xwrite1.json`
+- case 0
+- case 52
+- case 91
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 13
+- case 15
+- case 19
+- case 21
+- case 99
+- case 85
+- case 94
+- case 115
+- case 118
+- case 157
+- case 84
+- case 145
+- case 105
+- case 133
+- case 125
+- case 136
+- case 159
+- case 158
+- case 150
+- case 90
+- case 88
+- case 97
+- the cases run 68 of 106 instructions
+- not run: 0c164e22-0c164e2c (6), 0c164e34-0c164e46 (10), 0c164e7c-0c164ea6 (22)
 
-### vmsio_block_read (`0C170446`, 304 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/vmsio_block_read.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 39 of 124 instructions
+### vmsio_block_read (`0C170446`, 304 bytes, `sdk/shinobi/gen_cc.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cc/vmsio_block_read.json`
+- case 51
+- case 6
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 67
+- case 155
+- case 158
+- case 39
+- case 80
+- case 78
+- case 40
+- case 141
+- case 62
+- case 75
+- case 156
+- case 127
+- case 135
+- case 145
+- case 124
+- case 129
+- case 105
+- case 147
+- the cases run 92 of 130 instructions
+- not run: 0c1704dc-0c1704de (2), 0c1704f2-0c1704f8 (4), 0c170510-0c17052e (16), 0c170536-0c170554 (16)
 
-### vmsio_block_write (`0C170576`, 478 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/vmsio_block_write.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 41 of 194 instructions
+### vmsio_block_write (`0C170576`, 478 bytes, `sdk/shinobi/gen_bq.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_bq/vmsio_block_write.json`
+- case 107
+- case 107
+- case 48
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 105
+- case 157
+- case 102
+- case 59
+- case 56
+- case 131
+- case 125
+- case 106
+- case 148
+- case 79
+- case 91
+- case 98
+- case 130
+- case 139
+- case 58
+- case 117
+- case 41
+- case 158
+- the cases run 141 of 206 instructions
+- not run: 0c17062e-0c170634 (4), 0c170658-0c17067a (18), 0c1706a8-0c1706ae (4), 0c1706f0-0c17073c (39)
 
-### vmsio_get_media_info (`0C17026C`, 474 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/vmsio_get_media_info.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 42 of 208 instructions
+### vmsio_get_media_info (`0C17026C`, 474 bytes, `sdk/shinobi/gen_bq.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_bq/vmsio_get_media_info.json`
+- case 0
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 123
+- case 151
+- case 153
+- case 114
+- case 92
+- case 74
+- case 47
+- case 57
+- case 53
+- case 48
+- case 84
+- case 97
+- case 64
+- case 68
+- case 52
+- case 135
+- case 61
+- case 140
+- the cases run 79 of 216 instructions
+- not run: 0c1702ca-0c1702d0 (4), 0c1702de-0c1702e4 (4), 0c170300-0c170314 (11), 0c170340-0c17042a (118)
 
 ### vmsio_init (`0C170260`, 8 bytes, `sdk/shinobi/sdk_t_shinobi.c`)
 - equivalent on 1 development and 4 holdout cases, in `tests/sdk_t_shinobi/vmsio_init.json`
@@ -91676,10 +93525,45 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 4 of 4 instructions
 
 ### vmsio_ismount (`0C1707B4`, 106 bytes, `sdk/shinobi/gen_aub_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aub_shinobi/vmsio_ismount.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 24 of 38 instructions
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_aub_shinobi/vmsio_ismount.json`
+- case 0
+- case 1
+- case 2
+- case 3
+- case 4
+- case 5
+- case 6
+- case 7
+- case 8
+- case 9
+- case 10
+- case 11
+- case 12
+- case 13
+- case 14
+- case 15
+- case 16
+- case 17
+- case 85
+- case 109
+- case 64
+- case 58
+- case 54
+- case 73
+- case 139
+- case 113
+- case 117
+- case 40
+- case 55
+- case 98
+- case 49
+- case 72
+- case 152
+- case 92
+- case 100
+- case 94
+- the cases run 29 of 38 instructions
+- not run: 0c1707e4-0c1707ea (4), 0c170814-0c17081c (5)
 
 ### vmsio_isready (`0C170774`, 64 bytes, `sdk/shinobi/vt_gen_cb.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/vt_gen_cb/vmsio_isready.json`
@@ -92104,10 +93988,13 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 174 of 174 instructions
 
 ### windowNameConfirm (`0C03F038`, 478 bytes, `src/gen_gm.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_gm/windowNameConfirm.json`
+- equivalent on 3 development and 1 holdout cases, in `tests/gen_gm/windowNameConfirm.json`
 - rescue: empty case
-- rescue: empty case
-- the cases run 92 of 204 instructions
+- fuzz: 4 new instructions
+- fuzz: 65 new instructions
+- fuzz: 32 new instructions
+- the cases run 193 of 205 instructions
+- not run: 0c03f062-0c03f078 (12)
 
 ### windowNameDelete (`0C03EE10`, 102 bytes, `src/gen_afv.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_afv/windowNameDelete.json`
@@ -92610,11 +94497,46 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 93
 - the cases run 86 of 86 instructions
 
-### write_dir (`0C166402`, 300 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
-- equivalent on 1 development and 1 holdout cases, in `tests/gen_aty_shinobi/write_dir.json`
-- rescue: empty case
-- rescue: empty case
-- the cases run 41 of 135 instructions
+### write_dir (`0C166402`, 300 bytes, `sdk/shinobi/gen_cv.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cv/write_dir.json`
+- case 12
+- case 1
+- case 3
+- case 5
+- case 7
+- case 9
+- case 11
+- case 14
+- case 16
+- case 18
+- case 20
+- case 22
+- case 24
+- case 26
+- case 28
+- case 30
+- case 32
+- case 34
+- case 0
+- case 2
+- case 4
+- case 6
+- case 8
+- case 10
+- case 13
+- case 15
+- case 17
+- case 19
+- case 21
+- case 23
+- case 25
+- case 27
+- case 29
+- case 31
+- case 33
+- case 35
+- the cases run 54 of 137 instructions
+- not run: 0c16643e-0c166470 (26), 0c16648c-0c1664e4 (45), 0c166500-0c166516 (12)
 
 ### write_dir_all (`0C1662E2`, 288 bytes, `sdk/shinobi/gen_aty_shinobi.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_aty_shinobi/write_dir_all.json`

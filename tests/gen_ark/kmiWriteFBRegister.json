@@ -3,12 +3,24 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: flips 0C16CB9A (taken)",
+   "regs": {},
+   "poke": {
+    "0C2EA6D4": "01000000"
+   }
   }
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "about": "second case: other inputs (0)",
+   "regs": {
+    "r4": "0C800000",
+    "r5": "0C800100",
+    "r6": "0C800200",
+    "r7": "0C800300"
+   }
   }
  ]
 }

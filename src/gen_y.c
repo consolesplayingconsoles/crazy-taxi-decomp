@@ -186,6 +186,29 @@ struct oC_int { char p[0xC]; int v; };
 struct oC_uint { char p[0xC]; unsigned int v; };
 
 
+typedef struct { int w[5]; } Stk5;
+struct o14_float { char p[0x14]; float v; };
+struct o18_float { char p[0x18]; float v; };
+struct o1C_float { char p[0x1C]; float v; };
+struct o20_float { char p[0x20]; float v; };
+struct o4_float { char p[0x4]; float v; };
+int nlAddVector3op(int, int, int);
+float nlInnerProduct(int, int);
+int nlScaleUnitVector(int, int, float);
+int pfColor(int, int, int, int);
+int pfLocate(float, float);
+int pfPuts(int);
+int pfSetFont(int);
+int pfSize(float, float);
+void Reflection(Stk5 s);
+void selectLoadAxes(void);
+int Put_Adv_FreePlay(void);
+int Put_Adv_InsertMoreCoin(void);
+int Put_Adv_InsertCoin(void);
+int SEGA_LOGO_SetColor(void);
+int CourseFlagGet(int a4);
+int CourseControlGet(int a4);
+
 void SetCameraTargetVelocity(int a4)
 {
     int t0;
@@ -251,19 +274,6 @@ int pedStand(int a4)
 }
 
 
-void SEGA_LOGO_SetColor(void)
-{
-    int stk[45];
-
-    *(float *)((((int)stk + 4) + 0x4)) = 0.0f;
-    *(float *)((((int)stk + 4) + 0x8)) = 1.0f;
-    *(float *)((((int)stk + 4) + 0xC)) = 1.0f;
-    *(float *)((((int)stk + 4) + 0x10)) = 1.0f;
-    *(float *)((((int)stk + 4) + 0x14)) = 0.0f;
-    *(float *)((((int)stk + 4) + 0x18)) = 1.0f;
-    *(float *)((((int)stk + 4) + 0x1C)) = 1.0f;
-    *(float *)((((int)stk + 4) + 0x20)) = 1.0f;
-}
 
 
 void lcdFillData(int a4, int a5)
@@ -293,3 +303,17 @@ void lcdFillData(int a4, int a5)
 }
 
 
+int SEGA_LOGO_SetColor(void)
+{
+    int stk[44];
+
+    (((struct o4_float *)(((int)stk + 0)))->v) = 0.0f;
+    (((struct o8_float *)(((int)stk + 0)))->v) = 1.0f;
+    (((struct oC_float *)(((int)stk + 0)))->v) = 1.0f;
+    (((struct o10_float *)(((int)stk + 0)))->v) = 1.0f;
+    (((struct o14_float *)(((int)stk + 0)))->v) = 0.0f;
+    (((struct o18_float *)(((int)stk + 0)))->v) = 1.0f;
+    (((struct o1C_float *)(((int)stk + 0)))->v) = 1.0f;
+    (((struct o20_float *)(((int)stk + 0)))->v) = 1.0f;
+    return 0x20;
+}

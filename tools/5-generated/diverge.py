@@ -131,7 +131,7 @@ def report(name, variant, cap, text):
     if k >= len(x) or k >= len(y):
         print('  one side has no call %d (original %s / C %s)' % (k, x[k][0] if k < len(x) else 'none', y[k][0] if k < len(y) else 'none'))
         return
-    runtime = {a_ & 0x1FFFFFFF for n, a_ in equiv.names().items() if n.startswith('_')}
+    runtime = {a_ & 0x1FFFFFFF for a_ in equiv.runtime_addresses(equiv.names())}
     rng_c = [(equiv.SCRATCH, equiv.SCRATCH + 0x100000)]
     sa = call_sites(a['trace'], runtime, []) ; sb = call_sites(b['trace'], runtime, rng_c)
     ta, tb = a['trace'], b['trace']

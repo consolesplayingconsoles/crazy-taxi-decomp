@@ -3,7 +3,7 @@
    - the console's 16 MB of main RAM at its own address, 0x0C000000, with the same memory at the cached and uncached
      mirrors 0x8C000000 and 0xAC000000 (one memfd mapped three times), and zeroed stand-ins for the hardware register
      and video/sound memory windows the game's C touches;
-   - 1ST_READ.BIN loaded at PORT_IMAGE_BASE (0x8C010000: the cached mirror of the address the game is linked at), which gives the game its tables, strings and initial data at their addresses
+   - the game's executable (GAME_BOOT in game.h, the disc's 1ST_READ.BIN unless that is a loader) loaded at PORT_IMAGE_BASE (0x8C010000: the cached mirror of the address the game is linked at), which gives the game its tables, strings and initial data at their addresses
      (the code bytes there are data to the host: they are never run);
    - a stack inside the low 2 GB, since the game keeps addresses of its locals in 32-bit words;
    - the SH-4's float rounding for the basic operations (toward zero, denormals flushed), through MXCSR;
@@ -32,6 +32,9 @@
 
 #include "port.h"
 #include "game.h"
+#ifndef GAME_BOOT
+#define GAME_BOOT "1ST_READ.BIN"   /* a game.h written before GAME_BOOT: the disc's boot file */
+#endif
 
 int port_sr = 0x600000F0, port_fr15; /* privileged, register bank 1, interrupts masked (15); BL clear, as start-up leaves it */
 
@@ -106,8 +109,8 @@ static void load_image(void)
 {
     static char path[1024];
     if (!image_path) {
-        if (!port_data_path("1ST_READ.BIN", path, sizeof path)) {
-            fprintf(stderr, PORT_NAME ": no 1ST_READ.BIN in the data folder %s (give it with --data DIR: a folder holding the "
+        if (!port_data_path(GAME_BOOT, path, sizeof path)) {
+            fprintf(stderr, PORT_NAME ": no " GAME_BOOT " in the data folder %s (give it with --data DIR: a folder holding the "
                             "files of your " PORT_TITLE " disc)\n", port_data_dir);
             exit(2);
         }
@@ -641,7 +644,7 @@ int main(int argc, char **argv)
         else {
             fprintf(stderr, "usage: " PORT_NAME " [--data DIR] [--vmu DIR] [--headless] [--fast] [--strict] [--trace-calls] [--seconds N]\n"
                             "               [--image FILE] [--screenshot FRAME FILE.ppm] [--screenshot-every N PREFIX] [--press FRAME]\n"
-                            "  DIR: a folder holding the files of your " PORT_TITLE " disc (1ST_READ.BIN, PACK0.BIN, ...)\n");
+                            "  DIR: a folder holding the files of your " PORT_TITLE " disc (" GAME_BOOT ", PACK0.BIN, ...)\n");
             return 2;
         }
     }

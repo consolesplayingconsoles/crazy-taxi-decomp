@@ -528,6 +528,8 @@ Exec_nd_StartWait
 FBCompQueue
 FBSortQueue
 FBmovedata
+FUN_0c010000
+FUN_0c14f544
 FcvInterpolateBuffer
 FcvPlay
 FcvPlayBuffer
@@ -2432,7 +2434,6 @@ nlObjPutUseViewMatrixTrnsl
 nlObjPutVtxBufScan
 nlObjPutVtxBufScanInit
 nlObjPutWorldMatrixMode
-nlObjPut_vtxcolbridge
 nlOuterProduct
 nlOuterProductLength
 nlPaletteDirectMode

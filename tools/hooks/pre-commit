@@ -18,6 +18,13 @@ if [ -n "$big" ]; then
     echo "[pre-commit] commit refused: staged files over ${max_mb} MB (above): unstage them (git rm --cached <file>) or raise PRE_COMMIT_MAX_MB" >&2
     exit 1
 fi
+# No SDK source: the repo's C (src/, sdk/) is the decomp's, never the SDK's own. A function whose text is that of the SDK's source
+# (sdk-source/, which sdk_source.py writes and git ignores) refuses the commit, SKIP_COMMIT_CHECKS or not.
+if [ -f tools/5-generated/sdk_place.py ] && [ -d sdk-source ] && ! python3 tools/5-generated/sdk_place.py --leaks >/dev/null 2>&1; then
+    python3 tools/5-generated/sdk_place.py --leaks >&2 || true
+    echo "[pre-commit] commit refused: the SDK's own source is in the repo's C (above): write the decomp's C for it, or take it out" >&2
+    exit 1
+fi
 # No build here: a commit does not compile and link the sources. The checks below are quick: retcheck (a function's C returns in the
 # register the original uses) and the audit of tests/equivalent.txt. SKIP_COMMIT_CHECKS=1 skips them. The staged sources are not
 # proven again either: each function was proven when its C was written (tools/sim/equiv.py records it in tests/equivalent.txt).
@@ -33,6 +40,12 @@ if [ "${SKIP_COMMIT_CHECKS:-}" != "1" ]; then
             echo "[pre-commit] commit refused: tests/equivalent.txt names functions with no C behind them (python3 tools/5-generated/audit_equivalent.py --fix removes them)" >&2
             exit 1
         fi
+    fi
+    # The SDK's C in sdk/<library>/, the game's in src/: the tools write it there; C a hand or an older run left in src/ refuses the commit
+    if [ -f tools/5-generated/sdk_place.py ] && [ -f sdk.txt ] && ! python3 tools/5-generated/sdk_place.py --check >/dev/null 2>&1; then
+        python3 tools/5-generated/sdk_place.py --check >&2 || true
+        echo "[pre-commit] commit refused: the SDK's C is in src/ (above): python3 tools/5-generated/sdk_place.py --fix moves it to sdk/<library>/" >&2
+        exit 1
     fi
 fi
 grep -q '<!-- progress -->' README.md || exit 0

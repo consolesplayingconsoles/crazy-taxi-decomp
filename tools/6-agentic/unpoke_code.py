@@ -13,8 +13,8 @@ build from the C reads none of it (tools/6-agentic/poolconst.py turns those read
 tests something that cannot happen. This removes every poke into the game and library code (sdk.txt's game code and NAOMI
 ranges: where the repo's C has no stores), from the "poke" entries of the cases, and gives every poked image word that holds a
 code address (a jump table's entry) the image's value back (code_pointers). Functions are checked again afterwards; one that
-only passed because of a made-up pool value fails then, which is the point. A case file changed this way changes the function's
-proof key: name the files to limit the re-checks to them.
+only passed because of a made-up pool value fails then, which is the point. Name the files to limit the changes, and the
+re-checks, to their functions.
 """
 import os as _tp_os, sys as _tp_sys  # noqa: E401  every tools folder on the import path (tools/toolpath.py)
 _tp_sys.path.insert(0, _tp_os.path.normpath(_tp_os.path.join(_tp_os.path.dirname(_tp_os.path.abspath(__file__)), '..')))

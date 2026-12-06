@@ -3,12 +3,34 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "regs": {},
+   "poke": {
+    "0C2B3490": "00c8f00c",
+    "0C14A820": "0200ff0001ff02ff00ff0002ff010101"
+   },
+   "about": "fuzz: 9 new instructions"
+  },
+  {
+   "regs": {},
+   "poke": {
+    "0C14A820": "cb54a6e040f96c3ddcd13c978e7fc10261e00a0f7c856958914b668b9f80e456"
+   },
+   "about": "fuzz: 2 new instructions"
   }
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {},
+   "poke": {
+    "0C2B3490": "00c8f00c",
+    "0C14A820": "0200ff0001ff02ff00ff0002ff010101",
+    "0C14A810": "00000000",
+    "0C14A81C": "0090f00c",
+    "0C14A824": "02000000"
+   },
+   "about": "fuzz: 17 new instructions"
   }
  ]
 }

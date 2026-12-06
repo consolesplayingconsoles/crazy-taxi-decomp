@@ -174,7 +174,7 @@ def main():
         os.makedirs('tests/zz_hoist', exist_ok=True)
         shutil.copy('tests/%s/%s.json' % (stem, fn), 'tests/zz_hoist/%s.json' % fn)
         open('src/zz_hoist.c', 'w').write('/* scratch */\n' + gen_drv.head_protos([(fn, new, None, c.protos)]) + '\n\n' + new + '\n')
-        r = subprocess.run(['python3', 'tools/sim/equiv.py', '--fresh', 'src/zz_hoist.c', fn], capture_output=True, text=True)
+        r = subprocess.run(['python3', 'tools/sim/equiv.py', 'src/zz_hoist.c', fn], capture_output=True, text=True)
         shutil.rmtree('tests/zz_hoist', ignore_errors=True)
         os.remove('src/zz_hoist.c')
         if 'EQUIVALENT' not in r.stdout:

@@ -5,10 +5,5 @@
    "regs": {}
   }
  ],
- "holdout": [
-  {
-   "about": "rescue: empty case",
-   "regs": {}
-  }
- ]
+ "holdout": []
 }

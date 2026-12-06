@@ -1,0 +1,24 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: flips 0C07D65A (taken)",
+   "regs": {},
+   "poke": {
+    "00000004": "01000000"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "directed: flips 0C07D674 (taken)",
+   "regs": {},
+   "poke": {
+    "0000002C": "01000000"
+   }
+  }
+ ]
+}

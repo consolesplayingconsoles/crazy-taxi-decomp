@@ -8308,10 +8308,6 @@
    ]
   },
   {
-   "about": "rescue: empty case",
-   "regs": {}
-  },
-  {
    "about": "directed: flips 0C02B994 (not taken)",
    "regs": {
     "r6": "00000001"

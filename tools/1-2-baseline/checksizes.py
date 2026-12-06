@@ -8,15 +8,17 @@
 A function with a literal pool in the middle of its body ends at its last rts and delay slot, not where
 the pool begins; a sweep that stops at the pool leaves the code after it outside the listed size. Seen
 many times (the C then "stops" or jumps to an address just past the function). For each function this
-reports a branch (bra, bt, bf) that lands outside [start, start + size), or a body with no rts, and the
+reports a branch (bra, bt, bf) of its reachable code, the arms of its jump tables included, that lands outside [start, start + size), or a body with no rts, and the
 size that would cover the code after the pool (up to the next function). Pool words are skipped when
-decoding. Only a hint: read the disassembly (tools/sim/shdis.py --func <name>) before changing a size.
+decoding. Also reported: an entry that is, or holds, a case of another entry's jump table (a piece of that function). A short entry
+that runs on into a listed function with callers of its own is a second entry point: said, not counted, and --merge leaves it. Only a hint: read the disassembly (tools/sim/shdis.py --func <name>) before changing a size.
 
 --hidden looks the other way: an entry listed longer than its code, with another function inside it. The listed
 range is followed instruction by instruction (every branch); past the last reachable instruction, an address that
 starts like a function (a register save, `sts.l pr,@-r15` or a stack adjust) and reaches its own rts is reported
 with the size the entry would have. Such a function counts as proven when the entry is, though nothing tests it.
-Entries with a jump table (jmp, braf) are skipped and counted. Report only: check the disassembly, then change
+Jump tables are followed (their arms are the entry's code, their words data); a routine that saves pr behind a table inside the
+entry is reported too (a dispatcher and its routines listed as one). Report only: check the disassembly, then change
 functions.txt, `split_asm.py`, build (MATCH) and run `equiv.py` on the file of every function you cut.
 
 --extend [--write] looks at entries whose own control flow (branches, jump tables, constant jumps) runs past their listed end into code
@@ -25,7 +27,8 @@ rewritten (git keeps the old one); then run split_asm.py and build.sh (MATCH), a
 function that had C (its original now runs on instead of jumping out).
 
 --merge looks at entries that are pieces of one function: an entry whose code runs off its end into the next one (no rts
-before the listed end) is the first half of a function listed twice. The entry is extended over the next one(s) until the
+before the listed end) is the first half of a function listed twice; so is a loop's entry branch listed alone (a `bra` to the next
+entry, the loop's test, which branches back into the unlisted body between them), merged under the first entry's name. The entry is extended over the next one(s) until the
 flow ends with an rts, a jump or a tail `bra`. A merge swallows the names of the later entries: the report names every one that
 was counted proven, since the merged function must be proven again. With --write, functions.txt is rewritten (git keeps the old one); then run split_asm.py and build.sh (MATCH), and equiv.py on the files of the merged functions.
 """
@@ -38,7 +41,33 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shdis
-import classify
+
+
+def callers(exe, base, spans):
+    """reached(target, but): does anything but the entry at `but` name the address target: a bsr, bra, bt or bf of another listed
+    entry's code (spans: [(address, size)]), or a 4-aligned word of the executable holding it in any mirror (a pool constant, a
+    table of routines). Read once, at the first question."""
+    seen = {}
+
+    def reached(target, but):
+        if not seen:
+            seen[None] = set()
+            for a, sz in spans:
+                if a + sz - base > len(exe):
+                    continue
+                for pc in shdis.reachable(exe, base, a, a + sz):
+                    text, _, _, t = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
+                    if t is not None and text.split()[0] in ('bsr', 'bra', 'bt', 'bf', 'bt/s', 'bf/s'):
+                        seen.setdefault(t & 0x1FFFFFFF, set()).add(a)
+            for o in range(0, len(exe) - 3, 4):
+                v = struct.unpack_from('<I', exe, o)[0]
+                if v >> 28 in (0x0, 0x8, 0xA):          # the cached, uncached and plain forms of an address
+                    seen.setdefault(v & 0x1FFFFFFF, set()).add(None)
+        return bool(seen.get(target & 0x1FFFFFFF, set()) - {but})
+    return reached
+
+
+SECOND = 'F %08x %4d %-30s a second entry point of %s: it runs on into it, and that function has callers of its own'
 
 
 def main():
@@ -54,6 +83,8 @@ def main():
     nxt = {f[0]: (funcs[i + 1][0] if i + 1 < len(funcs) else base + len(exe)) for i, f in enumerate(funcs)}
     only = set(sys.argv[1:])
     bad = 0
+    names = {f[0]: f[2] for f in funcs}
+    reached = callers(exe, base, [(f[0], f[1]) for f in funcs])
 
     def word(pc):
         return struct.unpack_from('<H', exe, pc - base)[0]
@@ -62,13 +93,11 @@ def main():
         if only and n not in only:
             continue
         end = a + sz
-        pools = set()
-        for pc in range(a, end, 2):
-            _, pool, size, _ = shdis.decode(word(pc), pc)
-            if pool is not None:
-                pools.update(range(pool, pool + size, 2))
+        # only the code control flow reaches, jump tables followed (shdis.code_and_data): data in a function is not a branch, and
+        # only a load that is code names a pool word (a constant that decodes as a load hid the rts it "loaded from")
+        reach, pools = shdis.code_and_data(exe, base, a, end)
         out, has_rts = [], False
-        for pc in sorted(classify.reachable(exe, base, a, sz)):     # only the code control flow reaches: data in a function is not a branch
+        for pc in sorted(reach):
             text, _, _, target = shdis.decode(word(pc), pc)
             if text.startswith(('rts', 'rte', 'jmp', 'bra')):       # an exit (a tail jump or branch ends it too)
                 has_rts = True
@@ -79,6 +108,9 @@ def main():
                     and end <= target < nxt[a] and target not in starts:
                 out.append(target)
         if not out and has_rts:
+            continue
+        if not out and nxt[a] == end and end in names and shdis.runs_off(exe, base, a, end) and reached(end, a):
+            print(SECOND % (a, sz, n, names[end]))      # said, not counted: nothing is wrong with its size
             continue
         # the real end: the first rts (and its delay slot) at or after the farthest target, before the next function
         far = max(out) if out and max(out) > a else end
@@ -92,7 +124,25 @@ def main():
         reason = 'branch to %s outside' % ', '.join('%08x' % t for t in sorted(set(out))) if out else 'no rts in the body'
         print('F %08x %4d %-30s %s%s' % (a, sz, n, reason, '  -> size %d' % (new - a) if new and new <= stop else ''))
         bad += 1
-    # entries that are the same address twice, or ranges that run into the next entry
+    # an entry that is, or holds, a case of another entry's jump table: a piece of that function listed apart (a routine that saves
+    # pr behind a table of routines is no case: boundaries.saves_pr)
+    import bisect
+    import boundaries
+    fstarts = [f[0] for f in funcs]
+
+    def holder(x):
+        i = bisect.bisect_right(fstarts, x) - 1
+        return funcs[i] if i >= 0 and funcs[i][0] <= x < funcs[i][0] + funcs[i][1] else None
+    said = set()
+    for t, pc in sorted(boundaries.table_cases().items()):
+        t, pc = (t & 0x1FFFFFFF) | (base & 0xE0000000), (pc & 0x1FFFFFFF) | (base & 0xE0000000)
+        h, j = holder(t), holder(pc)
+        if not h or not j or h == j or h[0] in said or boundaries.saves_pr(t) or (only and h[2] not in only):
+            continue
+        said.add(h[0])
+        print('F %08x %4d %-30s a case of the jump at %08x (%s) lands %s: a piece of that function'
+              % (h[0], h[1], h[2], pc, j[2], 'on it' if t == h[0] else 'inside it, at %08x' % t))
+        bad += 1
     seen = {}
     for line in open('functions.txt'):
         p = line.split()
@@ -122,69 +172,38 @@ def hidden(only):
     def word(pc):
         return struct.unpack_from('<H', exe, pc - base)[0]
 
-    def analyse(start, end):
-        reach, pools, table, stack = set(), set(), False, [start]
-        while stack:
-            pc = stack.pop()
-            while start <= pc < end and pc not in reach:
-                reach.add(pc)
-                text, pool, size, target = shdis.decode(word(pc), pc)
-                if pool is not None:
-                    pools.update(range(pool, pool + max(size, 2), 2))
-                op = text.split()[0]
-                if op in ('rts', 'rte'):
-                    reach.add(pc + 2)
-                    break
-                if op == 'bra':
-                    reach.add(pc + 2)
-                    if target:
-                        stack.append(target)
-                    break
-                if op in ('jmp', 'braf'):
-                    reach.add(pc + 2)
-                    table = True
-                    break
-                if op in ('bt/s', 'bf/s'):
-                    reach.add(pc + 2)
-                    if target:
-                        stack.append(target)
-                    pc += 4
-                    continue
-                if op in ('bt', 'bf'):
-                    if target:
-                        stack.append(target)
-                    pc += 2
-                    continue
-                if op in ('bsr', 'jsr', 'bsrf'):
-                    reach.add(pc + 2)
-                    pc += 4
-                    continue
-                pc += 2
-        return reach, pools, table
-
     def prologue(a, end):
         ws = [word(a + 2 * i) for i in range(2) if a + 2 * i < end]
         return bool(ws) and ((ws[0] & 0xff0f) == 0x2f06 or ws[0] == 0x4f22 or (ws[0] & 0xff00) == 0x7f00 and ws[0] & 0x80 and not ws[0] & 3
                              or len(ws) > 1 and ws[1] == 0x4f22)
 
-    found = skipped = 0
+    found = 0
     for a, sz, n in funcs:
         if (only and n not in only) or sz < 16 or a + sz - base > len(exe):
             continue
         end = a + sz
-        reach, pools, table = analyse(a, end)
-        if table:
-            skipped += 1
-            continue
+        reach, data = shdis.code_and_data(exe, base, a, end)      # the one walk: jump tables followed, their words and the pools as data
         for pc in range(a, end, 2):
-            if pc in reach or pc in pools or word(pc) == 0x0009 or not prologue(pc, end):
+            if pc in reach or pc in data or word(pc) == 0x0009 or not prologue(pc, end):
                 continue
-            r2, _, _ = analyse(pc, end)
+            r2 = shdis.reachable(exe, base, pc, end)
             if any(word(x) == 0x000b for x in r2):
                 print('F %08x %4d %-30s hides a function at %08x  -> size %d' % (a, sz, n, pc, pc - a))
                 found += 1
                 break
-    print('%d function(s) listed longer than their code; %d skipped (jump table)' % (found, skipped))
+        else:
+            # a routine that saves pr, reached through a table of addresses inside the entry: the walk took it for a case of a
+            # switch, so it is the entry's own code above (a dispatcher and its routines listed as one)
+            import boundaries
+            arms = set()
+            for pc in sorted(reach):
+                if word(pc) & 0xF0FF in (0x402B, 0x0023):
+                    sw = shdis.switch_at(exe, base, pc, a, end)
+                    arms.update(t for t in (sw['targets'] if sw else ()) if a < t < end and boundaries.saves_pr(t))
+            if arms:
+                print('F %08x %4d %-30s hides a function at %08x  -> size %d' % (a, sz, n, min(arms), min(arms) - a))
+                found += 1
+    print('%d function(s) listed longer than their code' % found)
 
 
 def frame_piece(word, a):
@@ -235,43 +254,9 @@ def merge(only, write):
         return struct.unpack_from('<H', exe, pc - base)[0]
 
     def runs_off(start, end):
-        """True when the flow from start runs past end without an exit; None for a jump table"""
-        seen, stack, fall = set(), [start], False
-        while stack:
-            pc = stack.pop()
-            while pc not in seen:
-                if not start <= pc < end:
-                    if pc >= end:
-                        fall = True
-                    break
-                seen.add(pc)
-                text, _, _, target = shdis.decode(word(pc), pc)
-                op = text.split()[0]
-                if op in ('rts', 'rte'):
-                    seen.add(pc + 2)
-                    break
-                if op == 'bra':
-                    seen.add(pc + 2)
-                    if target is not None and start <= target < end:
-                        stack.append(target)
-                    break
-                if op in ('jmp', 'braf'):
-                    return None
-                if op in ('bt/s', 'bf/s', 'bt', 'bf'):
-                    if target is not None and start <= target < end:
-                        stack.append(target)
-                    if op.endswith('/s'):
-                        seen.add(pc + 2)
-                        pc += 4
-                    else:
-                        pc += 2
-                    continue
-                if op in ('bsr', 'jsr', 'bsrf'):
-                    seen.add(pc + 2)
-                    pc += 4
-                    continue
-                pc += 2
-        return fall
+        """True when the flow from start runs past end without an exit, jump tables followed; None when a jump through a register
+        nothing explains leaves it unknown (shdis.runs_off)"""
+        return shdis.runs_off(exe, base, start, end)
 
     def branches_to(start, end, target):
         """True when a bra, bt or bf in [start, end) goes to target (a call does not count)"""
@@ -282,6 +267,7 @@ def merge(only, write):
         return False
 
     absorbed, plan = set(), []
+    reached = callers(exe, base, [(e[1], e[2]) for e in entries])
     for k, (li, a, sz, name) in enumerate(entries):
         if k in absorbed or (only and name not in only) or a + sz - base > len(exe):
             continue
@@ -294,6 +280,20 @@ def merge(only, write):
             j += 1
             end += entries[j][2]
             pieces += 1
+        # a loop's entry branch listed as its own function: `bra` to the loop's test, which is the next entry, with the loop's body unlisted
+        # in between. The test branches back into the body: the three are one function, kept under the first entry's name (callers name it)
+        if j == k and k + 1 < len(entries):
+            nx_a, nx_sz = entries[k + 1][1], entries[k + 1][2]
+            if end < nx_a and nx_a + nx_sz - base <= len(exe) and any(
+                    shdis.decode(word(pc), pc)[0].split()[0] == 'bra' and shdis.decode(word(pc), pc)[3] == nx_a for pc in range(a, end, 2)) \
+                    and any(shdis.decode(word(pc), pc)[0].split()[0] in ('bra', 'bt', 'bf', 'bt/s', 'bf/s')
+                            and end <= (shdis.decode(word(pc), pc)[3] or 0) < nx_a for pc in range(nx_a, nx_a + nx_sz, 2)):
+                gap += nx_a - end
+                j, end = k + 1, nx_a + nx_sz
+                pieces += 1
+        if j == k and k + 1 < len(entries) and entries[k + 1][1] == end and runs_off(a, end) and reached(end, a):
+            print(SECOND % (a, sz, name, entries[k + 1][3]))      # merged, the callers of the second would lose their function
+            continue
         while runs_off(a, end) and j + 1 < len(entries) and j - k < 8:
             nxt_start = entries[j + 1][1]
             if nxt_start > end:                         # the code goes on into the gap before the next entry
@@ -401,7 +401,7 @@ def inner(only):
     for a, sz, name in ent:
         if a + sz - base > len(exe):
             continue
-        for pc in range(a, a + sz, 2):
+        for pc in sorted(shdis.reachable(exe, base, a, a + sz)):      # reached code only: a constant that decodes as a load hands nothing on
             op = word(pc)
             text, _, _, t = shdis.decode(op, pc)
             kind = text.split()[0] if text else ''

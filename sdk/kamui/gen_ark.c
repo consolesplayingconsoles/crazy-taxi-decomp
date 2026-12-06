@@ -2,7 +2,6 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 typedef struct { int w[29]; } Stk29;
-int kmiWriteFBRegister(Stk29 s);
 struct o40_int { char p[0x40]; int v; };
 struct o44_int { char p[0x44]; int v; };
 struct o48_int { char p[0x48]; int v; };
@@ -26,12 +25,52 @@ struct oC_uint { char p[0xC]; unsigned int v; };
 
 
 
+struct o0_int { int v; };
+struct o10_int { char p[0x10]; int v; };
+struct o18_int { char p[0x18]; int v; };
+struct o1C_int { char p[0x1C]; int v; };
+struct o1C_uint { char p[0x1C]; unsigned int v; };
+struct o20_int { char p[0x20]; int v; };
+struct o20_uint { char p[0x20]; unsigned int v; };
+struct o24_int { char p[0x24]; int v; };
+struct o24_uint { char p[0x24]; unsigned int v; };
+struct o28_uint { char p[0x28]; unsigned int v; };
+struct o2C_uint { char p[0x2C]; unsigned int v; };
+struct o30_uint { char p[0x30]; unsigned int v; };
+struct o34_uint { char p[0x34]; unsigned int v; };
+struct o38_int { char p[0x38]; int v; };
+struct o38_uint { char p[0x38]; unsigned int v; };
+struct o3C_int { char p[0x3C]; int v; };
+struct o3C_uint { char p[0x3C]; unsigned int v; };
+struct o4_int { char p[0x4]; int v; };
+struct o40_uint { char p[0x40]; unsigned int v; };
+struct o8_int { char p[0x8]; int v; };
+struct oC_int { char p[0xC]; int v; };
+int kmChangeLatencyModel(int, int);
+int kmiAllocSysConfig(int);
+int kmiChkActiveListType(int, int, int, int, int);
+int kmiCopyDummyGlobalData(int, int, int);
+int kmiDiscardRenderPipeline(void);
+int kmiFBinit(int, int, int, int);
+int kmiFlipVertexBuffer(int);
+int kmiGetDisplayData(int, int, int);
+int kmiGetNativeRegOBPSize(int);
+int kmiGetPackOBPParam(int, int, int, int, int, int);
+int kmiGetProfileInt(int, int, int);
+int kmiGetVertexBasePointer(int, int, int, int, int, int, int);
+int kmiSetTAEnvironment(int, int, int, int, int);
+int kmiTAallocEx(int, int, int);
+int kmiWriteRegister(int, int);
+int kmSetSystemConfiguration(int a4, int a5, int a6, int a7);
+int kmiWriteFBRegister(Stk29 s);
+int kmiStartRenderTextureEntry(int a4, int a5, int a6, int a7);
+
 int kmiWriteFBRegister(Stk29 s)
 {
-    int t9;
-    int t10;
-    int t11;
     int stk[40];
+    register int t10;
+    register int t11;
+    register int t12;
 
     stk[3] = s.w[0];
     stk[4] = s.w[1];
@@ -67,13 +106,13 @@ int kmiWriteFBRegister(Stk29 s)
     (((struct o8_uint *)0xC2EA934)->v) = (((((((struct o48_int *)((((int)stk + 4) + 0x8)))->v)) & 0xF) | (((((((struct o4C_int *)((((int)stk + 4) + 0x8)))->v)) & 0x1F) << 2) << 2)) | (((((((struct o50_int *)((((int)stk + 4) + 0x8)))->v)) & 0xF) << 8) << 1));
     (((struct o0_uint *)0xC2EA6C0)->v) = (*(int *)(((((int)stk + 4) + 0x8) + 0x0)));
     (((struct o4_uint *)0xC2EA6C0)->v) = (*(int *)(((((int)stk + 4) + 0x8) + 0x4)));
-    t9 = *(int *)(((((int)stk + 4) + 0x8) + 0x8));
-    t10 = *(int *)(((((int)stk + 4) + 0x8) + 0x0));
-    t11 = *(int *)(((((int)stk + 4) + 0x8) + 0x4));
+    t10 = *(int *)(((((int)stk + 4) + 0x8) + 0x8));
+    t11 = *(int *)(((((int)stk + 4) + 0x8) + 0x0));
+    t12 = *(int *)(((((int)stk + 4) + 0x8) + 0x4));
     if ((int)((((struct o14_int *)0xC2EA6C0)->v)) > 0) {
-        (((struct oC_uint *)0xC2EA934)->v) = (((t10 & 0x3FF) | ((((t11 - ((((struct o14_int *)0xC2EA6C0)->v))) & 0x3FF) << 8) << 2)) | ((((t9 & 0x3FF) << 16) << 2) << 2));
+        (((struct oC_uint *)0xC2EA934)->v) = (((t11 & 0x3FF) | ((((t12 - ((((struct o14_int *)0xC2EA6C0)->v))) & 0x3FF) << 8) << 2)) | ((((t10 & 0x3FF) << 16) << 2) << 2));
     } else {
-        (((struct oC_uint *)0xC2EA934)->v) = (((t10 & 0x3FF) | (((t11 & 0x3FF) << 8) << 2)) | ((((t9 & 0x3FF) << 16) << 2) << 2));
+        (((struct oC_uint *)0xC2EA934)->v) = (((t11 & 0x3FF) | (((t12 & 0x3FF) << 8) << 2)) | ((((t10 & 0x3FF) << 16) << 2) << 2));
     }
     (((struct o0_uint *)0xC2EA97C)->v) = ((unsigned char)(*(int *)(((((int)stk + 4) + 0x8) + 0x14))) | ((unsigned char)(*(int *)(((((int)stk + 4) + 0x8) + 0x18))) << 8));
     (((struct o4_uint *)0xC2EA97C)->v) = (((unsigned short)(*(int *)(((((int)stk + 4) + 0x8) + 0x10))) | (((*(int *)(((((int)stk + 4) + 0x8) + 0xC))) & 0x1) << 16)) | ((((*(int *)(((((int)stk + 4) + 0x8) + 0x1C))) & 0x1) << 16) << 2));

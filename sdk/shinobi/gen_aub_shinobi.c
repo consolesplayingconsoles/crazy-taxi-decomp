@@ -65,8 +65,6 @@ int vmsfs_write_retry(int, int, int);
 int vmsio_isready(int);
 int write_sys(int);
 int nlsndPackFree(int a4);
-int vmsfs_fread1(int a4, int a5);
-int gdFsReinitG(int a4, int a5, int a6, int a7);
 int adxsjd_decode_prep(int a4, int a5, int a6, int a7);
 int SJUNI_GetChunk(int a4, int a5, int a6, int a7);
 int trigger(int a4, int a5);
@@ -79,7 +77,6 @@ int vmsfs_fsetparam(int a4, int a5, int a6);
 int gdFsDaGetInfoG(int a4, int a5, int a6, int a7);
 void kmiRegisterCallback(int a4, int a5, int a6, int a7);
 int pdLcdGetDirection(int a4);
-int vmsio_ismount(int a4);
 int ADXT_StartSj(int a4, int a5, int a6, int a7);
 int syCfgGetLanguage(int a4, int a5, int a6);
 int ADXSTM_OpenRange(int a4, int a5, int a6);
@@ -88,129 +85,31 @@ int ADXT_StartFname(int a4, int a5);
 int ADXSTM_Seek(int a4, int a5);
 
 
-int vmsfs_fread1(int a4, int a5)
-{
-    int stk[1];
 
-    register int R1;
-    register int R2;
-    register int R3;
-    register int R6;
-    register int R9;
-    register int R10;
-    register float F0;
-    register float F15;
-    register int T_;
-    register int v0_0;
-    register int v0_1;
-    register int v0_2;
-    register int v0_3;
-    register int v0_4;
-    v0_1 = a4;
-    v0_0 = a5;
-    *(unsigned int *)(((int)stk + 0)) = v0_0;
-    v0_2 = (vmsio_isready((*(int *)((v0_1 + 0x28))))) != 0;
-    v0_0 = (v0_1);
-    if (v0_2) goto L_C164F4A;
-    vmsfs_unmount((*(int *)((v0_0 + 0x28))));
-    L_C164F64:;
-    v0_1 = (0xFFFFFF01);
-    L_C16500A:;
-    return v0_1;
-    L_C164F4A:;
-    v0_1 = (vmsio_ismount((*(int *)((v0_0 + 0x28))))) == 0;
-    if (v0_1) goto L_C164F64;
-    if (((*(signed char *)((((*(int *)((v0_0 + 0x28))) * 0x148) + 0xC2EE998))) != 0)) goto L_C164F94;
-    goto L_C164F64;
-    L_C164F94:;
-    v0_1 = (int)(buIsFormat((*(int *)((v0_0 + 0x28))))) >= 0;
-    if (v0_1) goto L_C164FA4;
-    v0_1 = (0xFFFFFF03);
-    goto L_C16500A;
-    L_C164FA4:;
-    v0_1 = (0x40);
-    v0_2 = ((*(int *)((v0_0 + 0x28))));
-    if ((((((struct o40_int *)(v0_0))->v)) != 0xFFFA)) goto L_C164FBC;
-    if (((*(int *)((v0_0 + 0x34))) == 0)) goto L_C164FC2;
-    v0_1 = (0xFFFF0000);
-    goto L_C16500A;
-    L_C164FC2:;
-    v0_1 = (0x0);
-    goto L_C16500A;
-    L_C164FBC:;
-    if (((*(int *)((v0_0 + 0x34))) != 0)) goto L_C164FC6;
-    goto L_C164FC2;
-    L_C164FC6:;
-    if (((*(int *)((v0_0 + v0_1))) == 0xFFFC)) goto L_C164FD6;
-    if (!(((*(int *)((v0_0 + v0_1))) != 0xFFFF))) goto L_C164FD6;
-    v0_1 = *(int *)((v0_0 + v0_1));
-    v0_3 = vmsfs_read_retry(v0_2, v0_1, (*(int *)(((int)stk + 0))));
-    v0_4 = (v0_1);
-    v0_1 = (v0_3);
-    if (((int)v0_3 >= 0)) goto L_C164FF2;
-    v0_1 = (v0_1);
-    goto L_C16500A;
-    L_C164FD6:;
-    v0_1 = (0xFFFFFF41);
-    goto L_C16500A;
-    L_C164FF2:;
-    (((struct o40_uint *)(v0_0))->v) = (unsigned short)(get_fat(v0_2, v0_4));
-    v0_1 = *(int *)((v0_0 + 0x34));
-    *(unsigned int *)((v0_0 + 0x34)) = (v0_1 - 1);
-    v0_1 = ((v0_1 - 1));
-    goto L_C16500A;
-}
 
-int gdFsReinitG(int a4, int a5, int a6, int a7)
-{
-    register int t0;
-    register int t1;
-    register int t2;
-    register int t3;
 
-    t0 = *(int *)0xC177A8C;
-    if (t0 == 0) {
-        return 0xFFFFFFFF;
-    }
-    t1 = 0x0;
-    t2 = (0x1080 + t0);
-    for (;;) {
-        if ((int)t1 >= (int)((*(int *)(((*(int *)0xC177A8C) + 0x0))) + 0x1)) {
-            break;
-        }
-        gdFsClose(t2);
-        t1 = (t1 + 0x1);
-        t2 = (t2 + 0x54);
-    }
-    t1 = _builtin_get_imask();
-    _builtin_set_imask(0xF);
-    t2 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)(((*(int *)0xC177A8C) + 0xC))) + 0x0)))))(t0, a5, a6, a7);
-    (((struct o38_ushort *)((*(int *)0xC177A8C)))->v) = 0x0;
-    *(unsigned int *)(((*(int *)0xC177A8C) + 0x20)) = 0x0;
-    *(unsigned int *)(((*(int *)0xC177A8C) + 0x1C)) = 0x0;
-    (((struct o3A_ushort *)((*(int *)0xC177A8C)))->v) = 0x0;
-    t0 = 0x3A;
-    t2 = ((*(int *)0xC177A8C) + 0x1080);
-    t3 = 0x0;
-    for (;;) {
-        if ((int)t3 >= (int)((*(int *)(((*(int *)0xC177A8C) + 0x0))) + 0x1)) {
-            break;
-        }
-        t0 = 0x4C;
-        *(unsigned short *)((t2 + t0)) = 0x0;
-        t3 = (t3 + 0x1);
-        *(unsigned int *)((t2 + 0x0)) = (*(int *)0xC177A8C);
-        t2 = (t2 + 0x54);
-    }
-    t0 = *(int *)0xC177A8C;
-    *(unsigned int *)((t0 + 0x14)) = (0x1080 + t0);
-    t0 = *(int *)0xC177A8C;
-    *(unsigned int *)((t0 + 0x18)) = ((0x1080 + t0) + 0x54);
-    gdFsCreateHnG((*(int *)(((*(int *)0xC177A8C) + 0x14))), 0x0, 0x0, 0x0);
-    _builtin_set_imask(((unsigned int)(((t1 & 0xF) << 2) << 2) >> 4));
-    return gdFsInitSub();
-}
-
+struct o0_int { int v; };
+struct o10_int { char p[0x10]; int v; };
+struct o14_int { char p[0x14]; int v; };
+struct o3A_short { char p[0x3A]; short v; };
+struct o4_int { char p[0x4]; int v; };
+struct o8_int { char p[0x8]; int v; };
+struct oC_int { char p[0xC]; int v; };
+int kdSetGetMediaInfoEx(int, int, int, int);
+int kdSetSetCondition(int, int, int, int);
+int pdVibIsReady(int);
+int pdVibSetUnitInfo(int, int, int, int, int, int);
+int search_fat_dir(int, int);
+int set_fat(int, int);
+int write_fat(int);
+int write_dir(int a4, int a5, int a6, int a7);
+int gdFsDaReleaseG(int a4, int a5, int a6, int a7);
+int vmsfs_xwrite1(int a4, int a5);
+int vmsfs_fread1(int a4, int a5);
+int gdFsReinitG(int a4, int a5, int a6, int a7);
+int pdVibStart(int a4, int a5, int a6);
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7);
+int vmsio_ismount(int a4);
 
 int trigger(int a4, int a5)
 {
@@ -498,25 +397,6 @@ int vmsfs_fsetparam(int a4, int a5, int a6)
 }
 
 
-int vmsio_ismount(int a4)
-{
-    int t0;
-    register int t1;
-    register int t2;
-    register int t3;
-
-    t1 = *(int *)(((a4 << 2) + 0xC176948));
-    t2 = kdGetDevice(t1);
-    t3 = kdGetDeviceInfo(t1);
-    if ((*(signed char *)((t2 + 0x0))) != 0) {
-        t2 = kdIsChanged(t1);
-        if ((t2 == 0) && (t0 = *(int *)((t3 + 0x0)), (t0 & 2) != 0)) {
-            return 0x1;
-        }
-        return 0x0;
-    }
-    return 0x0;
-}
 
 
 int syCfgGetLanguage(int a4, int a5, int a6)
@@ -583,3 +463,138 @@ int syCfgGetSoundMode(int a4, int a5, int a6)
 }
 
 
+int vmsfs_fread1(int a4, int a5)
+{
+    int stk[1];
+
+    register int v0_1;
+    register int v0_0;
+    register int v0_2;
+    register int v0_3;
+    register int v0_4;
+    v0_1 = a4;
+    v0_0 = a5;
+    *(unsigned int *)(((int)stk + 0)) = v0_0;
+    v0_2 = (vmsio_isready((*(int *)((v0_1 + 0x28))))) != 0;
+    v0_0 = (v0_1);
+    if (v0_2) goto L_C164F4A;
+    vmsfs_unmount((*(int *)((v0_0 + 0x28))));
+    L_C164F64:;
+    v0_1 = (0xFFFFFF01);
+    L_C16500A:;
+    return v0_1;
+    L_C164F4A:;
+    v0_1 = (vmsio_ismount((*(int *)((v0_0 + 0x28))))) == 0;
+    if (v0_1) goto L_C164F64;
+    if (((*(signed char *)((((*(int *)((v0_0 + 0x28))) * 0x148) + 0xC2EE998))) != 0)) goto L_C164F94;
+    goto L_C164F64;
+    L_C164F94:;
+    v0_1 = (int)(buIsFormat((*(int *)((v0_0 + 0x28))))) >= 0;
+    if (v0_1) goto L_C164FA4;
+    v0_1 = (0xFFFFFF03);
+    goto L_C16500A;
+    L_C164FA4:;
+    v0_1 = (0x40);
+    v0_2 = ((*(int *)((v0_0 + 0x28))));
+    if ((((((struct o40_int *)(v0_0))->v)) != 0xFFFA)) goto L_C164FBC;
+    if (((*(int *)((v0_0 + 0x34))) == 0)) goto L_C164FC2;
+    v0_1 = (0xFFFF0000);
+    goto L_C16500A;
+    L_C164FC2:;
+    v0_1 = (0x0);
+    goto L_C16500A;
+    L_C164FBC:;
+    if (((*(int *)((v0_0 + 0x34))) != 0)) goto L_C164FC6;
+    goto L_C164FC2;
+    L_C164FC6:;
+    if (((*(int *)((v0_0 + v0_1))) == 0xFFFC)) goto L_C164FD6;
+    if (!(((*(int *)((v0_0 + v0_1))) != 0xFFFF))) goto L_C164FD6;
+    v0_1 = *(int *)((v0_0 + v0_1));
+    v0_3 = vmsfs_read_retry(v0_2, v0_1, (*(int *)(((int)stk + 0))));
+    v0_4 = (v0_1);
+    v0_1 = (v0_3);
+    if (((int)v0_3 >= 0)) goto L_C164FF2;
+    v0_1 = (v0_1);
+    goto L_C16500A;
+    L_C164FD6:;
+    v0_1 = (0xFFFFFF41);
+    goto L_C16500A;
+    L_C164FF2:;
+    (((struct o40_uint *)(v0_0))->v) = (unsigned short)(get_fat(v0_2, v0_4));
+    v0_1 = *(int *)((v0_0 + 0x34));
+    *(unsigned int *)((v0_0 + 0x34)) = (v0_1 - 1);
+    v0_1 = ((v0_1 - 1));
+    goto L_C16500A;
+}
+
+
+int gdFsReinitG(int a4, int a5, int a6, int a7)
+{
+    register int t0;
+    register int t2;
+    register int t1;
+    register int t3;
+
+    t0 = *(int *)0xC177A8C;
+    if (t0 == 0) {
+        return 0xFFFFFFFF;
+    }
+    t1 = 0x0;
+    t2 = (0x1080 + t0);
+    for (;;) {
+        if ((int)t1 >= (int)((*(int *)(((*(int *)0xC177A8C) + 0x0))) + 0x1)) {
+            break;
+        }
+        gdFsClose(t2);
+        t1 = (t1 + 0x1);
+        t2 = (t2 + 0x54);
+    }
+    t1 = _builtin_get_imask();
+    _builtin_set_imask(0xF);
+    t2 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)(((*(int *)0xC177A8C) + 0xC))) + 0x0)))))(t0, a5, a6, a7);
+    (((struct o38_ushort *)((*(int *)0xC177A8C)))->v) = 0x0;
+    *(unsigned int *)(((*(int *)0xC177A8C) + 0x20)) = 0x0;
+    *(unsigned int *)(((*(int *)0xC177A8C) + 0x1C)) = 0x0;
+    (((struct o3A_ushort *)((*(int *)0xC177A8C)))->v) = 0x0;
+    t0 = 0x3A;
+    t2 = ((*(int *)0xC177A8C) + 0x1080);
+    t3 = 0x0;
+    for (;;) {
+        if ((int)t3 >= (int)((*(int *)(((*(int *)0xC177A8C) + 0x0))) + 0x1)) {
+            break;
+        }
+        t0 = 0x4C;
+        *(unsigned short *)((t2 + t0)) = 0x0;
+        t3 = (t3 + 0x1);
+        *(unsigned int *)((t2 + 0x0)) = (*(int *)0xC177A8C);
+        t2 = (t2 + 0x54);
+    }
+    t0 = *(int *)0xC177A8C;
+    *(unsigned int *)((t0 + 0x14)) = (0x1080 + t0);
+    t0 = *(int *)0xC177A8C;
+    *(unsigned int *)((t0 + 0x18)) = ((0x1080 + t0) + 0x54);
+    gdFsCreateHnG((*(int *)(((*(int *)0xC177A8C) + 0x14))), 0x0, 0x0, 0x0);
+    _builtin_set_imask(t1);
+    return gdFsInitSub();
+}
+
+
+int vmsio_ismount(int a4)
+{
+    int t0;
+    register int t1;
+    register int t2;
+    register int t3;
+
+    t1 = *(int *)(((a4 << 2) + 0xC176948));
+    t2 = kdGetDevice(t1);
+    t3 = kdGetDeviceInfo(t1);
+    if ((*(signed char *)((t2 + 0x0))) != 0) {
+        t2 = kdIsChanged(t1);
+        if ((t2 == 0) && (t0 = *(int *)((t3 + 0x0)), (t0 & 2) != 0)) {
+            return 0x1;
+        }
+        return 0x0;
+    }
+    return 0x0;
+}

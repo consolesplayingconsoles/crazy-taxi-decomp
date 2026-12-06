@@ -9,7 +9,7 @@ sizes, and this runtime stands in for the hardware and the boot ROM. The tools t
 
 | path | what it is |
 |---|---|
-| [runtime/runner.c](runtime/runner.c) | The program's entry: maps the RAM, loads `1ST_READ.BIN`, runs what the start code runs, then the game's main; the watchdog and the fault reports. |
+| [runtime/runner.c](runtime/runner.c) | The program's entry: maps the RAM, loads the game's executable (`GAME_BOOT` in `game.h`), runs what the start code runs, then the game's main; the watchdog and the fault reports. |
 | [runtime/hw.c](runtime/hw.c) | The hardware registers the game's C touches (system bus, interrupts, timers, DMA, the G2 bus) and the interrupt delivery. |
 | [runtime/pvr.c](runtime/pvr.c), [draw.c](runtime/draw.c), [render.c](runtime/render.c), [render.h](runtime/render.h) | The PowerVR: the tile accelerator's lists, textures, and the drawing through OpenGL. |
 | [runtime/aica.c](runtime/aica.c), [sound.c](runtime/sound.c), [sound.h](runtime/sound.h), [adx.c](runtime/adx.c) | The sound chip (its ARM7 and channels) and ADX playback. |
@@ -27,50 +27,46 @@ sizes, and this runtime stands in for the hardware and the boot ROM. The tools t
 
 ## To bring up a game
 
-1. **[runtime/game.h](runtime/game.h)**: fill in each address (the comments say where each comes from, with an example), then remove the
-   `#error`. They are in [functions.txt](../functions.txt) and [globals.txt](../globals.txt) once steps 1-2 named the SDK: `_INITSCT`, `_INITLIBH`, `main`
-   or what the start code calls in its place, the compiler runtime's `errno`, `kmiInterruptHandlerSH`, the library's
-   default interrupt handler, and the word the exception code copies INTEVT to.
-2. **[runtime/game.c](runtime/game.c)**: keep the functions this game's C does not already have; drop the others.
-3. **[runtime/nlib.c](runtime/nlib.c)**: only for a game built on the NAOMI library; without it, remove the file. Its other constants
-   (`0x8C07AE58`, `0x8C14A910`-`0x8C14A960`, `0x8C2B30A4`-`0x8C2B7BE8`, the kernel's range `0x0C0739C0`-`0x0C089F26`) are
-   those of the game the runtime was first brought up on: each is the same library variable or table in another game at
-   another address, found by matching the library functions that use it.
-4. **The build container**, once: [Dockerfile](Dockerfile) (clang 16, LLVM 16, SDL 3, Mesa, Xvfb, gdb). Its name goes in the
-   repo's `.env` as `PORT_IMAGE`, beside `GDI` (your original disc):
+Three tasks, in this order, each given to an agent as its own task: [setup](../tools/10-port/PROMPT_setup.md) (`game.h`: the
+addresses, and `GAME_BOOT`, the file it runs; `game.c` pruned; `nlib.c` kept or removed), then [build](../tools/10-port/PROMPT_build.md)
+(the program links, its summary read), then [boot](../tools/10-port/PROMPT_boot.md) (from a program that links to its first screens).
+The commands:
 
-   ```
-   docker build -t mygame-port port
-   ```
+- **The build container**, once: [Dockerfile](Dockerfile) (clang 16, LLVM 16, SDL 3, Mesa, Xvfb, gdb). Its name goes in the repo's
+  `.env` as `PORT_IMAGE`, beside `GDI` (your original disc):
 
-5. **Build** the program, named after your disc image (`GDI` in `.env`): `build/native/<your disc's name>`. `PORT_WIDESCREEN` in `.env`
-   sets its picture: `1` 16:9 (the game's view wider, its menus 4:3 in the middle, its HUD at the sides with `GAME_HUD_MODE` in
-   `game.h`), `0` the console's 4:3. With `--keep-objects`, a later build
-   compiles again only the files whose text changed:
+  ```
+  docker build -t mygame-port port
+  ```
 
-   ```
-   docker run --rm -v "$PWD":/work -w /work "$PORT_IMAGE" python3 tools/10-port/native_build.py
-   ```
+- **Build** the program, named after your disc image: `build/native/<your disc's name>`. `PORT_WIDESCREEN` in `.env`: `1` 16:9 (the
+  game's view wider, its menus 4:3 in the middle, its HUD at the sides with `GAME_HUD_MODE` in `game.h`), `0` the console's 4:3.
+  `--keep-objects` compiles again only the files whose text changed:
 
-6. **The disc's files**, once, into the folder the program reads:
+  ```
+  docker run --rm -v "$PWD":/work -w /work "$PORT_IMAGE" python3 tools/10-port/native_build.py
+  ```
 
-   ```
-   python3 tools/10-port/extract_disc.py "$GDI"
-   ```
+- **The disc's files**, once, into the folder the program reads:
 
-7. **Run** it. On x86-64 Linux with SDL 3, directly:
+  ```
+  python3 tools/10-port/extract_disc.py "$GDI"
+  ```
 
-   ```
-   "build/native/<your disc's name>" --data build/native/data
-   ```
+- **Run** it. On x86-64 Linux with SDL 3, directly:
 
-   Anywhere else, in the container on a virtual screen, with a screenshot every 300 frames (`--seconds` ends the run):
+  ```
+  "build/native/<your disc's name>" --data build/native/data
+  ```
 
-   ```
-   docker run --rm --security-opt seccomp=unconfined -v "$PWD":/work -w /work "$PORT_IMAGE" \
-       xvfb-run -a -s "-screen 0 1280x960x24" "build/native/<your disc's name>" --data build/native/data --seconds 60 \
-       --screenshot-every 300 build/native/shot
-   ```
+  Anywhere else, in the container on a virtual screen, with a screenshot every 300 frames (`--seconds` ends the run; `--init`
+  gives the container an init process, without which `xvfb-run` never starts the program):
 
-   When the program crashes it prints where it stopped as host addresses (`rip=...`, `callers ...`);
-   [tools/10-port/where.sh](../tools/10-port/where.sh) turns them into function names and source lines.
+  ```
+  docker run --rm --init --security-opt seccomp=unconfined -v "$PWD":/work -w /work "$PORT_IMAGE" \
+      xvfb-run -a -s "-screen 0 1280x960x24" "build/native/<your disc's name>" --data build/native/data --seconds 60 \
+      --screenshot-every 300 build/native/shot
+  ```
+
+  A crash prints where it stopped as host addresses (`rip=...`, `callers ...`); [tools/10-port/where.sh](../tools/10-port/where.sh),
+  run in the container, turns them into function names and source lines.

@@ -11,14 +11,33 @@ int vmsfs_unmount(int);
 int vmsio_ismount(int);
 int vmsio_isready(int);
 int vmsfs_sysdiskfree(int a4);
-int adxt_start_sj(int a4, int a5, int a6, int a7);
 
+
+int ADXCRS_Lock(void);
+int ADXCRS_Unlock(void);
+int ADXERR_CallErrFunc(int, int, int, int, int);
+int ADXSTMF_Create(int, int, int, int);
+int ADXSTM_Tell(int);
+int ADXT_Stop(int);
+int SJ_SplitChunk(int, int, int, int);
+int adxf_ChkPrmGfr(int, int);
+int gdFsOpenRange(int, int);
+int gdFsSeek(int, int, int);
+int memset(int, int, int);
+int strncpy(int, int, int);
+int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
+int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
+int ADXT_StartSj(int a4, int a5, int a6, int a7);
+int adxt_start_sj(int a4, int a5, int a6, int a7);
+int ADXSTM_OpenRange(int a4, int a5, int a6);
+int ADXSTM_Seek(int a4, int a5);
 
 int adxt_start_sj(int a4, int a5, int a6, int a7)
 {
+    register int t0;
     register int t1;
     register int t6;
-    register int t0;
 
     t1 = 0x0;
     for (;;) {

@@ -29,6 +29,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shdis
+import shcruntime
 
 BLOCK = (('ldtlb', 'MMU'),)           # everything else has an intrinsic or an inline assembly wrapper (gen_equiv)
 NOTE = (('fipr', 'fipr: exact-in-float values'), ('fmac', 'fmac: exact-in-float values'))
@@ -38,26 +39,11 @@ NO_C_FORM = ('bank', 'dbr', 'ssr', 'spc', 'sgr')      # GBR and VBR have intrins
 
 
 def reachable(exe, base, a, sz):
-    """The addresses of the instructions control flow reaches from the entry, delay slots included, following branches inside the
-    function. Data inside a function (a jump table, constants after a branch) decodes as instructions if it is read in a straight
-    line, so a decoder must only look at these. Code reached only through a jump table is not included."""
-    word = lambda pc: struct.unpack_from('<H', exe, pc - base)[0]
-    seen, work, end = set(), [a], a + sz
-    while work:
-        pc = work.pop()
-        while a <= pc < end and pc not in seen:
-            seen.add(pc)
-            t, _, _, tgt = shdis.decode(word(pc), pc)
-            op = t.split()[0]
-            delay = op in ('bra', 'bsr', 'bt/s', 'bf/s', 'jsr', 'jmp', 'rts', 'rte', 'braf', 'bsrf')
-            if delay and pc + 2 < end:
-                seen.add(pc + 2)
-            if op in ('bt', 'bf', 'bt/s', 'bf/s', 'bra', 'bsr') and tgt is not None and a <= tgt < end:
-                work.append(tgt)
-            if op in ('rts', 'rte', 'jmp', 'braf', 'bra'):
-                break
-            pc += 4 if delay else 2
-    return seen
+    """The addresses of the instructions control flow reaches from the entry, delay slots included: the one walk every tool uses
+    (shdis.reachable), which follows branches inside the function and jump tables through their entries. Data inside a function (a
+    jump table, constants after a branch) decodes as instructions if it is read in a straight line, so a decoder must only look at
+    these."""
+    return shdis.reachable(exe, base, a, a + sz)
 
 
 INPLACE = ('shll', 'shlr', 'shal', 'shar', 'shll2', 'shlr2', 'shll8', 'shlr8', 'shll16', 'shlr16', 'rotl', 'rotr', 'rotcl', 'rotcr', 'dt')
@@ -273,8 +259,9 @@ def _name_at(addr):
     return _NAMES.get(addr) or _NAMES.get((addr & 0x1FFFFFFF) | (min(_NAMES) & 0xE0000000) if _NAMES else addr)
 
 
-def _call_target(exe, base, a, pc, mn, ops, tgt):
-    """The address a call at pc goes to, when the code says it (bsr, or jsr/bsrf through a register loaded from the pool just before)."""
+def _call_target(exe, base, a, pc, mn, ops, tgt, reach=None):
+    """The address a call at pc goes to, when the code says it (bsr, or jsr/bsrf through a register loaded from the pool just before).
+    reach: the function's reached instructions (reachable): a word outside them is data, and is not read as the load."""
     import re
     if mn == 'bsr':
         return tgt
@@ -283,6 +270,8 @@ def _call_target(exe, base, a, pc, mn, ops, tgt):
         return None
     rn = m.group(1)
     for k in range(pc - 2, max(a, pc - 128) - 2, -2):
+        if reach is not None and k not in reach:
+            continue
         t = shdis.decode(struct.unpack_from('<H', exe, k - base)[0], k)
         mm = re.match(r'mov\.l\s+@\(0x[0-9a-f]+,pc\),r%s\b' % rn, t[0])
         if mm and t[1] is not None:
@@ -347,10 +336,10 @@ def callee_keeps(exe, base, a, sz):
                     mm = re.search(r'@r15\+,r(\d+)', o_)
                     if mm: clob = clob - {int(mm.group(1))}
             if mn in ('bsr', 'jsr', 'bsrf'):
-                ta = _call_target(exe, base, a, pc, mn, ops, tgt) or 0
+                ta = _call_target(exe, base, a, pc, mn, ops, tgt, reach) or 0
                 nm = _name_at(ta) or ''
                 # only an assembly routine with its own convention counts (the compiler's runtime helpers keep r2-r7 by theirs)
-                if not nm.startswith('_') and _custom_callee(exe, base, ta):
+                if not shcruntime.is_runtime(nm) and _custom_callee(exe, base, ta):
                     clob = clob | frozenset(range(1, 8))
                 else:
                     clob = frozenset()
@@ -388,7 +377,7 @@ def double_precision(exe, base, a, sz, depth=0):
         if mn == 'lds' and m and int(m.group(1)) in pr:
             return True
         if mn in ('bsr', 'jsr', 'bsrf') and depth == 0:
-            ta = _call_target(exe, base, a, pc, mn, ops, _)
+            ta = _call_target(exe, base, a, pc, mn, ops, _, reachable(exe, base, a, sz))
             if ta:
                 _custom_callee(exe, base, ta)                       # loads the function sizes
                 sp = _SPANS.get(ta) or _SPANS.get((ta & 0x1FFFFFFF) | (min(_SPANS) & 0xE0000000) if _SPANS else 0)
@@ -499,6 +488,103 @@ def self_mirror_jump(exe, base, a, sz):
     return None
 
 
+def takes_stack_address(exe, base, a, end):
+    """True when the code at [a, end) makes a pointer into the stack words its caller pushed (`mov r15,rN` / `add #8,rN`, past its own
+    frame): a variadic print walks its arguments through it, so it reads more words than its code loads. Read in a straight line up
+    to the first return, as gen_core.callee_takes_stack_address did (it asks here)."""
+    import re
+    delta, ptr = 0, {}
+    for pc in range(a, min(end, base + len(exe) - 1), 2):
+        text = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)[0] or ''
+        mn, _, ops = text.partition(' ')
+        ops = ops.split(';')[0].strip()
+        if mn in ('rts', 'rte'):
+            break
+        p = [x.strip() for x in re.split(r',(?![^(]*\))', ops)] if ops else []
+        if len(p) == 2 and p[1] == '@-r15' and mn in ('mov.l', 'sts.l', 'fmov.s', 'stc.l'):
+            delta += 4
+        elif mn == 'add' and len(p) == 2 and p[1] == 'r15' and p[0].startswith('#'):
+            delta -= int(p[0][1:], 0)
+        elif mn == 'mov' and len(p) == 2 and p[0] == 'r15' and re.fullmatch(r'r\d+', p[1]):
+            ptr[p[1]] = -delta
+        elif mn == 'add' and len(p) == 2 and p[0].startswith('#') and p[1] in ptr:
+            ptr[p[1]] += int(p[0][1:], 0)
+            if ptr[p[1]] >= 0:
+                return True
+        elif len(p) == 2 and p[1] in ptr:
+            del ptr[p[1]]                      # the register holds something else now
+    return False
+
+
+def variadic_trampoline(exe, base, a, sz, spans):
+    """The address a trampoline at a jumps to when that routine takes the address of its stack words, else None. A trampoline: at
+    most four instructions that end in `bra` to another listed function, or in `jmp @rN` with rN a pool constant naming one, and
+    neither call, return nor move the stack. spans: {address: size} of the listed functions. C cannot hand on a variable list of
+    stack words: written as a call with the registers it found, the words its callers pushed stopped there."""
+    import re
+    ins = []
+    for pc in sorted(reachable(exe, base, a, sz)):
+        ins.append((pc, shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)))
+    if not ins or len(ins) > 4:
+        return None
+    target, loads = None, {}
+    for pc, (text, pool, psize, t) in ins:
+        mn = (text or '').split(' ')[0]
+        if mn in ('jsr', 'bsr', 'bsrf', 'rts', 'rte', 'bt', 'bf', 'bt/s', 'bf/s', 'braf') or 'r15' in (text or ''):
+            return None
+        m = re.match(r'mov\.l @\(0x[0-9a-f]+,pc\),(r\d+)$', text or '')
+        if m and pool is not None and 0 <= pool - base <= len(exe) - 4:
+            loads[m.group(1)] = struct.unpack_from('<I', exe, pool - base)[0]
+        if mn == 'bra' and t is not None:
+            target = t
+        m = re.match(r'jmp @(r\d+)$', text or '')
+        if m and m.group(1) in loads:
+            target = loads[m.group(1)]
+    if target is None:
+        return None
+    target = (target & 0x1FFFFFFF) | (base & 0xE0000000)
+    if target == a or target not in spans:
+        return None
+    return target if takes_stack_address(exe, base, target, target + spans[target]) else None
+
+
+_SPANS = {}
+
+
+def _listed(base):
+    """{address: size} of the functions functions.txt lists, in the executable's own mirror; read once."""
+    if not _SPANS and os.path.exists('functions.txt'):
+        for line in open('functions.txt'):
+            p = line.split()
+            if len(p) >= 4 and p[0] == 'F':
+                _SPANS[(int(p[1], 16) & 0x1FFFFFFF) | (base & 0xE0000000)] = int(p[2])
+    return _SPANS
+
+
+def stores_own_pool(exe, base, a, sz):
+    """True when a store goes through r0 while it still holds the address a mova gave: the function writes its own code or pool
+    (an exception stub keeps the interrupted r0 there)."""
+    import re
+    live = False
+    for pc in sorted(reachable(exe, base, a, sz)):
+        t = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)[0]
+        mn, _, ops = t.partition(' ')
+        ops = ops.split(';')[0].strip()
+        if mn == 'mova':
+            live = True
+            continue
+        if not live:
+            continue
+        parts = [x.strip() for x in re.split(r',(?![^(]*\))', ops)] if ops else []
+        if mn.startswith(('mov', 'fmov')) and len(parts) == 2 and re.fullmatch(r'@r0|@\(\d+,r0\)', parts[1]):
+            return True
+        if parts and parts[-1] == 'r0' and not parts[-1].startswith('@'):
+            live = False                         # r0 written: no longer the mova address
+        if mn in ('jsr', 'bsr', 'bsrf'):
+            live = False
+    return False
+
+
 def no_c_form(exe, base, a, sz):
     """The instructions of one function that have no C form with this compiler (see above): ['ldc r3,r0_bank', ...], pools skipped."""
     out = []
@@ -532,9 +618,54 @@ def no_c_form(exe, base, a, sz):
         out.append('loads the stack pointer from memory: it returns on a stack taken from a saved context, not C')
     if t_input(exe, base, a, sz):
         out.append('reads the T flag before anything sets it: a flag its caller or a helper it calls left (a custom convention)')
+    vt = variadic_trampoline(exe, base, a, sz, _listed(base))
+    if vt is not None:
+        out.append('passes its arguments on to %08X, which reads a variable number of stack words: C cannot hand those on' % vt)
+    if stores_own_pool(exe, base, a, sz):
+        out.append('stores into its own code or literal pool (through the address mova gives): C cannot write its own code')
     ri = register_inputs(exe, base, a, sz)
     if ri and not out:
         out.append('reads r%s, which it never writes (a custom register convention)' % ', r'.join(str(r) for r in ri))
+    return out
+
+
+def likely_not_function(exe, base, a, sz, spans):
+    """Why the bytes at a are likely no function, or None: their code branches (bra, bsr, bt, bf) to a place where no function is.
+    spans: [(address, size)] of every listed function, sorted. Data that decodes "branches" anywhere; code goes to a function's
+    start, into another listed function (a shared tail) or on into the gap after itself (its size is listed short, which
+    tools/1-2-baseline/checksizes.py reports). Asked only of an entry that has no C form: a table of pointers reads as code with a
+    register convention of its own, and was counted with those."""
+    import bisect
+    starts = [s for s, _ in spans]
+    i = bisect.bisect_right(starts, a)
+    nxt = starts[i] if i < len(starts) else base + len(exe)
+    for pc in sorted(reachable(exe, base, a, sz)):
+        t, _, _, target = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
+        if target is None or t.split()[0] not in ('bra', 'bsr', 'bt', 'bf', 'bt/s', 'bf/s') or a <= target < max(nxt, a + sz):
+            continue
+        k = bisect.bisect_right(starts, target) - 1
+        if k >= 0 and spans[k][0] <= target < spans[k][0] + spans[k][1]:
+            continue
+        return 'its `%s` at %08x goes to %08x, where no function is' % (t.split()[0], pc, target)
+    return None
+
+
+def not_functions(exe, base, funcs, skip=lambda x: False, reasons=None):
+    """{name: why} of the entries of funcs [(address, size, name)] that have no C form and are likely no function (skip(entry): the
+    ones not asked, those with C or proven). reasons, a dict, takes {name: no_c_form's list} of every entry asked."""
+    import shcruntime
+    spans = sorted((x[0], x[1]) for x in funcs)
+    out = {}
+    for x in funcs:
+        if skip(x) or x[0] + x[1] - base > len(exe):
+            continue
+        why = no_c_form(exe, base, x[0], x[1])
+        if reasons is not None:
+            reasons[x[2]] = why
+        if why and not shcruntime.is_runtime(x[2]):
+            said = likely_not_function(exe, base, x[0], x[1], spans)
+            if said:
+                out[x[2]] = said
     return out
 
 

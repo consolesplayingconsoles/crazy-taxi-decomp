@@ -8,6 +8,8 @@ short) or the middle of a listed function (a shared tail). The 0C and the 8C for
 
 The check is a ratchet: tests/rawcalls_allowed.txt lists the calls known when it was introduced (target, calling
 function, file). A raw call to an unlisted address that is not on the list fails (exit 1): new C must not add any.
+A raw call to an address a listed function starts at (an entry added after the C was written) is printed, to be written as a
+call by name; it fails nothing.
   --update   drop the entries that no longer occur (a fix removed them); never adds
   --allow    rewrite the list from what occurs now (adds too: only for a deliberate exception)
   --list     print every raw call into unlisted code, allowed or not
@@ -32,16 +34,18 @@ def physical(a):
 
 
 def listed():
-    starts = set()
+    """{address: name} of the listed functions"""
+    starts = {}
     for line in open(os.path.join(ROOT, 'functions.txt')):
         p = line.split()
         if len(p) >= 4 and p[0] == 'F':
-            starts.add(physical(int(p[1], 16)))
+            starts[physical(int(p[1], 16))] = p[3]
     return starts
 
 
-def scan():
-    """(target, caller, file) for each raw call to an address no listed function starts at"""
+def scan(named=None):
+    """(target, caller, file) for each raw call to an address no listed function starts at. named, a set, takes (target, caller,
+    file, name) for each raw call to an address a listed function does start at."""
     starts = listed()
     found = set()
     for d, _, fs in [w for top in ('src', 'sdk') for w in os.walk(os.path.join(ROOT, top))]:      # the game's C and the SDK's (tools/common/layout.py)
@@ -56,9 +60,13 @@ def scan():
             offsets = [o for o, _ in defs]
             for m in CALL.finditer(text):
                 a = physical(int(m.group(1), 16))
-                if not RAM[0] <= a < RAM[1] or a in starts:
+                if not RAM[0] <= a < RAM[1]:
                     continue
                 i = bisect.bisect_right(offsets, m.start()) - 1
+                if a in starts:
+                    if named is not None:
+                        named.add(('%08x' % a, defs[i][1] if i >= 0 else '?', os.path.relpath(path, ROOT), starts[a]))
+                    continue
                 found.add(('%08x' % a, defs[i][1] if i >= 0 else '?', os.path.relpath(path, ROOT)))
     return found
 
@@ -78,7 +86,8 @@ def write_allowed(entries):
 
 
 def main():
-    now = scan()
+    named = set()
+    now = scan(named)
     allowed = read_allowed()
     if '--allow' in sys.argv:
         write_allowed(now)
@@ -91,6 +100,10 @@ def main():
     gone = allowed - now
     if '--update' in sys.argv and gone:
         write_allowed(allowed & now)
+    # a listed function called by its address: the call's cast, not the function's definition, says what it passes, and once the
+    # entry was added the call is on no other list. Said, never a failure (the build links the address to the function)
+    for e in sorted(named):
+        print('rawcalls: %s calls %s by its address 0x%s: call it by name (%s)' % (e[1], e[3], e[0], e[2].replace(os.sep, '/')))
     for e in new:
         print('rawcalls: %s calls 0x%s by address, and no function in functions.txt starts there (%s)' % (e[1], e[0], e[2]),
               file=sys.stderr)

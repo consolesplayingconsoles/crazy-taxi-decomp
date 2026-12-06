@@ -7,8 +7,19 @@
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {
+    "r5": "00000040",
+    "r4": "0CF0D000",
+    "r7": "0CF02000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "0CF07800"
+    }
+   ],
+   "about": "fuzz: 5 new instructions"
   }
  ]
 }

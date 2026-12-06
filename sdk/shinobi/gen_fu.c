@@ -21,10 +21,6 @@ struct o0_uint { unsigned int v; };
 struct o4_int { char p[0x4]; int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
 
-
-
-
-
 void syChainDeleteHandler(int a4)
 {
     int t0;
@@ -112,3 +108,4 @@ void syChainDeleteHandler(int a4)
     t72 = *(short *)(((int)stk + 4));
     _builtin_set_imask(((unsigned int)((((unsigned short)t72 & 0xF) << 2) << 2) >> 4));
 }
+

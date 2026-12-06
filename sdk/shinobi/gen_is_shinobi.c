@@ -89,7 +89,6 @@ int nlSysMetricsGetFrameBuffer(int a4);
 int gdFsOpenG(int a4, int a5);
 void nlFatalErrorTrap(int a4, int a5, int a6, int a7);
 int kmLoadTexturePart(int a4, int a5, int a6, int a7);
-int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7);
 int kmSetVertex(int a4, int a5, int a6, int a7);
 float kmiExCallBackFunc(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
 int kmLoadTexture(int a4, int a5, int a6, int a7);
@@ -120,6 +119,43 @@ void nlSetTrnslMode(int a4, int a5);
 void nlObjPutSetTrnslMode(int a4, int a5);
 int fmMngSncmp_tail_0c170880(int a4, int a5, int a6, int a7);
 
+
+struct o10_int { char p[0x10]; int v; };
+struct o14_int { char p[0x14]; int v; };
+struct o38_ushort { char p[0x38]; unsigned short v; };
+struct o3A_short { char p[0x3A]; short v; };
+struct o3A_ushort { char p[0x3A]; unsigned short v; };
+struct o40_int { char p[0x40]; int v; };
+struct o40_uint { char p[0x40]; unsigned int v; };
+struct o48_ushort { char p[0x48]; unsigned short v; };
+struct o50_ushort { char p[0x50]; unsigned short v; };
+int buIsFormat(int);
+int gdFsClose(int);
+int gdFsInitSub(void);
+int gdFsReopenHn(int, int, int, int);
+int get_fat(int, int);
+int kdGetDevice(int);
+int kdGetDeviceInfo(int);
+int kdIsChanged(int);
+int kdSetSetCondition(int, int, int, int);
+int pdVibIsReady(int);
+int search_fat_dir(int, int);
+int set_fat(int, int);
+int vmsfs_read_retry(int, int, int);
+int vmsfs_unmount(int);
+int vmsfs_write_retry(int, int, int);
+int vmsio_isready(int);
+int write_fat(int);
+int write_sys(int);
+int write_dir(int a4, int a5, int a6, int a7);
+int gdFsDaReleaseG(int a4, int a5, int a6, int a7);
+int vmsfs_xwrite1(int a4, int a5);
+int vmsfs_fread1(int a4, int a5);
+int gdFsReinitG(int a4, int a5, int a6, int a7);
+int pdVibStart(int a4, int a5, int a6);
+int gdFsDaGetInfoG(int a4, int a5, int a6, int a7);
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7);
+int vmsio_ismount(int a4);
 
 int gdFsOpenG(int a4, int a5)
 {
@@ -162,42 +198,8 @@ int gdFsOpenG(int a4, int a5)
 }
 
 
-int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7)
-{
-    int stk[9];
-    register int t25;
-    register int t17;
-    register int t8;
-
-    *(unsigned int *)((((a4 * 0x1C) + 0xC2B9998) + 0x0)) = 0x0;
-    if ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x10))) != 0) {
-        *(int *)((int)stk + 4) = ((int)stk + 8);
-        *(int *)((int)stk + 0) = (((int)stk + 4) + 0x8);
-        t8 = pdVibSetUnitInfo(a4, a5, a6, a7, (((int)stk + 4) + 0x8), ((int)stk + 8));
-        t25 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x10)))))((*(int *)(((int)stk + 8))), t8, (((int)stk + 8) + 0x4), (*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x8))), *(int *)((int)stk + 8), *(int *)((int)stk + 8 + 4), *(int *)((int)stk + 8 + 8), *(int *)((int)stk + 8 + 12), *(int *)((int)stk + 8 + 16), *(int *)((int)stk + 8 + 20), *(int *)((int)stk + 8 + 24)));
-    }
-    if (t8 == 0) {
-        t25 = 0x18;
-        if ((unsigned int)(unsigned char)(*(signed char *)((((a4 * 0x1C) + 0xC2B9998) + 0x18))) > (unsigned int)(*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14)))) {
-            t17 = *(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14));
-            *(unsigned int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14)) = (t17 + 0x1);
-            t25 = (kdSetGetMediaInfoEx(a4, 0x100, (t17 + 0x1), 0xC151864));
-        }
-    }
-    return t25;
-}
 
 
-void pdVibGetUnitInfoCallback(int a4, int a5, int a6, int a7)
-{
-    register int t3;
-
-    if ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0xC))) != 0) {
-        t3 = pdVibSetUnitInfo(a4, a5, a6, a7, ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x4)))), 0x0);
-        ((int (*)(int, int, int, int))((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0xC)))))(t3, (*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x8))), a6, a7);
-    return;
-    }
-}
 
 
 int syCachePurgeAll(void)
@@ -230,4 +232,41 @@ int fmMngSncmp_tail_0c170880(int a4, int a5, int a6, int a7)
         return 0x1;
     }
     return ((int (*)(int, int, int, int))(0xC170874))(a4, a5, (a6 - 1), a7);
+}
+
+void pdVibGetUnitInfoCallback(int a4, int a5, int a6, int a7)
+{
+    register int t3;
+
+    if ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0xC))) != 0) {
+        t3 = pdVibSetUnitInfo(a4, a5, a6, a7, ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x4)))), 0x0);
+        ((int (*)(int, int, int, int))((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0xC)))))(t3, (*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x8))), a6, a7);
+    return;
+    }
+}
+
+
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7)
+{
+    int stk[9];
+    register int t25;
+    register int t17;
+    register int t8;
+
+    *(unsigned int *)((((a4 * 0x1C) + 0xC2B9998) + 0x0)) = 0x0;
+    if ((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x10))) != 0) {
+        *(int *)((int)stk + 4) = ((int)stk + 8);
+        *(int *)((int)stk + 0) = (((int)stk + 4) + 0x8);
+        t8 = pdVibSetUnitInfo(a4, a5, a6, a7, (((int)stk + 4) + 0x8), ((int)stk + 8));
+        t25 = (((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x10)))))((*(int *)(((int)stk + 8))), t8, (((int)stk + 8) + 0x4), (*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x8))), *(int *)((int)stk + 8), *(int *)((int)stk + 8 + 4), *(int *)((int)stk + 8 + 8), *(int *)((int)stk + 8 + 12), *(int *)((int)stk + 8 + 16), *(int *)((int)stk + 8 + 20), *(int *)((int)stk + 8 + 24)));
+    }
+    if (t8 == 0) {
+        t25 = 0x18;
+        if ((unsigned int)(unsigned char)(*(signed char *)((((a4 * 0x1C) + 0xC2B9998) + 0x18))) > (unsigned int)(*(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14)))) {
+            t17 = *(int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14));
+            *(unsigned int *)((((a4 * 0x1C) + 0xC2B9998) + 0x14)) = (t17 + 0x1);
+            return (kdSetGetMediaInfoEx(a4, 0x100, (t17 + 0x1), 0xC151864));
+        }
+    }
+    return t25;
 }

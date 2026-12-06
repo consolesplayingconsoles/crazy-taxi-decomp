@@ -52,6 +52,18 @@ def value(rng, ptrs):
 CODE = []                     # (start, end) of every function: their bytes and literal pools are not inputs
 
 
+def code_ranges(funcs):
+    """[(start, end)] of every function of funcs {name: (address, size)}, sorted, with the pool or padding after its last instruction
+    up to the next one (when that is near). As physical addresses: functions.txt says 8C... on a game linked there, and the
+    simulator reports reads at 0C..., so the ranges as listed matched nothing and a function's own constants were poked."""
+    fs = sorted((s & 0x1FFFFFFF, (s & 0x1FFFFFFF) + n) for s, n in funcs.values() if n > 0)
+    out = []
+    for k, (s, e) in enumerate(fs):
+        nxt = fs[k + 1][0] if k + 1 < len(fs) else e
+        out.append((s, nxt if nxt - e < 0x400 else e))
+    return out
+
+
 def is_code(a):
     import bisect
     i = bisect.bisect_right(CODE, (a, 1 << 40)) - 1
@@ -123,10 +135,7 @@ def main(argv):
     apply_ = '--apply' in argv
     funcs = {p[3]: (int(p[1], 16), int(p[2])) for p in (l.split() for l in open('functions.txt')) if len(p) >= 4 and p[0] == 'F'}
     start, size = funcs[name]
-    fs = sorted((s, s + n) for s, n in funcs.values() if n > 0)
-    for k, (s, e) in enumerate(fs):              # a pool or padding after a function's last instruction is code too, up to the next one
-        nxt = fs[k + 1][0] if k + 1 < len(fs) else e
-        CODE.append((s, nxt if nxt - e < 0x400 else e))
+    CODE[:] = code_ranges(funcs)                 # a pool or padding after a function's last instruction is code too, up to the next one
     base = int(open('BASE').read().strip(), 16)
     path = glob.glob('tests/*/%s.json' % name)[0]
     d = json.load(open(path))

@@ -76,6 +76,8 @@ static uint32_t port_keys_held(unsigned long frame);
 #define PDD_DGT_KR (1u << 7)
 #define PDD_DGT_TY (1u << 9)
 #define PDD_DGT_TX (1u << 10)
+#define PDD_DGT_TR (1u << 16)
+#define PDD_DGT_TL (1u << 17)
 #define PAD_SUPPORT 0x000F06FEu
 
 static void read_controller(void)
@@ -142,6 +144,14 @@ static void read_controller(void)
         if (port_frames >= port_press_frame + 1000 && port_frames < port_press_frame + 1010)
             on |= PDD_DGT_KD;
     }
+    /* the triggers as buttons too: the pad library sets a trigger's bit in the button word from its travel, pressed from 0xC0
+       up and released from 0xA0 down (its levels at start), beside the analog value; a game reads either (Crazy Taxi the
+       values, Jet Set Radio the bits) */
+    static int l_held, r_held;
+    l_held = l >= 0xC0 ? 1 : l <= 0xA0 ? 0 : l_held;
+    r_held = r >= 0xC0 ? 1 : r <= 0xA0 ? 0 : r_held;
+    if (l_held) on |= PDD_DGT_TL;
+    if (r_held) on |= PDD_DGT_TR;
     x = x < -128 ? -128 : x > 127 ? 127 : x;
     y = y < -128 ? -128 : y > 127 ? 127 : y;
     p->id = 1;                 /* the device type, nonzero while connected: padUnplugCheck pauses the match when it reads 0 */
@@ -398,6 +408,11 @@ static void screenshot(int w, int h)
     fprintf(stderr, PORT_NAME ": frame %lu saved to %s\n", port_frames, name);
 }
 
+/* F12: the next frame's model draws to models.txt, for nlib.c to write (a game on the NAOMI library) */
+int port_dump_models;
+/* nlib.c's report at a frame's end; a game without the NAOMI library has no nlib.c (port/README.md) and this empty one runs */
+__attribute__((weak)) void port_models_frame_end(void) {}
+
 /* the end of a frame (pvr.c's render start): draw, show, read the controller */
 void port_boot_step(void) __attribute__((weak));   /* boot.c, where a game has one: its debug step, once a frame */
 
@@ -413,7 +428,7 @@ void port_frame_end(void)
         static uint32_t lo[5], hi[5];
         if (on < 0)
             on = getenv("PORT_DEBUG_LISTS") != 0;
-        uint32_t arr = *(volatile uint32_t *)(uintptr_t)GAME_NL_LIST_PTRS;
+        uint32_t arr = GAME_NL_LIST_PTRS ? *(volatile uint32_t *)(uintptr_t)GAME_NL_LIST_PTRS : 0;   /* 0: no NAOMI library */
         if (on && (arr >> 24 == 0x0C || arr >> 24 == 0x8C)) {
             for (int k = 0; k < 5; k++) {
                 uint32_t v = *(volatile uint32_t *)(uintptr_t)(arr + 4u * (uint32_t)k);
@@ -435,7 +450,6 @@ void port_frame_end(void)
     while (SDL_PollEvent(&e))
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F12)
         {
-            extern int port_dump_models;
             port_dump_polys = 1;           /* F12: the next frame's polygons to polys.txt (pvr.c), models to models.txt */
             port_dump_models = 1;
         }
@@ -456,7 +470,6 @@ void port_frame_end(void)
         SDL_GL_SwapWindow(window);
     }
     read_controller();
-    extern void port_models_frame_end(void);
     port_models_frame_end();
     port_frames++;
     port_host_fp_leave(game);

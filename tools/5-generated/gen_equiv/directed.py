@@ -98,8 +98,10 @@ def call_index(trace, j):
     return n
 
 
-def provenance(trace, k, reg, is_float=False):
-    """Where register `reg` got its value before trace[k]: ('mem', addr, size, offset) / ('arg', reg, offset) / ('fmem', addr) / None."""
+def provenance(trace, k, reg, is_float=False, sums=False):
+    """Where register `reg` got its value before trace[k]: ('mem', addr, size, offset) / ('arg', reg, offset) / ('fmem', addr) / None.
+    sums: `add Rm,Rn` and `sub Rm,Rn` on the register are followed too, as an offset of what Rm held (a bound made `mov #-1,r0 /
+    add r0,r2`); asked for a count or a bound, not for an address, where the register added may be the index."""
     off = 0
     j = k - 1
     while j >= 0:
@@ -117,6 +119,8 @@ def provenance(trace, k, reg, is_float=False):
         if reg == 0 and not is_float and op >> 8 in (0xC9, 0xCA, 0xCB):      # and/xor/or #imm,r0: the source is the same register one step back
             j -= 1; continue
         d = definition(op, r)
+        if sums and d is None and not is_float and op & 0xF00F in (0x300C, 0x3008) and (op >> 8) & 15 == reg and (op >> 4) & 15 != reg:
+            d = ('add', reg, s32(r[(op >> 4) & 15]) * (1 if op & 0xF == 0xC else -1))
         after = trace[j + 1][2] if j + 1 < len(trace) else None
         afterf = trace[j + 1][3] if j + 1 < len(trace) else None
         if d and ((d[0] in ('fcopy', 'floadf')) == is_float) and d[1] == reg:
@@ -124,7 +128,7 @@ def provenance(trace, k, reg, is_float=False):
                 for sj in range(j - 1, -1, -1):                      # a value the function stored and read back: follow it to what was stored
                     st = store_of(trace[sj][1], trace[sj][2])
                     if st and st[0] == d[2] and st[1] == d[3]:
-                        sub = provenance(trace, sj, st[2], False)
+                        sub = provenance(trace, sj, st[2], False, sums)
                         if sub is None: return None
                         if sub[0] in ('arg', 'mem', 'call'):
                             i = {'arg': 2, 'mem': 3, 'call': 3}[sub[0]]
@@ -142,6 +146,30 @@ def provenance(trace, k, reg, is_float=False):
     if not is_float and 4 <= reg <= 7: return ('arg', reg, off)
     if is_float and 4 <= reg <= 11: return ('farg', reg, 0)
     return None
+
+
+def shifted_count(trace, k, reg):
+    """(provenance, bits) for a register that reached trace[k] through right shifts of a loaded value (`shlr`, `shlr2`, `shlr8`,
+    `shlr16`, `shar`, or `shad` / `shld` by a negative amount): where the unshifted value came from, and by how many bits it was
+    shifted. None when it was made another way. A count taken from the high half of a word, drawn as 0, wraps to 2^32 at `dt`."""
+    bits, first = 0, None
+    for j in range(k - 1, -1, -1):
+        op, r = trace[j][1], trace[j][2]
+        if trace[j + 1][2][reg] == r[reg] and not (op & 0xF00F in (0x400C, 0x400D) and (op >> 8) & 15 == reg):
+            continue
+        if (op >> 8) & 15 != reg or op >> 12 != 4:
+            break
+        if op & 0xFF in (0x01, 0x21): n = 1
+        elif op & 0xFF == 0x09: n = 2
+        elif op & 0xFF == 0x19: n = 8
+        elif op & 0xFF == 0x29: n = 16
+        elif op & 0xF in (0xC, 0xD) and s32(r[(op >> 4) & 15]) < 0: n = min(32, -s32(r[(op >> 4) & 15]))
+        else: break
+        bits += n; first = j
+    if first is None or bits >= 31:
+        return None
+    prov = provenance(trace, first, reg, False, True)
+    return (prov, bits) if prov else None
 
 
 def compare_at(trace, i):
@@ -246,11 +274,19 @@ def run_case(case, name, start, size, base, deep, trace=False):
     return sh4sim.run(c, '.', deep=deep)
 
 
+def rom_write(devs):
+    """A write into the boot ROM and flash range (below sh4sim.ROM_HI): a store through a null pointer, or through a small number
+    taken for one. No game code writes there. What the code reads back is 0, where compiled C keeps what it stored, so a correct C
+    differed on such a case; and for a function that names a video register (005F....) the null page is in the same 16 MB region,
+    so the rule on regions a function never names let it through."""
+    return any(d[0] == 'w' and (int(d[1], 16) & 0x1FFFFFFF) < sh4sim.ROM_HI for d in devs)
+
+
 def acceptable(case, r, hw, run):
     """Whether a directed case is an input the game can make, by drawing's own checks: no access outside RAM for a function whose
     cases touch no hardware (a wild pointer: playerStartReactions, Virtua Tennis, a directed r4 of 4E6E6B28, the C's loads read in
     another order), and an outcome that does not depend on registers the function never set (unset_dependent)."""
-    if r.get('devices') and not hw:
+    if r.get('devices') and (not hw or rom_write(r['devices'])):
         return False
     return not unset_dependent(case, run)
 
@@ -456,7 +492,7 @@ def flip_test(c, tr, j):
                  0x3003: lambda a, b: sx(a, 32) >= sx(b, 32), 0x3007: lambda a, b: sx(a, 32) > sx(b, 32)}[op & 0xF00F]
             want_t = not f(r[n], r[m])
             for reg, vals in ((m, [r[n], r[n] + 1, r[n] - 1, 0, 1]), (n, [r[m], r[m] + 1, r[m] - 1])):      # the bound (Rm) first
-                prov = provenance(tr, i, reg)
+                prov = provenance(tr, i, reg, False, True)
                 if not prov:
                     continue
                 for v in vals:
@@ -636,7 +672,8 @@ def repair(case, run, rng, hw=False, rounds=8, block=0x0CF00000):
         if tr:                                    # the range in the trace's own form (0C... or 8C...: a call's answer is found by its pc)
             top = tr[0][0] & 0xE0000000
             CTX['range'] = (top | (rng[0] & 0x1FFFFFFF), top | (rng[1] & 0x1FFFFFFF))
-        if not r['error'] and not (r.get('devices') and not hw):
+        romw = bool(r.get('devices')) and rom_write(r['devices'])      # a store through a null pointer: mended like any stray pointer,
+        if not r['error'] and not (r.get('devices') and not hw) and not romw:      # for a function that names hardware too
             return c
         if not tr:
             return None
@@ -651,11 +688,24 @@ def repair(case, run, rng, hw=False, rounds=8, block=0x0CF00000):
             ks = [k for k, x in enumerate(tr) if (x[1] & 0xF0FF) == 0x4010]   # dt Rn
             if not ks:
                 return None
-            k = ks[0]; reg = (tr[k][1] >> 8) & 15
-            prov = provenance(tr, k, reg)
-            nc = apply(c, prov, 2) if prov else None
+            nc = None
+            tried = set()
+            for k in ks[:400]:                                            # the first count that changes the case: a loop that reads a fresh
+                reg = (tr[k][1] >> 8) & 15                                # count from each record it walks has the first one set already
+                prov = provenance(tr, k, reg, False, True)
+                if prov and prov in tried:
+                    continue
+                tried.add(prov)
+                nc = apply(c, prov, 2) if prov else None
+                if not nc:                                                # the count is a loaded word shifted right: 2 once shifted
+                    sc = shifted_count(tr, k, reg)
+                    nc = apply(c, sc[0], 2 << sc[1]) if sc else None
+                if nc and nc != c:
+                    break
         else:                                                             # the first access outside RAM, or the one that stopped the run
-            k = next((i for i, x in enumerate(tr) if access(x[1], x[2]) and not in_ram(access(x[1], x[2])[0])), len(tr) - 1)
+            low = lambda a: (a & 0x1FFFFFFF) < sh4sim.ROM_HI
+            k = next((i for i, x in enumerate(tr) if access(x[1], x[2]) and (low(access(x[1], x[2])[0]) if romw and not r['error']
+                                                                              else not in_ram(access(x[1], x[2])[0]))), len(tr) - 1)
             acc = access(tr[k][1], tr[k][2])
             if not acc:
                 return None
@@ -796,7 +846,7 @@ def main(names, runtime, funcs):
                 ledger.archive_cases(n, path, 'directed-before')
                 sets['dev'] += new[0::2]; sets['holdout'] += new[1::2]
                 json.dump(sets, open(path, 'w'), indent=1)
-            r = subprocess.run(['python3', 'tools/sim/equiv.py', '-q', layout.c_path(stem)], capture_output=True, text=True)
+            r = subprocess.run(['python3', 'tools/sim/equiv.py', '-q', layout.c_path(stem)] + [n for n, *_ in changed], capture_output=True, text=True)      # the functions given new cases, not the rest of the file
             out = r.stdout + r.stderr
             for n, path, sets, new in changed:
                 line = next((l for l in out.splitlines() if l.startswith(n + ' ')), '')
@@ -807,7 +857,7 @@ def main(names, runtime, funcs):
                     import gen_drv
                     src = layout.c_path(stem)
                     def check_(n=n):
-                        r_ = subprocess.run(['python3', 'tools/sim/equiv.py', src], capture_output=True, text=True)      # every line: -q leaves out a pass
+                        r_ = subprocess.run(['python3', 'tools/sim/equiv.py', src, n], capture_output=True, text=True)      # every line: -q leaves out a pass
                         return re.search(r'^%s\s+EQUIVALENT\b' % re.escape(n), r_.stdout + r_.stderr, re.M) is not None
                     kind_ = retry_returns(n, src, lambda n_, k_: gen_drv.build(n_, k_, False)[0], check_)
                     if kind_:
@@ -836,6 +886,15 @@ def rescue(name, start, size, base, deep, steps=20000):
         nxt = []
         for case in frontier:
             r = go(case)
+            if not r['error'] and r.get('devices') and rom_write(r['devices']):
+                # it ends, storing through a null pointer (the empty case's r4, a call answered 0): not a case as it is. Mended like a
+                # drawn one, the pointer given a block; left out when that cannot be done
+                top = (r.get('trace') or [(start,)])[0][0] & 0xE0000000
+                fixed = repair(case, go, (top | (start & 0x1FFFFFFF), top | ((start + size) & 0x1FFFFFFF)), hw=True)
+                if fixed and fixed != case:
+                    fixed['about'] = case.get('about', 'rescue') + ', a null pointer given a block'
+                    fixed.pop('_score', None); found.append(fixed)
+                continue
             if not r['error']:
                 case.pop('_score', None); found.append(case); continue
             tr = r.get('trace') or []

@@ -1,0 +1,236 @@
+; The payload's start and its break handler (SH-4, asmsh). the patcher (tools/9-runtime/dbg_patch_template.py) appends the linked image to the executable and
+; makes the executable's first instructions jump to _dbg_boot there.
+;
+; Two points are polled from: one in normal code and one in the vertical blank's chain. The manual (20.3.3): a break whose condition
+; matches while SR.BL is 1 starts no exception, so a point that is only ever reached with BL set costs nothing and does nothing.
+; Boot (runs where the image was loaded, position independent): copy the image to the address it is linked at, zero the rest of its
+; room, set up the serial port, point the user break controller at the poll function (a post-execution instruction break that goes to
+; DBR), and go on with the game.
+; Break: save what the interrupted code had, call dbg_poll with it, restore, return.
+; The break controller's settings are the SH7750 hardware manual's (20.2, 20.3.3, 20.4). Run on one console so far: boot, poll, stop,
+; continue, registers and reads work; a write has not been tried there.
+; The three @NAME@ words are this game's and the patcher fills them in when it copies this file: @BASE@ where the image runs, @TOP@ the
+; end of its room (the payload's stack starts there and grows down), @RESUME@ the executable's address past the 12 bytes replaced.
+
+        .section P,code,align=4
+        .import _dbg_start
+        .import _dbg_poll
+        .export _dbg_boot
+
+_dbg_boot:
+        bra     boot                    ; 0
+        nop                             ; 2
+        .data.l h'44424731              ; 4: magic, checked by the patch tool
+poll_at:
+        .data.l 0                       ; 8: the address polled from, set by the patch tool
+img_size:
+        .data.l 0                       ; 12: bytes of the image, set by the patch tool
+poll2_at:
+        .data.l 0                       ; 16: a second address polled from, set by the patch tool
+
+boot:
+        bsr     here
+        nop
+here:
+        sts     pr,r4
+        mov.l   here_off,r0
+        sub     r0,r4                   ; r4 = where the image is now
+        mov.l   base,r5                 ; r5 = where it is linked
+        mov.l   @(12,r4),r7
+        add     r5,r7                   ; r7 = end of the copy
+copy:
+        mov.l   @r4+,r0
+        mov.l   r0,@r5
+        add     #4,r5
+        cmp/hs  r7,r5
+        bf      copy
+        mov.l   top,r7
+        mov     #0,r0
+zero:
+        mov.l   r0,@r5
+        add     #4,r5
+        cmp/hs  r7,r5
+        bf      zero
+        mov.l   run_at,r0
+        jmp     @r0
+        nop
+
+        .align  4
+here_off:
+        .data.l here-_dbg_boot
+base:
+        .data.l h'@BASE@
+top:
+        .data.l h'@TOP@
+run_at:
+        .data.l run
+
+run:                                    ; from here on: in the copy
+        mov     r15,r0
+        mov.l   top2,r15
+        mov.l   r0,@-r15
+        sts.l   pr,@-r15
+        sts.l   fpscr,@-r15             ; the compiled C changes the float mode
+        mov.l   start_fn,r0
+        jsr     @r0
+        nop
+        lds.l   @r15+,fpscr
+        mov.l   isr_at,r0
+        ldc     r0,dbr
+        mov     #0,r2                   ; both channels off while they are set
+        mov.l   bbra,r1
+        mov.w   r2,@r1
+        mov.l   bbrb,r1
+        mov.w   r2,@r1
+        mov.l   poll_p,r1
+        mov.l   @r1,r3                  ; r3 = first address
+        mov.l   poll2_p,r1
+        mov.l   @r1,r4                  ; r4 = second address
+        mov.l   bara,r1
+        mov.l   r3,@r1
+        mov.l   barb,r1
+        mov.l   r4,@r1
+        mov     #4,r0                   ; BASMA: ignore the ASID; no address bit masked
+        mov.l   bamra,r1
+        mov.b   r0,@r1
+        mov.l   bamrb,r1
+        mov.b   r0,@r1
+        mov.w   brcr_v,r0               ; PCBA, PCBB: break after the instruction (it does not fire again on return); UBDE: go to DBR
+        mov.l   brcr,r1
+        mov.w   r0,@r1
+        mov     #h'14,r0                ; instruction access, read, any size. Last: this is what arms (manual 20.3.3)
+        tst     r3,r3
+        bt      second
+        mov.l   bbra,r1
+        mov.w   r0,@r1
+second:
+        tst     r4,r4
+        bt      armed                   ; no address at all: boot only
+        mov.l   bbrb,r1
+        mov.w   r0,@r1
+armed:
+        lds.l   @r15+,pr
+        mov.l   @r15+,r15
+        mov.l   game,r0
+        jmp     @r0
+        nop
+
+brcr_v:
+        .data.w h'0441
+        .align  4
+top2:
+        .data.l h'@TOP@
+start_fn:
+        .data.l _dbg_start
+isr_at:
+        .data.l isr
+poll_p:
+        .data.l poll_at
+poll2_p:
+        .data.l poll2_at
+barb:
+        .data.l h'FF20000C
+bamrb:
+        .data.l h'FF200010
+bara:
+        .data.l h'FF200000
+bamra:
+        .data.l h'FF200004
+bbra:
+        .data.l h'FF200008
+bbrb:
+        .data.l h'FF200014
+brcr:
+        .data.l h'FF200020
+game:
+        .data.l h'@RESUME@              ; past the 12 bytes the patch replaced (six nops)
+
+        .align  4
+isr:
+        mov.l   r0,@-r15                ; this bank's r0-r7: the interrupted code may itself have used this bank
+        mov.l   r1,@-r15
+        mov.l   r2,@-r15
+        mov.l   r3,@-r15
+        mov.l   r4,@-r15
+        mov.l   r5,@-r15
+        mov.l   r6,@-r15
+        mov.l   r7,@-r15
+        mov.l   regs_p,r1
+        stc     r0_bank,r0
+        mov.l   r0,@r1
+        stc     r1_bank,r0
+        mov.l   r0,@(4,r1)
+        stc     r2_bank,r0
+        mov.l   r0,@(8,r1)
+        stc     r3_bank,r0
+        mov.l   r0,@(12,r1)
+        stc     r4_bank,r0
+        mov.l   r0,@(16,r1)
+        stc     r5_bank,r0
+        mov.l   r0,@(20,r1)
+        stc     r6_bank,r0
+        mov.l   r0,@(24,r1)
+        stc     r7_bank,r0
+        mov.l   r0,@(28,r1)
+        mov.l   r8,@(32,r1)
+        mov.l   r9,@(36,r1)
+        mov.l   r10,@(40,r1)
+        mov.l   r11,@(44,r1)
+        mov.l   r12,@(48,r1)
+        mov.l   r13,@(52,r1)
+        mov.l   r14,@(56,r1)
+        mov     r15,r0
+        add     #32,r0
+        mov.l   r0,@(60,r1)
+        add     #64,r1
+        stc     spc,r0
+        mov.l   r0,@r1
+        sts     pr,r0
+        mov.l   r0,@(4,r1)
+        stc     gbr,r0
+        mov.l   r0,@(8,r1)
+        stc     vbr,r0
+        mov.l   r0,@(12,r1)
+        sts     mach,r0
+        mov.l   r0,@(16,r1)
+        sts     macl,r0
+        mov.l   r0,@(20,r1)
+        stc     ssr,r0
+        mov.l   r0,@(24,r1)
+        mov     r15,r2                  ; the payload's own stack
+        mov.l   top3,r15
+        mov.l   r2,@-r15
+        sts.l   pr,@-r15
+        sts.l   mach,@-r15
+        sts.l   macl,@-r15
+        sts.l   fpscr,@-r15             ; the compiled C changes the float mode
+        mov.l   poll_fn,r0
+        mov.l   regs_p,r4               ; not in the delay slot: a pc-relative load is illegal there
+        jsr     @r0
+        nop
+        lds.l   @r15+,fpscr
+        lds.l   @r15+,macl
+        lds.l   @r15+,mach
+        lds.l   @r15+,pr
+        mov.l   @r15+,r15
+        mov.l   @r15+,r7
+        mov.l   @r15+,r6
+        mov.l   @r15+,r5
+        mov.l   @r15+,r4
+        mov.l   @r15+,r3
+        mov.l   @r15+,r2
+        mov.l   @r15+,r1
+        mov.l   @r15+,r0
+        rte
+        nop
+
+        .align  4
+regs_p:
+        .data.l regs
+top3:
+        .data.l h'@TOP@
+poll_fn:
+        .data.l _dbg_poll
+regs:
+        .data.l 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        .end

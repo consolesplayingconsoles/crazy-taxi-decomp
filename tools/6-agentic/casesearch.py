@@ -26,6 +26,7 @@ import re
 import equiv
 import layout
 import sh4sim
+import directed
 import shdis
 import boundaries as B
 
@@ -78,7 +79,7 @@ def main(argv):
     CODE[:] = [phys(start), phys(start + size + 512)]            # the function's own bytes and the pool after them: a case must not change them
     CONSTS[:] = consts(start, size)
     base = int(open('BASE').read().strip(), 16)
-    runtime = {a for n, a in table.items() if n.startswith('_')}
+    runtime = equiv.runtime_addresses(table)
     helpers = lambda t: t in runtime
     reads = set()
     Base = sh4sim.Memory
@@ -125,6 +126,8 @@ def main(argv):
         known |= reads
         if r['error']:
             continue
+        if directed.rom_write(r.get('devices', [])):
+            continue                                                  # a store through a null pointer (a pointer argument or a call's answer of 0): it "finishes", reading 0 back; no input the game makes, and a draw cannot use it
         if any(phys(int(c['to'], 16)) not in valid for c in r.get('calls', []) if c.get('kind') == 'call'):
             continue                                                  # the original called an address that is no function: random data in a table of pointers, a state the game never has
         finished += 1

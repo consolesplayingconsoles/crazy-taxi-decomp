@@ -1,0 +1,176 @@
+diff --git a/src/game_p.c b/src/game_p.c
+index 9777577..ff49bf4 100644
+--- a/src/game_p.c
++++ b/src/game_p.c
+@@ -1850,8 +1850,11 @@ void Put_TotalDrum_Meter(void)
+ 
+ /* The top menu: open step, cursor over 7 items, frame, title sprite, help bar, the level font hint,
+    enter step. */
++extern unsigned int timeRuleNode[];                 /* time-picker layer */
+ void menuTopHandler(void)
+ {
++    *(unsigned int *)0x0C09DFF0 = (unsigned int)timeRuleNode;    /* time-picker layer: ARCADE and ORIGINAL lead to */
++    *(unsigned int *)0x0C09DFF8 = (unsigned int)timeRuleNode;    /* the rules screen with NO TIME LIMIT */
+     menuOpenStep();
+     menuCursor(0, 7, 0);
+     menuPutFrame();
+@@ -2124,11 +2127,15 @@ void ndPuru2Start(int port, int mask, int val)
+ 
+ /* Leave the menu for the chosen game (0C2A11D8 +4: 0 arcade, 1 original, 2 Crazy Box with its mini
+    game at +8): main mode 1, the game and course mode set, then the game set-up. */
++extern int timeNoLimit;                             /* time-picker layer */
+ void menuSetMode(void)
+ {
+     int *p = (int *)0x0C2A11D8;
+ 
+     *(int *)0x0C1EE234 = 1;
++    timeNoLimit = p[1] != 2 && p[2] == 4;               /* time-picker layer: NO TIME LIMIT (rule 4) is Arcade */
++    if (timeNoLimit)                                    /* rules (0, what GetMenuMode(1) gives the game) with */
++        p[2] = 0;                                       /* the clock frozen */
+     if (p[1] == 1) {
+         *(int *)0x0C1EE238 = 4;
+         *(int *)0x0C1EE210 = 1;
+diff --git a/src/gen_afu.c b/src/gen_afu.c
+index ebf67b3..1293241 100644
+--- a/src/gen_afu.c
++++ b/src/gen_afu.c
+@@ -15,6 +15,23 @@ struct o10_int { char p[0x10]; int v; };
+ struct o20_int { char p[0x20]; int v; };
+ struct oC_int { char p[0xC]; int v; };
+ 
++/* time-picker layer: the rules screen gets a fifth rule, NO TIME LIMIT (before EXIT): Arcade rules with the clock frozen and
++   hidden (timeNoLimit, set by menuSetMode). The game's node (0C09DE18) and label table (0C09E36C) have no room for a sixth item,
++   so these are copies of them with it added; menuTopHandler points ARCADE and ORIGINAL at the node. */
++int timeNoLimit;
++unsigned int timeRuleNode[] = {                 /* handler, item count, then (child, 0) per item: menuSetMode, EXIT's go-back */
++    (unsigned int)menuRuleHandler, 6,
++    0x0C09DE08, 0, 0x0C09DE08, 0, 0x0C09DE08, 0, 0x0C09DE08, 0, 0x0C09DE08, 0, 0x0C09DE10, 0,
++};
++static const struct { float x, y, scale; char text[32]; } timeRuleLabels[6] = {   /* 44-byte records, as the game's */
++    { 224.0f, 176.0f, 1.0f, "PLAY  BY ARCADE RULES" },
++    { 272.0f, 212.0f, 1.0f, "WORK  FOR   3 MINUTES" },
++    { 320.0f, 248.0f, 1.0f, "WORK  FOR   5 MINUTES" },
++    { 368.0f, 284.0f, 1.0f, "WORK  FOR  10 MINUTES" },
++    { 416.0f, 320.0f, 1.0f, "NO  TIME  LIMIT" },
++    { 552.0f, 356.0f, 1.0f, "EXIT" },        /* the game's is at 504,320: one step down the staircase */
++};
++
+ 
+ int menuRuleHandler(void)
+ {
+@@ -27,7 +44,7 @@ int menuRuleHandler(void)
+     int t24;
+ 
+     menuOpenStep();
+-    menuCursor(0x0, 0x5, 0x0);
++    menuCursor(0x0, 0x6, 0x0);                                   /* time-picker layer */
+     menuPutFrame();
+     t4 = *(int *)0xC2A1AD8;
+     t5 = 0xC0A0758;
+@@ -36,7 +53,7 @@ int menuRuleHandler(void)
+     }
+     menuPutSprites(t5, 0xC2A1A84, (t4 + 0x8), 0x18);
+     menuPutHelpBar(0x0, (float)(-(*(int *)0xC2A1AD8)), 416.0f);
+-    putLevelCTFontAssist(0x817, 0xC09E36C, 0x5, (*(int *)((((((((struct oC_int *)0xC2A11CC)->v)) << 2) + 0xC2A11DC) + 0x0))), 0x0);
++    putLevelCTFontAssist(0x817, (int)timeRuleLabels, 0x6, (*(int *)((((((((struct oC_int *)0xC2A11CC)->v)) << 2) + 0xC2A11DC) + 0x0))), 0x0);                                   /* time-picker layer */
+     if (((((((struct o20_int *)0xC2A11CC)->v)) & 0x4) != 0) && ((t14 = (((struct o0_int *)0xC2A11CC)->v), (t14 & 2) != 0) && ((t15 = *(int *)0xC2A1214, t15 == 0) && (t16 = (((struct oC_int *)0xC2A11CC)->v), t17 = *(int *)((((t16 << 2) + 0xC2A11DC) + 0x0)), (int)t17 < (int)0x4)))) {
+         *(unsigned int *)0xC0EF550 = (*(int *)((0xC0A1FC8 + ((*(int *)((((((((struct oC_int *)0xC2A11CC)->v)) << 2) + 0xC2A11DC) + 0x0))) << 2))));
+         Voice_Request(0xC0EF550, 0x0, 0x7F, 0x0);
+diff --git a/src/gen_ahj.c b/src/gen_ahj.c
+index 4638be9..5b70bf8 100644
+--- a/src/gen_ahj.c
++++ b/src/gen_ahj.c
+@@ -4,6 +4,7 @@
+ int Start_TimeUp(void);
+ int hudShowPickUpNag(void);
+ int GS_GameMain(void);
++extern int timeNoLimit;                                   /* time-picker layer */
+ struct o0_int { int v; };
+ struct o0_uint { unsigned int v; };
+ struct o1C_int { char p[0x1C]; int v; };
+@@ -57,7 +58,8 @@ int GS_GameMain(void)
+     (((struct o8_uint *)0xC1EE788)->v) = (((((struct o8_int *)0xC1EE788)->v)) + 0x1);
+     t23 = (((struct o0_int *)0xC1EE210)->v);
+     if (((*(int *)0xC0E5338) == 0) && ((t24 = (((struct o24_int *)0xC1EE7C8)->v), t24 == 1) && ((t25 = (((struct o0_int *)0xC1EE788)->v), t25 == 1) && ((t26 = (((struct oC_int *)0xC1EE788)->v), (int)t26 > 0) && ((t23 != 2) || ((t23 == 2) && ((t27 = (((struct o4_int *)0xC1EE210)->v), t27 != 0) && (t28 = *(int *)0xC2A9904, t28 == 0)))))))) {
+-        (((struct oC_uint *)0xC1EE788)->v) = (((((struct oC_int *)0xC1EE788)->v)) - 1);
++        if (!timeNoLimit)                                   /* time-picker layer */
++            (((struct oC_uint *)0xC1EE788)->v) = (((((struct oC_int *)0xC1EE788)->v)) - 1);
+     }
+     t33 = (((struct o0_int *)0xC1EE210)->v);
+     t111 = t33;
+diff --git a/src/gen_ik.c b/src/gen_ik.c
+index f0c13fd..f4b9fb2 100644
+--- a/src/gen_ik.c
++++ b/src/gen_ik.c
+@@ -15,6 +15,7 @@ int hudDrawJudgement(void);
+ int hudDrawJudgement2(void);
+ int hudDrawPassRanking(void);
+ int hudDrawTime(void);
++extern int timeNoLimit;                                   /* time-picker layer */
+ int pfColor(int, int, int, int);
+ int pfSetFont(int);
+ int pfSetZ(float);
+@@ -48,7 +49,8 @@ int hudDraw(float f4)
+         if (((t4 & 0x10000000) != 0x10000000) && (t6 = *(int *)0xC1EE20C, t6 != 2)) {
+             Put_Pass_Time();
+         }
+-        hudDrawTime();
++        if (!timeNoLimit)                                   /* time-picker layer */
++            hudDrawTime();
+     } else {
+         t52 = 0x80;
+     }
+diff --git a/src/gen_ob.c b/src/gen_ob.c
+index c123c60..57cda68 100644
+--- a/src/gen_ob.c
++++ b/src/gen_ob.c
+@@ -4,6 +4,7 @@
+ int Put_Remain_Time_Add(void);
+ int Put_Remain_Time_Frame(int, int, int);
+ int Put_Remain_Time_Gauge(void);
++extern int timeNoLimit;                                   /* time-picker layer */
+ int ResetFadeColor(void);
+ int Sound_Request(int, int);
+ int Voice_Request(int, int, int, int);
+@@ -138,15 +139,18 @@ int Put_Remain_Time(int a4, int a5, int a6, int a7, float f4, float f5, float f6
+     goto L_C053C80;
+     L_C053C80:;
+     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + (R11 << 2))));
+-    t43 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
++    if (!timeNoLimit)                                   /* time-picker layer */
++        t43 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
+     goto L_C053D0A;
+     L_C053D0A:;
+     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + ((R1004) << 2))));
+     (((struct o4_float *)(R13))->v) = 74.0f;
+-    t47 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
++    if (!timeNoLimit)                                   /* time-picker layer */
++        t47 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
+     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + ((R1008) << 2))));
+     (((struct o4_float *)(R13))->v) = 116.0f;
+-    t51 = ((int (*)(int))(nlSprPut))(0xC2A7F7C);
++    if (!timeNoLimit)                                   /* time-picker layer */
++        t51 = ((int (*)(int))(nlSprPut))(0xC2A7F7C);
+     goto L_C053D32;
+     L_C053D32:;
+     if (((int)R14 >= (int)0xB)) goto L_C053D40;
+@@ -155,7 +159,8 @@ int Put_Remain_Time(int a4, int a5, int a6, int a7, float f4, float f5, float f6
+     nlObjPutSetFadeColor(F15, F14, F14);
+     goto L_C053D40;
+     L_C053D40:;
+-    Put_Remain_Time_Frame(R4, R5, R6);
++    if (!timeNoLimit)                                   /* time-picker layer */
++        Put_Remain_Time_Frame(R4, R5, R6);
+     t57 = (int)(*(int *)((R12 + 0x0))) <= (int)0x14;
+     R0 = ((ResetFadeColor()));
+     if (t57) goto L_C053D5E;
+@@ -268,7 +273,8 @@ int Put_Remain_Time(int a4, int a5, int a6, int a7, float f4, float f5, float f6
+     goto L_C053CFC;
+     L_C053CFC:;
+     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + (R11 << 2))));
+-    t107 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
++    if (!timeNoLimit)                                   /* time-picker layer */
++        t107 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
+     goto L_C053D0A;
+     L_C053BFC:;
+     R14 = (R13);

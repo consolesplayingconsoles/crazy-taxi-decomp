@@ -7,8 +7,10 @@
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {
+    "r4": "BF800000"
+   },
+   "about": "fuzz: 12 new instructions"
   }
  ]
 }

@@ -4,32 +4,56 @@
 typedef struct { int w[12]; } Stk12;
 int syRtcMakeAgeOfMoon(int);
 extern int syRtcMakeDayOfWeek();
+
+struct o44_int { char p[0x44]; int v; };
+int buIsFormat(int);
+int gdFsGetLE4(int);
+int gdFsGetTokenSize(int, int, int);
+int gdFsMemcpy(int, int, int);
+int gdFsReadWG(int, int, int);
+int gdFsStrncmpi(int, int, int);
+int kdGetDevice(int);
+int kdGetStatus(int, int);
+int kdIsChanged(int);
+int kdSetBlockRead(int, int, int, int, int);
+int search_fat(int, int);
+int search_fat_free_xross(int);
+int set_fat(int, int);
+int vmsfb_sleep(void);
+int vmsfs_memcpyl(int, int, int);
+int vmsfs_unmount(int);
+int vmsfs_write_retry(int, int, int);
+int vmsio_ismount(int);
+int vmsio_isready(int);
 int syRtcCountToDate(int a4, int a5);
+int gdFsSearchPath_dds(int a4, int a5, int a6, int a7, int a8);
+int vmsio_block_read(int a4, int a5, int a6);
+int vmsfs_fwrite1(int a4, int a5);
 
 int syRtcCountToDate(int a4, int a5)
 {
     int stk[12];
+    register int t24;
+    register int t16;
+    register int t6;
+    register int t57;
+    register int t7;
+    register int t65;
+    register int t8;
+    register int t19;
+    register int t29;
+    register int t67;
     register int t1;
     register int t3;
     register int t5;
-    register int t6;
-    register int t7;
-    register int t8;
     register int t9;
-    register int t19;
     register int t20;
-    register int t24;
-    register int t29;
     register int t36;
     register int t41;
     register int t48;
     register int t53;
-    register int t57;
-    register int t67;
     register int t68;
     register int t78;
-    register int t16;
-    register int t65;
     int t30;
     int t42;
     int t70;
@@ -81,7 +105,7 @@ int syRtcCountToDate(int a4, int a5)
                     if ((((unsigned short)t29 & 0x3) == 0) && (t30 = *(signed char *)((a5 + 0x2)), (int)(unsigned char)t30 > (int)0x2)) {
                         *(unsigned char *)((a5 + 0x3)) = ((*(signed char *)((a5 + 0x3))) - 1);
                         t24 = (*(short *)((a5 + 0x0)));
-                        *(unsigned char *)((a5 + 0x7)) = (((int (*)(int, int, int, Stk12))(syRtcMakeDayOfWeek))(t24, (*(signed char *)((a5 + 0x2))), (*(signed char *)((a5 + 0x3))), *(Stk12 *)(((int)stk + 0))));
+                        *(unsigned char *)((a5 + 0x7)) = (((int (*)(int, int, int))(syRtcMakeDayOfWeek))(t24, (*(signed char *)((a5 + 0x2))), (*(signed char *)((a5 + 0x3)))));
                         t24 = a5;
                         t36 = syRtcMakeAgeOfMoon(t24);
                         *(unsigned char *)((a5 + 0x8)) = t36;

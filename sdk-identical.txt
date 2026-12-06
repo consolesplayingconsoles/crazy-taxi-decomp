@@ -124,7 +124,6 @@ gdFsOpenG 120 mw_ply01.elf 151556
 gdFsDaPlayG 230 mw_ply01.elf 152256
 gdFsDaPlaySctG 210 mw_ply01.elf 152524
 _pd_peripheral_set_id 80 mw_ply01.elf 157910
-syCacheOCBI_tail_0c14ee1c 122 sample06.elf 128160
 syCachePurgeAll 36 mw_ply01.elf 212760
 pdVibGetUnitInfoCallback 52 shinobi.lib 181537
 pdVibEnumUnitCallback 110 shinobi.elf.lib 82224
@@ -160,7 +159,6 @@ ADXAMP_Create 180 cri_adxs.elf.lib 182
 adxamp_extract 362 cri_adxs.elf.lib 482
 adxsjd_decexec_end 322 cri_adxs.elf.lib 51546
 adxf_purge_all 36 mw_ply01.elf 212760
-ADXF_Ocbi_tail_0c169928 106 mw_ply01.elf 211360
 mwlRnaStartCopy 62 cri_adxs.elf.lib 83234
 SJUNI_IsGetChunk 114 mw_ply01.elf 197022
 syIntExpHandler 228 sample06.elf 139176
@@ -171,3 +169,4 @@ _destructFiber 34 shinobi.lib 114582
 syIntAdrChk_init 204 sample06.elf 149136
 ADX_DecodeMonoFloat 258 mw_ply01.elf 384264
 _mult64 94 mw_ply01.elf 105644 relaxed
+entry_0c020000 32 strt1.obj 5574

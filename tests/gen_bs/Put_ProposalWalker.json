@@ -1,0 +1,27 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case, a null pointer given a block",
+   "regs": {
+    "r4": "0CF00400"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0CF00000"
+    }
+   ]
+  }
+ ],
+ "holdout": [
+  {
+   "about": "second case: other inputs (0)",
+   "regs": {
+    "r4": "0C800000",
+    "r5": "0C800100",
+    "r6": "0C800200",
+    "r7": "0C800300"
+   }
+  }
+ ]
+}

@@ -18,7 +18,19 @@ import struct
 import sys
 
 
+_NAMES = {}
+
+
 def load_names():
+    """{address: name}, read again only when one of the files changes (a caller listing many functions asks for each)."""
+    key = (os.getcwd(),) + tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in ('functions.txt', 'symbols.txt', 'globals.txt'))
+    if key not in _NAMES:
+        _NAMES.clear()
+        _NAMES[key] = _read_names()
+    return _NAMES[key]
+
+
+def _read_names():
     names = {}
     for path, col in (('functions.txt', 3), ('symbols.txt', 1), ('globals.txt', 1)):
         if not os.path.exists(path):
@@ -178,50 +190,202 @@ def decode(w, pc):
     return '.word 0x%04x' % w, None, 0, None
 
 
-def reachable(exe, base, start, end):
-    """The addresses control flow reaches from the entry (delay slots included): which words of [start, end) are code."""
-    reach, work = set(), [start & ~1]
-    while work:
+def _inside(v, start, end):
+    """The address v as one of [start, end), or None: the same word of RAM has a cached, an uncached and a plain address (8C, AC,
+    0C), and code names its own function by any of them."""
+    a = (start & 0xE0000000) | (v & 0x1FFFFFFF)
+    return a if start <= a < end and not a & 1 else None
+
+
+def _limit(exe, base, start, before, index):
+    """The number of values below the upper bounds check of register `index` found before `before` (`cmp/hi rL,index` against a
+    constant: rL + 1; `cmp/hs`: rL), or None."""
+    text = lambda a: decode(struct.unpack_from('<H', exe, a - base)[0], a)[0]
+    for a in range(before - 2, max(start, before - 40) - 2, -2):
+        if a < start:
+            break
+        m = re.match(r'cmp/(hs|hi) (r\d+),%s$' % index, text(a))
+        if not m:
+            continue
+        for b in range(a - 2, max(start, a - 30) - 2, -2):
+            if b < start:
+                break
+            set_ = re.match(r'mov #(-?\d+),%s$' % m.group(2), text(b))
+            if set_:
+                return int(set_.group(1)) + (m.group(1) == 'hi')
+        return None
+    return None
+
+
+def switch_at(exe, base, pc, start, end):
+    """The jump table the `braf rN` or `jmp @rN` at pc goes through, in a function at [start, end), or None when it is no table jump.
+
+        mova table,r0 / mov.w @(r0,rX),rN / braf rN      16-bit offsets from the braf + 4; rX holds twice the index
+        mova table,r0 / mov.l @(r0,rX),rN / jmp @rN      32-bit addresses (of any mirror); rX holds four times the index
+
+    rN is any register. The entries are counted by the bounds check before the mova (`mov #n,rL` or a pool word, then `cmp/hs rL,rI`:
+    n entries; `cmp/hi rL,rI`: n + 1), and end in any case at the first word that names no instruction of the function or where the
+    first arm begins (a table does not run into its own arms).
+
+    {'table': its address, 'width': 2 or 4, 'index': 'rX', 'targets': [address, ...] in table order, 'count': the bounds check's count
+    or None, 'mova': the address of the mova, 'end': the address after the last entry}. Every tool that needs to know what is code
+    reads tables here."""
+    word = lambda a: struct.unpack_from('<H', exe, a - base)[0]
+    text = lambda a: decode(word(a), a)[0]
+    if not (start <= pc < end and base <= pc < base + len(exe) - 1):
+        return None
+    m = re.match(r'braf r(\d+)$|jmp @r(\d+)$', text(pc))
+    if not m:
+        return None
+    width, jr = (2, m.group(1)) if m.group(1) is not None else (4, m.group(2))
+    index = tab = mova = None
+    a = pc - 2
+    for _ in range(8):                                   # the load of the entry, then the mova before it
+        if a < start:
+            return None
+        t = text(a)
+        if index is None:
+            ml = re.match(r'mov\.([wl]) @\(r0,(r\d+)\),r(\d+)$', t)
+            if ml and ml.group(3) == jr:
+                if ml.group(1) != 'wl'[width == 4]:
+                    return None
+                index = ml.group(2)
+            elif re.search(r',r%s$' % jr, t):
+                return None                              # the jump register comes from somewhere else: a pool constant, a computed address
+        else:
+            mm = re.match(r'mova @\((0x[0-9a-f]+),pc\),r0$', t)
+            if mm:
+                tab, mova = int(mm.group(1), 16), a
+                break
+            if re.search(r',r0$', t):
+                return None                              # r0 is not a table's address
+        a -= 2
+    if tab is None or not base <= tab < base + len(exe):
+        return None
+    count = None
+    a = mova - 2
+    for _ in range(16):                                  # the bounds check: cmp/hs or cmp/hi against a register set to a constant
+        if a < start:
+            break
+        mc = re.match(r'cmp/(hs|hi) (r\d+),r\d+$', text(a))
+        if mc:
+            b = a - 2
+            for _ in range(14):
+                if b < start:
+                    break
+                tb, pool, psize, _t = decode(word(b), b)
+                m1 = re.match(r'mov #(-?\d+),%s$' % mc.group(2), tb)
+                if m1:
+                    count = int(m1.group(1))
+                elif pool is not None and tb.endswith(',' + mc.group(2)) and base <= pool <= base + len(exe) - psize:
+                    count = struct.unpack_from('<h' if psize == 2 else '<i', exe, pool - base)[0]
+                elif tb.endswith(',' + mc.group(2)):
+                    break                                # the limit register is computed: no count
+                if count is not None:
+                    break
+                b -= 2
+            if count is not None:
+                count += mc.group(1) == 'hi'
+                if count <= 0:
+                    count = None
+            # a value both bounded and rebased (`cmp/hs rL,rI` / `bf default` / `sub rL,rX`): rL is where the cases begin, not how
+            # many there are; the count is up to the check before it, from there
+            if count is not None and text(a + 2).startswith('bf') and any(
+                    re.match(r'sub %s,r\d+$' % mc.group(2), text(x)) for x in range(a + 4, mova, 2)):
+                low, count = count, None
+                top = _limit(exe, base, start, a, text(a).rsplit(',', 1)[1])
+                if top is not None and top > low:
+                    count = top - low
+            break
+        a -= 2
+    targets, k, stop = [], 0, end
+    while k < (count if count is not None else 256):
+        e = tab + width * k
+        if e + width > min(stop, base + len(exe)):
+            break
+        if width == 2:
+            t = pc + 4 + struct.unpack_from('<h', exe, e - base)[0]
+            t = t if start <= t < end and not t & 1 else None
+        else:
+            t = _inside(struct.unpack_from('<I', exe, e - base)[0], start, end)
+        if t is None:
+            break
+        targets.append(t)
+        if t > tab:
+            stop = min(stop, t)
+        k += 1
+    if not targets:
+        return None
+    return {'table': tab, 'width': width, 'index': index, 'targets': targets, 'count': count, 'mova': mova, 'end': tab + width * len(targets)}
+
+
+def track(regval, text, pool, target, exe, base):
+    """Keeps regval, {register number: the address it holds}, up to date over one decoded instruction (text, pool and target as
+    decode gives them): a pool constant, a mova, a copy, two of them ORed (a function's own label with the uncached-mirror bits: the
+    rest of it runs through its other address). Any other write to a register forgets what it held. What a `jmp @rN` goes to, as far
+    as the code says it."""
+    op = text.split()[0] if text else ''
+    mload = re.match(r'mov\.l\s+@\([^)]*,pc\),r(\d+)$', text)
+    mcopy = re.match(r'(mov|or) r(\d+),r(\d+)$', text)
+    mdest = re.search(r',r(\d+)$', text)
+    if mload and pool is not None and base <= pool < base + len(exe) - 3:
+        regval[int(mload.group(1))] = struct.unpack_from('<I', exe, pool - base)[0]
+    elif op == 'mova':
+        regval[0] = target
+    elif mcopy and mcopy.group(1) == 'mov':
+        regval[int(mcopy.group(3))] = regval.get(int(mcopy.group(2)))
+    elif mcopy:
+        a, b = regval.get(int(mcopy.group(2))), regval.get(int(mcopy.group(3)))
+        regval[int(mcopy.group(3))] = a | b if a is not None and b is not None else None
+    elif mdest and not op.startswith(('cmp', 'tst')):
+        regval[int(mdest.group(1))] = None
+
+
+def data_spans(exe, base, start, end, lo=None):
+    """(code, {address: 2 or 4}): code_and_data with each data item at its address and size: a pool word or long, a table entry."""
+    return _walk(exe, base, start, end, lo)[:2]
+
+
+def code_and_data(exe, base, start, end, lo=None):
+    """(code, data) of a function: the addresses control flow reaches from the entry (delay slots included), and the addresses of the
+    words that code reads as data: the literal-pool words its pc-relative loads name and the entries of its jump tables.
+
+    Branches are followed inside the function, jump tables through their entries (switch_at), and a `jmp @rN` to the address the
+    register holds (track) when that is in the function, by any of its mirrors. Literal pools, tables, constants and padding are
+    never reached: only this says what is code, and only a load that is itself code says what is a pool word; a word that merely
+    decodes as an instruction says neither. lo: where the function's bytes begin when that is below its entry (a body laid out
+    before it, functions.txt `B`): the walk starts at the entry and covers [lo, end)."""
+    reach, spans, _ = _walk(exe, base, start, end, lo)
+    return reach, {a + k for a, z in spans.items() for k in range(0, z, 2)}
+
+
+def _walk(exe, base, start, end, lo=None):
+    reach, spans, flags, work = set(), {}, set(), [start & ~1]
+    walked = set()                                     # walked from, not only reached: a delay slot is reached with its branch, and a
+    start = start if lo is None else lo                # branch that lands on one goes on from there (a `bt/s` to the slot of a `jmp @r0`,
+    while work:                                        # the code after it being the rest of the function)
         pc = work.pop()
-        regval = {}                    # register -> the pool constant a mov.l @(pc) just loaded into it (a long-range `jmp @rN` goes there)
-        hist = []                      # (pc, text) of this straight run: the mova and the bounds check before a braf jump table
-        while start <= pc < end and pc not in reach:
+        regval = {}
+        while start <= pc < end and pc not in walked:
+            walked.add(pc)
             reach.add(pc)
             t, ppool, psize, tgt = decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
             op = t.split()[0]
-            mload = re.match(r'mov\.l\s+@\([^)]*\),r(\d+)', t)
-            if mload and ppool is not None and base <= ppool < base + len(exe) - 3:
-                regval[int(mload.group(1))] = struct.unpack_from('<I', exe, ppool - base)[0]
-            hist.append((pc, t))
-            if op == 'braf':
-                # a jump table: `mova table,r0; mov.w @(r0,rX),r0; braf r0`, 16-bit offsets from the braf + 4, the count from the cmp/hs
-                # bounds check before it when the run holds it, else while the entry lands inside the function
-                tab = None
-                limit = None
-                for hpc, ht in reversed(hist[:-1]):
-                    mm = re.match(r'mova\s+@\((0x[0-9a-f]+),pc\),r0', ht)
-                    if mm and tab is None:
-                        tab = int(mm.group(1), 16)
-                    if ht.startswith('cmp/hs') and tab is not None and limit is None:
-                        rl = ht.split()[1].split(',')[0]
-                        for hpc2, ht2 in reversed(hist[:hist.index((hpc, ht))]):
-                            m1 = re.match(r'mov\s+#(-?\d+),%s$' % re.escape(rl), ht2)
-                            m2 = re.search(r'=(-?\d+)', ht2) if ht2.startswith('mov.w') and ht2.split()[1].split(',')[-1].split()[0].endswith(rl) else None
-                            if m1: limit = int(m1.group(1)); break
-                            if m2: limit = int(m2.group(1)); break
-                        break
-                if tab is not None and base <= tab < base + len(exe) - 1:
-                    k = 0
-                    while k < (256 if limit is None else limit):
-                        a = tab + 2 * k
-                        if not (base <= a < base + len(exe) - 1): break
-                        tgt2 = pc + 4 + struct.unpack_from('<h', exe, a - base)[0]
-                        if not (start <= tgt2 < end) or tgt2 % 2: break
-                        work.append(tgt2)
-                        k += 1
-            mj = re.match(r'jmp\s+@r(\d+)', t)
-            if mj and regval.get(int(mj.group(1))) is not None and start <= regval[int(mj.group(1))] < end:
-                work.append(regval[int(mj.group(1))] & ~1)
+            if ppool is not None:
+                spans[ppool] = max(psize, 2, spans.get(ppool, 0))
+            track(regval, t, ppool, tgt, exe, base)
+            if op in ('braf', 'jmp'):
+                sw = switch_at(exe, base, pc, start, end)
+                if sw:
+                    work.extend(sw['targets'])
+                    spans.update({e: sw['width'] for e in range(sw['table'], sw['end'], sw['width'])})
+                else:
+                    mj = re.match(r'jmp\s+@r(\d+)', t)
+                    v = regval.get(int(mj.group(1))) if mj else None
+                    if v is not None and _inside(v, start, end) is not None:
+                        work.append(_inside(v, start, end))
+                    elif v is None:
+                        flags.add('unknown')           # through a register nothing explains: where it goes is not known
             delay = op in ('bra', 'bsr', 'bt/s', 'bf/s', 'jsr', 'jmp', 'rts', 'rte', 'braf', 'bsrf')
             if delay and pc + 2 < end:
                 reach.add(pc + 2)
@@ -230,17 +394,38 @@ def reachable(exe, base, start, end):
             if op in ('rts', 'rte', 'jmp', 'braf', 'bra'):
                 break
             pc += 4 if delay else 2
-    return reach
+        else:
+            if pc >= end:
+                flags.add('off')                       # ran past the end in a straight line, with no exit
+    # what the walk reaches is code whatever a load says: a pc-relative load whose address lands on an instruction the function runs
+    # does not turn that instruction into data
+    return reach, {a: z for a, z in spans.items() if not any(a + k in reach for k in range(0, z, 2))}, flags
 
 
-def main():
-    if not (len(sys.argv) == 3 or (len(sys.argv) == 3 and sys.argv[1] == '--func')):
+def runs_off(exe, base, start, end):
+    """Does the code of [start, end) run past its end without an exit: True when a path from the entry, the arms of its jump tables
+    included, reaches the end in a straight line (the function is longer than listed, or goes on into the next entry); None when it
+    does not and a jump goes through a register nothing explains (its paths are not all known); else False. A branch or a jump out
+    of the range is an exit."""
+    flags = _walk(exe, base, start, end)[2]
+    return True if 'off' in flags else None if 'unknown' in flags else False
+
+
+def reachable(exe, base, start, end, lo=None):
+    """The addresses control flow reaches from the entry (delay slots included): which words of [start, end) are code
+    (code_and_data, the one walk every tool uses)."""
+    return code_and_data(exe, base, start, end, lo)[0]
+
+
+def main(args=None):
+    args = sys.argv[1:] if args is None else list(args)
+    if len(args) != 2:
         sys.exit(__doc__)
     exe = open('1ST_READ.BIN', 'rb').read()
     base = int(open('BASE').read().strip(), 16)
     names = load_names()
-    if sys.argv[1] == '--func':                       # a function of functions.txt, by name or address
-        want = sys.argv[2].lower()
+    if args[0] == '--func':                           # a function of functions.txt, by name or address
+        want = args[1].lower()
         for line in open('functions.txt'):
             p = line.split()
             if len(p) >= 4 and p[0] == 'F' and (p[3].lower() == want or p[1].lower().lstrip('0x') == want.lstrip('0x')):
@@ -248,33 +433,17 @@ def main():
                 print('; %s %08x, %s bytes (functions.txt)' % (p[3], start, p[2]))
                 break
         else:
-            sys.exit('[ERROR] %s is not in functions.txt' % sys.argv[2])
+            sys.exit('[ERROR] %s is not in functions.txt' % args[1])
     else:
-        start, end = int(sys.argv[1], 16), int(sys.argv[2], 16)
+        start, end = int(args[0], 16), int(args[1], 16)
 
     def name(v):
         return names.get(v) or names.get((v & 0x1fffffff) | (base & 0xe0000000))
 
-    # Pool words the range loads are shown as data. Data decoded as instructions can look like
-    # loads too, so a load that itself sits inside a pool word does not count; repeat until stable.
-    # Control flow from the entry tells which words are code: a "load" found in data (a jump table, constants after a branch)
-    # can point into real code, and must not turn that code into a pool word.
-    reach = reachable(exe, base, start, end)
-    loads = {}
-    for pc in range(start & ~1, end, 2):
-        _, pool, size, _ = decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
-        if pool is not None and not any(pool + k in reach for k in range(0, size, 2)):
-            loads[pc] = (pool, size)
-    pools = {}
-    while True:
-        covered = {p + k for p, z in pools.items() for k in range(0, z, 2)}
-        new = {}
-        for pc, (pool, size) in loads.items():
-            if pc not in covered:
-                new[pool] = max(size, new.get(pool, 0))
-        if new == pools:
-            break
-        pools = new
+    # Data is what the function's code reads as data (data_spans): the pool words its reached loads name and the entries of its jump
+    # tables. A word that only decodes as a load, in a table or a constant after a branch (the low half of the float 0.01 is
+    # `mov.l @(disp,pc),r7`), names no pool word.
+    _, pools = data_spans(exe, base, start, end)
     skip = 0
     for pc in range(start & ~1, end, 2):
         if skip:

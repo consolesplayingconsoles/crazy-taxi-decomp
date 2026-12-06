@@ -3,7 +3,6 @@
 
 int ADXCRS_Lock(void);
 int ADXCRS_Unlock(void);
-int ADXERR_CallErrFunc(int, int, int, int, int);
 int ADXT_Stop(int);
 int SJMEM_Create(int, int);
 int adxt_start_sj(int, int);
@@ -44,7 +43,6 @@ int bootInitBuffers(void);
 int nlProjectScreen(int a4, int a5);
 int nlSetDisplayConfig(int a4, int a5, int a6, int a7);
 int bootDevCheckStatus(void);
-int ADXT_StartMem(int a4, int a5);
 int gdc_SpriteSetMode4(void);
 int Put_Adv_InsertMoreCoin(void);
 int Put_Adv_FreePlay(void);
@@ -103,6 +101,9 @@ struct o8_int { char p[0x8]; int v; };
 struct oC_float { char p[0xC]; float v; };
 
 
+int ADXERR_CallErrFunc(int, ...);
+int ADXT_StartMem(int a4, int a5);
+
 int ADXT_StartMem(int a4, int a5)
 {
     register int t2;
@@ -112,7 +113,7 @@ int ADXT_StartMem(int a4, int a5)
     t2 = SJMEM_Create(a5, 0x40000000);
     if (t2 == 0) {
         ADXCRS_Unlock();
-        ADXERR_CallErrFunc(0x0, 0x0, 0x0, 0x0, 0xC1754B4);
+        ADXERR_CallErrFunc(0xC1754B4);
     } else {
         adxt_start_sj(a4, t2);
         *(unsigned char *)((a4 + 0x2)) = 0x2;

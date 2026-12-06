@@ -37,7 +37,7 @@ import subprocess
 import sys
 
 SCRATCH = 0x0E100000
-FLAGS = ('-cpu=sh4 -endian=little -fpu=single -division=cpu -round=nearest -pic=0 -macsave=0 '
+FLAGS = os.environ.get('SDK_SOURCE_FLAGS') or ('-cpu=sh4 -endian=little -fpu=single -division=cpu -round=nearest -pic=0 -macsave=0 '
          '-optimize=1 -size -string=const -section=p=P,c=C,d=D,b=B')
 WORK = os.path.join('build', 'sdk-source')
 INC_NAMES = ('inc', 'include', 'fl', 'fm')            # directories of a source tree that hold shared headers

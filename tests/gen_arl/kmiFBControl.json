@@ -3,12 +3,129 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "about": "directed: flips 0C16CD46 (not taken)",
+   "regs": {},
+   "poke": {
+    "0C2EA6A0": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CD68 (taken)",
+   "regs": {},
+   "poke": {
+    "0DFFFF04": "01000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CDF8 (taken)",
+   "regs": {},
+   "poke": {
+    "0C17680C": "00000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE14 (not taken)",
+   "regs": {
+    "r6": "00000001"
+   }
+  },
+  {
+   "about": "directed: flips 0C16D140 (taken)",
+   "regs": {},
+   "poke": {
+    "0C2EA6A0": "42000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CDFC (not taken)",
+   "regs": {},
+   "poke": {
+    "0C17680C": "18000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE20 (not taken)",
+   "regs": {
+    "r6": "00000002"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CFAE (not taken)",
+   "regs": {},
+   "poke": {
+    "0DFFFF04": "01000000",
+    "0C2EA6A0": "64000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16D038 (taken)",
+   "regs": {},
+   "poke": {
+    "0DFFFF04": "01000000",
+    "0C2EA6A0": "42000000"
+   }
   }
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "about": "directed: flips 0C16CD52 (taken)",
+   "regs": {},
+   "poke": {
+    "0C2EA6A0": "20000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CDE8 (taken)",
+   "regs": {
+    "r7": "00000001"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE0A (taken)",
+   "regs": {
+    "r6": "00000003"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE7C (taken)",
+   "regs": {},
+   "poke": {
+    "0C17680C": "00000080"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CD70 (not taken)",
+   "regs": {},
+   "poke": {
+    "0DFFFF04": "01000000",
+    "0C2EA6A0": "ffffffff"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE00 (not taken)",
+   "regs": {},
+   "poke": {
+    "0C17680C": "20000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CE9A (taken)",
+   "regs": {
+    "r7": "00000001"
+   },
+   "poke": {
+    "0C2EA6A0": "20000000"
+   }
+  },
+  {
+   "about": "directed: flips 0C16CFCE (taken)",
+   "regs": {},
+   "poke": {
+    "0DFFFF04": "01000000",
+    "0C2EA6A0": "00000080"
+   }
   }
  ]
 }
