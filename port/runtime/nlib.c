@@ -240,8 +240,8 @@ static void emit_tri(int list, uint32_t pcw, const struct mvert *a, const struct
     }
 }
 
-/* F12 (platform.c): the next frame's model draws, with the matrix and the game's callers, to models.txt */
-int port_dump_models;
+/* F12 (platform.c, which defines it): the next frame's model draws, with the matrix and the game's callers, to models.txt */
+extern int port_dump_models;
 static FILE *model_dump;
 
 static int use_cmp(const void *a, const void *b)

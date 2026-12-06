@@ -11,6 +11,8 @@ For each function that has no Equivalent C and is not SDK-verified, the first of
   cannot read the generator (tools/5-generated/gen_equiv) stops reading it, with the reason it gives
   translated  the generator wrote C and the last run's report (build/gen_failed.txt) says what happened to it
   readable    the generator reads it and no report mentions it (not run yet, or run before the report existed)
+An entry that is likely no function (classify.likely_not_function: it has no C form and branches to a place where no function
+is, as a table of pointers that decodes does) is in none of these: it is listed last, to be removed or made `D`.
 The causes are grouped by what they have in common, with counts and bytes. The per-function listing goes to
 state/remaining.md (not committed). What the generator says about a function is cached in state/remaining.cache.json, keyed by
 the function's bytes and by the source of the tools that produce it, so any change to those tools reads everything again;
@@ -84,6 +86,20 @@ def read_batches(todo, jobs, batch, reader, on_batch):
         on_batch(done)
 
 
+def carry_over(read, noread, ledger):
+    """The cached readings kept when the tools changed: {name: [bytes key, state]}. What was readable is kept, unless a run since said it
+    cannot read it: the run's reason is kept instead (with the same bytes key, so it is not read again). The cache never learnt of those
+    runs, and functions every run refused were reported as "readable, no result" (not drawn) for good."""
+    out = {}
+    for n, v in read.items():
+        r = ledger.get(n)
+        if v[1] == 'readable' and r and r.get('outcome') == 'cannot read':
+            out[n] = [v[0], 'cannot read: ' + re.sub(r'\[.*', '', re.sub(r'[0-9a-f]{4,}', '', str(r.get('detail', '')))).strip()[:46]]
+        elif v[1] == 'readable' or noread:      # no-read mode shows the last known result even when it is from older tools
+            out[n] = v
+    return out
+
+
 def read_one(task):
     name, size = task
     if gen_core is None:
@@ -147,7 +163,10 @@ def main():
     undone = [(a, sz, n) for a, sz, n in funcs if not (in_c(a) or n in equivalent or n in verified)]
     sys.path.insert(0, here)
     import classify                                    # a function with no C form is done apart (progress.py counts it so): it is not part of what is left
-    undone = [(a, sz, n) for a, sz, n in undone if not classify.no_c_form(exe, base, a, sz)]
+    import shcruntime
+    ncf = {}
+    notfn = classify.not_functions(exe, base, undone, reasons=ncf)      # likely no functions: listed below, to be removed or made `D`
+    undone = [(a, sz, n) for a, sz, n in undone if not (shcruntime.is_runtime(n) or ncf.get(n))]
     out = subprocess.run([sys.executable, os.path.join(here, 'classify.py')] + [n for _, _, n in undone],
                          capture_output=True, text=True).stdout.splitlines()
     cls = {}
@@ -161,8 +180,8 @@ def main():
             p = l.split(None, 1)
             if len(p) == 2:
                 failed[p[0]] = p[1].strip()
+    last = {}
     if os.path.exists('state/results.jsonl'):                                         # the ledger: the latest outcome of every function, kept across runs
-        last = {}
         for l in open('state/results.jsonl'):
             try:
                 r = json.loads(l)
@@ -172,6 +191,7 @@ def main():
         for n, r in last.items():
             if r['outcome'] not in ('EQUIVALENT', 'cannot read'):
                 failed[n] = '%s %s' % (r['outcome'], r['detail'])
+    ledger = last
     # the generator's reading, cached by the function's bytes and the tools' source
     os.makedirs('state', exist_ok=True)
     cache_file = 'state/remaining.cache.json'
@@ -183,7 +203,7 @@ def main():
             if data.get('tools') == th:
                 cache = data.get('read', {})
             else:                       # the tools changed: what was readable is kept (a change nearly always widens what reads; --fresh re-reads all), what was not is read again
-                cache = {n: v for n, v in data.get('read', {}).items() if v[1] == 'readable' or noread}      # no-read mode shows the last known result even when it is from older tools
+                cache = carry_over(data.get('read', {}), noread, ledger)
         except (ValueError, IOError):
             cache = {}
     key = lambda a, sz: hashlib.sha1(exe[a - base:a - base + sz]).hexdigest()
@@ -288,6 +308,15 @@ def main():
         lines += ['## %s: %d functions, %d bytes' % (name, k, by), '']
         for cause, v in sorted(causes.items(), key=lambda kv: -len(kv[1])):
             lines.append('- %s (%d): %s' % (cause, len(v), ', '.join('%s %d' % (n, sz) for n, sz in sorted(v, key=lambda x: -x[1]))))
+        lines.append('')
+    if notfn:
+        sizes = {n: sz for _, sz, n in funcs}
+        print('')
+        print('Likely not functions: %d entries, in no row above and not in the report (remove the F line, or make it D)' % len(notfn))
+        lines += ['## Likely not functions: %d entries (remove the F line, or make it D)' % len(notfn), '']
+        for n, why in sorted(notfn.items()):
+            print('likely not a function: %s %d: %s' % (n, sizes[n], why))
+            lines.append('- %s %d: %s' % (n, sizes[n], why))
         lines.append('')
     open('state/remaining.md', 'w').write('\n'.join(lines))
     print('every function is listed in state/remaining.md')

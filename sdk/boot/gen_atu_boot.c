@@ -40,7 +40,6 @@ int pfSetFont(int);
 int pfSize(float, float);
 int nlPerspective_L_0c079730(int a4, float f4, float f5, float f6);
 int nlSetPalette(int a4, int a5);
-int bootInitBuffers(void);
 int nlProjectScreen(int a4, int a5);
 int nlSetDisplayConfig(int a4, int a5, int a6, int a7);
 int bootDevCheckStatus(void);
@@ -103,59 +102,10 @@ struct o8_int { char p[0x8]; int v; };
 struct oC_float { char p[0xC]; float v; };
 
 
-int bootInitBuffers(void)
-{
-    register int t0;
-    register int t1;
-    register int t2;
-    register int t3;
 
-    t0 = 0x0;
-    t1 = 0x0;
-    for (;;) {
-        t1 = (t1 + 0x1);
-        *(unsigned int *)(((0x8C00E000 + t0) + 0x0)) = 0x0;
-        t0 = (t0 + 0x4);
-        if ((int)t1 >= (int)0x42) {
-            break;
-        }
-    }
-    (((struct o34_uint *)0x8C00E03C)->v) = 0x8C00F400;
-    (((struct o38_uint *)0x8C00E03C)->v) = 0x600000E0;
-    *(unsigned int *)0x8C00E0C4 = 0x40001;
-    t0 = 0x1;
-    t1 = 0x200;
-    for (;;) {
-        bootCopyWords((0x8C00E000 + t1), 0x8C00E000, 0x80);
-        t0 = (t0 + 0x1);
-        t1 = (t1 + 0x200);
-        if ((int)t0 >= (int)0x8) {
-            break;
-        }
-    }
-    t0 = 0x0;
-    t1 = 0x0;
-    t2 = 0x200;
-    t3 = 0x0;
-    for (;;) {
-        *(unsigned int *)(((0x8C00E03C + t0) + 0x0)) = (0x8C00E000 + t2);
-        t3 = (t3 + 0x1);
-        t2 = (t2 + 0x200);
-        *(unsigned int *)((t0 + 0x8C00E078)) = ((0x8C00E000 + t0) + 0x120);
-        *(unsigned int *)((((0x8C00E000 + t0) + 0x120) + 0x0)) = (0x7001AFFE | t1);
-        t1 = (t1 + 0x1000000);
-        t0 = (t0 + 0x200);
-        if ((int)t3 >= (int)0x8) {
-            break;
-        }
-    }
-    (((struct o0_uint *)0x8C00E03C)->v) = 0xC00F400;
-    *(unsigned int *)0x8C00F520 = 0x8C00E000;
-    (((struct o0_uint *)0x8C00FA18)->v) = 0x0;
-    (((struct o4_uint *)0x8C00FA18)->v) = 0x8C00E000;
-    return (((int (*)(int, int, int, int))(0xAC010368))(t0, 0x120, t1, t2));
-}
 
+struct o120_uint { char p[0x120]; unsigned int v; };
+int bootInitBuffers(void);
 
 int bootDevCheckStatus(void)
 {
@@ -274,4 +224,58 @@ int bootSerialDataReady(void)
 void bootNop(void)
 {
     
+}
+
+
+int bootInitBuffers(void)
+{
+    register int t0;
+    register int t1;
+    register int t2;
+    register int t3;
+
+    t0 = 0x0;
+    t1 = 0x0;
+    for (;;) {
+        t1 = (t1 + 0x1);
+        *(unsigned int *)(((0x8C00E000 + t0) + 0x0)) = 0x0;
+        t0 = (t0 + 0x4);
+        if ((int)t1 >= (int)0x42) {
+            break;
+        }
+    }
+    (((struct o34_uint *)0x8C00E03C)->v) = 0x8C00F400;
+    (((struct o38_uint *)0x8C00E03C)->v) = 0x600000E0;
+    *(unsigned int *)0x8C00E0C4 = 0x40001;
+    t0 = 0x1;
+    t1 = 0x200;
+    for (;;) {
+        bootCopyWords((0x8C00E000 + t1), 0x8C00E000, 0x80);
+        t0 = (t0 + 0x1);
+        t1 = (t1 + 0x200);
+        if ((int)t0 >= (int)0x8) {
+            break;
+        }
+    }
+    t0 = 0x0;
+    t1 = 0x0;
+    t2 = 0x200;
+    t3 = 0x0;
+    for (;;) {
+        *(unsigned int *)(((0x8C00E03C + t0) + 0x0)) = (0x8C00E000 + t2);
+        t3 = (t3 + 0x1);
+        t2 = (t2 + 0x200);
+        *(unsigned int *)((t0 + 0x8C00E078)) = ((0x8C00E000 + t0) + 0x120);
+        (((struct o120_uint *)((0x8C00E000 + t0)))->v) = (0x7001AFFE | t1);
+        t1 = (t1 + 0x1000000);
+        t0 = (t0 + 0x200);
+        if ((int)t3 >= (int)0x8) {
+            break;
+        }
+    }
+    (((struct o0_uint *)0x8C00E03C)->v) = 0xC00F400;
+    *(unsigned int *)0x8C00F520 = 0x8C00E000;
+    (((struct o0_uint *)0x8C00FA18)->v) = 0x0;
+    (((struct o4_uint *)0x8C00FA18)->v) = 0x8C00E000;
+    return (((int (*)(int, int, int, int))(0xAC010368))(t0, 0x120, t1, t2));
 }

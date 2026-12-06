@@ -4,6 +4,10 @@
 #ifndef GAME_H
 #define GAME_H
 
+/* the disc file the runner loads as the game's executable: the disc's boot file, or the file it loads when that is only a
+   loader (`game_h.py --write --boot <file>`, port/README.md step 1) */
+#define GAME_BOOT       "1ST_READ.BIN"
+
 /* the start code: what runs before main (the entry, 0x8C010000 + the IP.BIN's bootstrap offset; Crazy Taxi 0x8C14AB60),
    and the three calls the runtime makes in its place (runner.c game_main) */
 #define GAME_START      0x8C14AB60u   /* Crazy Taxi 0x8C14AB60 */
@@ -20,7 +24,7 @@
    passes them (Crazy Taxi: the words at 0x8C175060 and 0x8C177A9C) */
 #define GAME_INTEVT_COPY       0x8C16E1D8u
 #define GAME_DEFAULT_HANDLER   0x8C16DD08u
-#define GAME_KAMUI_HANDLER     0x0C16C810u
+#define GAME_KAMUI_HANDLER     0x8C16C810u
 #define GAME_SYINTINIT_ARG1    0x8C175060u
 #define GAME_SYINTINIT_ARG2    0x8C177A9Cu
 
@@ -38,5 +42,9 @@
 #define GAME_SUB_MODE          0x8C1EE238u
 /* the main mode whose 2D is the play HUD: on a wider picture (PORT_WIDESCREEN) its pieces go to the screen's sides (draw.c) */
 #define GAME_HUD_MODE          1
+
+/* pvr.c: the distance from PARAM_BASE to the buffer the game fills for that render (TA_ISP_BASE at its list init), for a
+   game where the default (the nearest buffer at or above PARAM_BASE) takes a wrong one. PORT_DEBUG_PVR prints both */
+/* #define GAME_TA_ISP_OFFSET     0x00000000u */
 
 #endif

@@ -5,8 +5,8 @@
     python3 tools/8-build/retcheck.py --callers    also list the files that declare a function with the other result type and use the value
 
 A function that ends with `ftrc ...; sts fpul,r0` or `mov ...,r0` returns a number in r0; one that ends with `fmov fr1,fr0` (or any
-write to fr0) returns a float in fr0. The generator declares the type from what it reads, and equiv.py compares only the register the
-declaration names, so a function declared `float` that really returns an int in r0 passes every case and then hands its callers
+write to fr0) returns a float in fr0. The generator declares the type from what it reads. While equiv.py compared only the register the
+declaration names, a function declared `float` that really returns an int in r0 passed every case and then handed its callers
 whatever r0 holds (Crazy Taxi, 2026-10-24: fcvHermiteAngle, the angle-curve Hermite, declared float; every curve-driven joint angle
 was garbage and the cab driver's arms twisted; CheckColliPoleEdge, 0/1/2 in r0, declared float). This check reads the original: for
 each `rts` of a function, the last instruction before it (delay slot included) that writes r0 or fr0 gives the register, unless a
@@ -47,9 +47,14 @@ def functions():
 
 
 def instructions(a, size):
+    """The function's words as instruction text; a constant its code loads (a pool word, a jump table) is `.word`, not the
+    instruction it would decode to."""
+    start = B.mirror(a)
+    _, pools = shdis.data_spans(B.BIN, B.BASE, start, start + size)
+    data = {x + k for x, n in pools.items() for k in range(0, n, 2)}
     out, x = [], a
     while x < a + size:
-        out.append(shdis.decode(B.word(x), x)[0] or '')
+        out.append('.word' if B.mirror(x) in data else shdis.decode(B.word(x), x)[0] or '')
         x += 2
     return out
 
@@ -161,13 +166,20 @@ def returns_cached(d, name, addr, size):
 
 
 
-def used_value(n, text):
-    """Does this file use the value of a call to n: a call that is not a bare statement (assigned, compared, returned, passed)."""
+DECLARES = re.compile(r'^\s*(?:extern\s+)?(?:int|float|void|unsigned int|short|char|unsigned char|double)\b[\s*]*$')
+
+
+def uses(n, text):
+    """The positions where a call to n has its value read: not a bare statement and not n's own declaration."""
     for m in re.finditer(r'\b%s\s*\(' % re.escape(n), text):
         line = text[text.rfind('\n', 0, m.start()) + 1:m.start()]
-        if line.strip():
-            return True
-    return False
+        if line.strip() and not DECLARES.match(line):
+            yield m.start()
+
+
+def used_value(n, text):
+    """Does this file use the value of a call to n: assigned, compared, returned or passed."""
+    return any(True for _ in uses(n, text))
 
 def scan(srcdir='src'):
     """(definitions, callers): [(name, declared type, file, original register)] for definitions whose type names the other
@@ -204,11 +216,7 @@ def scan(srcdir='src'):
         for cf, ct in sorted(decl.get(n, {}).items()):
             if ct == 'void' or cls(ct.rstrip('*'), ct[len(ct.rstrip('*')):]) == cls(rt.rstrip('*'), rt[len(rt.rstrip('*')):]) or cf == f:
                 continue
-            lines = []
-            for m in re.finditer(r'\b%s\s*\(' % re.escape(n), text[cf]):
-                line = text[cf][text[cf].rfind('\n', 0, m.start()) + 1:m.start()]
-                if line.strip():                        # not a bare statement: the value is used (assigned, compared, returned, passed)
-                    lines.append(text[cf].count('\n', 0, m.start()) + 1)
+            lines = [text[cf].count('\n', 0, at) + 1 for at in uses(n, text[cf])]
             if lines:
                 callers.append((n, ct, cf, lines))
     save_cache(cache)

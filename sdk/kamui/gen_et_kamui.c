@@ -8,16 +8,12 @@ int kmytex_FBFreeEntry(int);
 int kmytex_VQFreeEntry(int);
 int kmiResetBoard(void);
 int kmiWriteRegister(int, int);
-int kmytex_FBDeQueueEntry(int, int, int);
 int kmytex_FBEnQueueEntry(int, int, int);
 int mwRnaErrCallFunc(int, ...);
 int mwlRnaIsCopyEnd(int);
 int nlObjPutLoadTextureOnce_Sub(int, int, int, int, int);
 int kyakuInDestArea(int a4);
-int FBSortQueue(int a4, int a5);
-int kmiFBreset(void);
 int kmiDiscardRenderPipeline(void);
-int kmiFBgetfreememEx(int a4, int a5);
 int kmStopDisplayFrameBuffer(void);
 int mwlRnaWaitTransEnd(int a4);
 int nlSpriteSetGarbagedTexture(int a4);
@@ -25,250 +21,36 @@ int nlSpriteSetGarbagedTextureGI(int a4);
 int nlObjPutLoadTextureGI(int a4, int a5);
 
 
-int FBSortQueue(int a4, int a5)
-{
-    int t0;
-    int t1;
-    int t2;
-    int t3;
-    int t4;
-    int t5;
-    int t6;
-    int t8;
-    int t9;
-    int t11;
-    int t12;
-    int t46;
-    int t20;
-    int t21;
-    int t22;
-    int t23;
-    int t24;
-    int t25;
-    int t26;
-    int t34;
-    int t35;
-    int t27;
-    int t28;
-    int t29;
-    int t30;
-    int t31;
-    int t32;
-    int t37;
-    int t38;
-    int t45;
-    int t65;
-    int t55;
-    int t13;
-    int t14;
-    int t15;
-    int t16;
-    int t18;
-    int t39;
-    int t40;
-    int t43;
-    int stk[10] = {0};
 
-    t0 = *(int *)((a4 + 0x0));
-    if (t0 != 0) {
-        t1 = *(int *)((a4 + 0x0));
-        t2 = t1;
-        t3 = 0x0;
-        for (;;) {
-            t4 = *(int *)((t2 + 0xC));
-            t5 = *(int *)((t1 + 0xC));
-            t6 = t1;
-            if ((int)t4 > (int)t5) {
-                t6 = t2;
-            }
-            t8 = *(int *)((t2 + 0x8));
-            t2 = t8;
-            t3 = (t3 + 0x1);
-            if (t2 == 0) {
-                break;
-            }
-        }
-        if ((int)t3 > (int)0x1) {
-            t9 = *(int *)((a5 + 0x0));
-            if (t9 != t6) {
-                kmytex_FBDeQueueEntry(a4, a5, t6);
-                t11 = *(int *)((a5 + 0x0));
-                t12 = kmytex_FBEnQueueEntry(a5, t6, t11);
-                t13 = t12;
-            } else {
-                t14 = t9;
-                t15 = 0x1;
-                t16 = t5;
-                t18 = a5;
-            }
-            *(unsigned int *)(((int)stk + 4)) = 0x0;
-            t46 = t13;
-            if ((int)(t3 - 2) > 0) {
-                t20 = t13;
-                t21 = t14;
-                t22 = t15;
-                t23 = t16;
-                t24 = t18;
-                t25 = (t3 - 2);
-                for (;;) {
-                    t26 = *(int *)((a4 + 0x0));
-                    t34 = t26;
-                    t35 = t26;
-                    if ((int)t25 > 0) {
-                        t27 = 0x0;
-                        t28 = t26;
-                        t29 = t26;
-                        for (;;) {
-                            t30 = *(int *)((t29 + 0x8));
-                            t29 = t30;
-                            t31 = *(int *)((t28 + 0xC));
-                            t23 = t31;
-                            t32 = *(int *)((t29 + 0xC));
-                            t22 = t32;
-                            t27 = (t27 + 0x1);
-                            if ((int)t22 > (int)t23) {
-                                t28 = t29;
-                            }
-                            if ((int)t27 >= (int)t25) {
-                                break;
-                            }
-                        }
-                        t34 = t28;
-                        t35 = t29;
-                    }
-                    if (t35 != t34) {
-                        t24 = a5;
-                        t37 = kmytex_FBDeQueueEntry(a4, t24, t34);
-                        t20 = t37;
-                        t24 = t34;
-                        t38 = kmytex_FBEnQueueEntry(a5, t24, t35);
-                        t20 = t38;
-                    } else {
-                        t39 = t21;
-                        t40 = t22;
-                        t43 = t24;
-                    }
-                    t45 = *(int *)(((int)stk + 4));
-                    t21 = t39;
-                    t22 = t40;
-                    t23 = t45;
-                    t24 = t43;
-                    t25 = (t25 - 1);
-                    t23 = (t23 + 0x1);
-                    *(unsigned int *)(((int)stk + 4)) = t23;
-                    if ((int)t23 >= (int)(t3 - 2)) {
-                        break;
-                    }
-                }
-                t46 = t20;
-            }
-            t55 = t46;
-        }
-        t65 = t55;
-    }
-    return t65;
-}
 
-int kmiFBreset(void)
-{
-    int t0;
-    int t1;
-    int t2;
-    int t7;
-    int t8;
-    int t9;
-    int t14;
-    int t15;
-    int t16;
-    int t21;
-    int t22;
-    int t23;
-    int t28;
-    int t29;
-    int t30;
-    int t31;
-
-    t0 = *(int *)0xC177FC4;
-    if (t0 != 0) {
-        t1 = t0;
-        for (;;) {
-            t2 = *(int *)((t1 + 0x8));
-            kmytex_FBFreeEntry(t1);
-            t1 = t2;
-            if (t1 == 0) {
-                break;
-            }
-        }
-    }
-    t7 = *(int *)0xC177FBC;
-    if (t7 != 0) {
-        t8 = t7;
-        for (;;) {
-            t9 = *(int *)((t8 + 0x8));
-            kmytex_FBFreeEntry(t8);
-            t8 = t9;
-            if (t8 == 0) {
-                break;
-            }
-        }
-    }
-    t14 = *(int *)0xC177FD8;
-    if (t14 != 0) {
-        t15 = t14;
-        for (;;) {
-            t16 = *(int *)((t15 + 0x8));
-            kmytex_FBFreeEntry(t15);
-            t15 = t16;
-            if (t15 == 0) {
-                break;
-            }
-        }
-    }
-    t21 = *(int *)0xC177FD0;
-    if (t21 != 0) {
-        t22 = t21;
-        for (;;) {
-            t23 = *(int *)((t22 + 0x8));
-            kmytex_FBFreeEntry(t22);
-            t22 = t23;
-            if (t22 == 0) {
-                break;
-            }
-        }
-    }
-    t28 = 0xC2BF67C;
-    for (;;) {
-        *(unsigned short *)((t28 + 0x0)) = 0x0;
-        t28 = (t28 + 0x18);
-        if ((unsigned int)t28 >= (unsigned int)0xC2D767C) {
-            break;
-        }
-    }
-    *(unsigned int *)0xC177FBC = 0x0;
-    *(unsigned int *)0xC177FC0 = 0x0;
-    *(unsigned int *)0xC177FC4 = 0x0;
-    *(unsigned int *)0xC177FC8 = 0x0;
-    *(unsigned int *)0xC177FCC = 0x0;
-    *(unsigned int *)0xC177FD0 = 0x0;
-    *(unsigned int *)0xC177FD4 = 0x0;
-    *(unsigned int *)0xC177FD8 = 0x0;
-    *(unsigned int *)0xC177FDC = 0x0;
-    *(unsigned int *)0xC177FE0 = 0x0;
-    t29 = *(int *)0xC177FE4;
-    if (t29 != 0) {
-        t30 = t29;
-        for (;;) {
-            t31 = *(int *)((t30 + 0x4));
-            kmytex_VQFreeEntry(t30);
-            t30 = t31;
-            if (t30 == 0) {
-                break;
-            }
-        }
-    }
-    *(unsigned int *)0xC177FE4 = 0x0;
-    return 0x0;
-}
+struct o0_int { int v; };
+struct o0_uint { unsigned int v; };
+struct o10_uint { char p[0x10]; unsigned int v; };
+struct o14_int { char p[0x14]; int v; };
+struct o14_uint { char p[0x14]; unsigned int v; };
+struct o18_uint { char p[0x18]; unsigned int v; };
+struct o1C_int { char p[0x1C]; int v; };
+struct o1C_uint { char p[0x1C]; unsigned int v; };
+struct o20_uint { char p[0x20]; unsigned int v; };
+struct o24_uint { char p[0x24]; unsigned int v; };
+struct o28_int { char p[0x28]; int v; };
+struct o28_uint { char p[0x28]; unsigned int v; };
+struct o4_uint { char p[0x4]; unsigned int v; };
+struct o8_int { char p[0x8]; int v; };
+struct o8_uint { char p[0x8]; unsigned int v; };
+struct oC_uint { char p[0xC]; unsigned int v; };
+int VQAllocEntry(void);
+int VQDeQueueEntry(int, int);
+int VQEnQueueTop(int, int);
+int VQalloc(int, int, int);
+int kmiFBfree(int);
+extern int kmytex_FBDeQueueEntry();
+int kmytex_GetSmallVQprofile(int, int);
+int kmiVQalloc(int a4);
+int kmiVQFBfree(int a4);
+int FBSortQueue(int a4, int a5, float f4, float f5, float f6, float f7);
+int kmiFBreset(void);
+int kmiFBgetfreememEx(int a4, int a5);
 
 int kmiDiscardRenderPipeline(void)
 {
@@ -342,132 +124,6 @@ int kmiDiscardRenderPipeline(void)
     return t26;
 }
 
-int kmiFBgetfreememEx(int a4, int a5)
-{
-    int t0;
-    int t9;
-    int t1;
-    int t2;
-    int t3;
-    int t4;
-    int t6;
-    int t10;
-    int t23;
-    int t12;
-    int t13;
-    int t14;
-    int t15;
-    int t16;
-    int t19;
-    int t24;
-    int t31;
-    int t25;
-    int t26;
-    int t27;
-    int t28;
-    int t30;
-    int t34;
-    int t45;
-    int t35;
-    int t36;
-    int t37;
-    int t38;
-    int t39;
-    int t40;
-    int t43;
-    int t20;
-    int t11;
-
-    t0 = *(int *)0xC177FC4;
-    t9 = 0x0;
-    if (t0 != 0) {
-        t1 = t0;
-        t2 = 0x0;
-        for (;;) {
-            t3 = *(int *)((t1 + 0x10));
-            if ((int)t3 > (int)t2) {
-                t4 = *(int *)((t1 + 0x10));
-                t2 = t4;
-            }
-            t6 = *(int *)((t1 + 0x8));
-            t1 = t6;
-            if (t1 == 0) {
-                break;
-            }
-        }
-        t9 = t2;
-    }
-    t10 = *(int *)0xC177FBC;
-    t23 = t9;
-    if (t10 != 0) {
-        t12 = t10;
-        t13 = t9;
-        for (;;) {
-            t14 = *(short *)((t12 + 0x0));
-            if (((unsigned short)t14 & 0x4) == 0) {
-                t15 = *(int *)((t12 + 0x10));
-                t11 = t15;
-                if ((int)t11 > (int)t13) {
-                    t16 = *(int *)((t12 + 0x10));
-                    t13 = t16;
-                }
-            }
-            t19 = *(int *)((t12 + 0x8));
-            t12 = t19;
-            if (t12 == 0) {
-                break;
-            }
-        }
-        t20 = t11;
-        t23 = t13;
-    }
-    t24 = *(int *)0xC177FD8;
-    t31 = 0x0;
-    if (t24 != 0) {
-        t25 = t24;
-        t26 = 0x0;
-        for (;;) {
-            t27 = *(int *)((t25 + 0x10));
-            if ((int)t27 > (int)t26) {
-                t28 = *(int *)((t25 + 0x10));
-                t26 = t28;
-            }
-            t30 = *(int *)((t25 + 0x8));
-            t25 = t30;
-            if (t25 == 0) {
-                break;
-            }
-        }
-        t31 = t26;
-    }
-    t34 = *(int *)0xC177FD0;
-    t45 = t31;
-    if (t34 != 0) {
-        t35 = t20;
-        t36 = t34;
-        t37 = t31;
-        for (;;) {
-            t38 = *(short *)((t36 + 0x0));
-            if (((unsigned short)t38 & 0x4) == 0) {
-                t39 = *(int *)((t36 + 0x10));
-                t35 = t39;
-                if ((int)t35 > (int)t37) {
-                    t40 = *(int *)((t36 + 0x10));
-                    t37 = t40;
-                }
-            }
-            t43 = *(int *)((t36 + 0x8));
-            t36 = t43;
-            if (t36 == 0) {
-                break;
-            }
-        }
-        t45 = t37;
-    }
-    *(unsigned int *)((a4 + 0x0)) = t23;
-    *(unsigned int *)((a5 + 0x0)) = t45;
-    return 0x0;
-}
 
 int kmStopDisplayFrameBuffer(void)
 {
@@ -500,3 +156,171 @@ int kmStopDisplayFrameBuffer(void)
 }
 
 
+int kmiFBreset(void)
+{
+    register int t0;
+    register int t1;
+
+    t0 = (((struct o8_int *)0xC177FBC)->v);
+    if (t0 != 0) {
+        t1 = t0;
+        for (;;) {
+            t0 = *(int *)((t1 + 0x8));
+            kmytex_FBFreeEntry(t1);
+            t1 = t0;
+            if (t1 == 0) {
+                break;
+            }
+        }
+    }
+    t0 = (((struct o0_int *)0xC177FBC)->v);
+    if (t0 != 0) {
+        t1 = t0;
+        for (;;) {
+            t0 = *(int *)((t1 + 0x8));
+            kmytex_FBFreeEntry(t1);
+            t1 = t0;
+            if (t1 == 0) {
+                break;
+            }
+        }
+    }
+    t0 = (((struct o1C_int *)0xC177FBC)->v);
+    if (t0 != 0) {
+        t1 = t0;
+        for (;;) {
+            t0 = *(int *)((t1 + 0x8));
+            kmytex_FBFreeEntry(t1);
+            t1 = t0;
+            if (t1 == 0) {
+                break;
+            }
+        }
+    }
+    t0 = (((struct o14_int *)0xC177FBC)->v);
+    if (t0 != 0) {
+        t1 = t0;
+        for (;;) {
+            t0 = *(int *)((t1 + 0x8));
+            kmytex_FBFreeEntry(t1);
+            t1 = t0;
+            if (t1 == 0) {
+                break;
+            }
+        }
+    }
+    t0 = 0xC2BF67C;
+    for (;;) {
+        *(unsigned short *)((t0 + 0x0)) = 0x0;
+        t0 = (t0 + 0x18);
+        if ((unsigned int)t0 >= (unsigned int)0xC2D767C) {
+            break;
+        }
+    }
+    (((struct o0_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o4_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o8_uint *)0xC177FBC)->v) = 0x0;
+    (((struct oC_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o10_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o14_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o18_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o1C_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o20_uint *)0xC177FBC)->v) = 0x0;
+    (((struct o24_uint *)0xC177FBC)->v) = 0x0;
+    t0 = (((struct o28_int *)0xC177FBC)->v);
+    if (t0 != 0) {
+        t1 = t0;
+        for (;;) {
+            t0 = *(int *)((t1 + 0x4));
+            kmytex_VQFreeEntry(t1);
+            t1 = t0;
+            if (t1 == 0) {
+                break;
+            }
+        }
+    }
+    (((struct o28_uint *)0xC177FBC)->v) = 0x0;
+    return 0x0;
+}
+
+
+int kmiFBgetfreememEx(int a4, int a5)
+{
+    int t0;
+    register int t3;
+    int t2;
+    register int t1;
+    register int t4;
+    register int t6;
+    register int t5;
+
+    t3 = (((struct o8_int *)0xC177FBC)->v);
+    t4 = 0x0;
+    if (t3 != 0) {
+        t5 = t3;
+        t3 = 0x0;
+        for (;;) {
+            if ((int)(*(int *)((t5 + 0x10))) > (int)t3) {
+                t3 = (*(int *)((t5 + 0x10)));
+            }
+            t5 = (*(int *)((t5 + 0x8)));
+            if (t5 == 0) {
+                break;
+            }
+        }
+        t4 = t3;
+    }
+    t3 = (((struct o0_int *)0xC177FBC)->v);
+    t5 = t4;
+    if (t3 != 0) {
+        t6 = t3;
+        t3 = t4;
+        for (;;) {
+            if ((((unsigned short)(*(short *)((t6 + 0x0))) & 0x4) == 0) && (t0 = *(int *)((t6 + 0x10)), t1 = t0, (int)t1 > (int)t3)) {
+                t3 = (*(int *)((t6 + 0x10)));
+            }
+            t6 = (*(int *)((t6 + 0x8)));
+            if (t6 == 0) {
+                break;
+            }
+        }
+        t0 = t1;
+        t5 = t3;
+    }
+    t1 = (((struct o1C_int *)0xC177FBC)->v);
+    t3 = 0x0;
+    if (t1 != 0) {
+        t4 = t1;
+        t1 = 0x0;
+        for (;;) {
+            if ((int)(*(int *)((t4 + 0x10))) > (int)t1) {
+                t1 = (*(int *)((t4 + 0x10)));
+            }
+            t4 = (*(int *)((t4 + 0x8)));
+            if (t4 == 0) {
+                break;
+            }
+        }
+        t3 = t1;
+    }
+    t1 = (((struct o14_int *)0xC177FBC)->v);
+    t4 = t3;
+    if (t1 != 0) {
+        t6 = t0;
+        t0 = t1;
+        t1 = t3;
+        for (;;) {
+            if ((((unsigned short)(*(short *)((t0 + 0x0))) & 0x4) == 0) && (t2 = *(int *)((t0 + 0x10)), t6 = t2, (int)t6 > (int)t1)) {
+                t1 = (*(int *)((t0 + 0x10)));
+            }
+            t0 = (*(int *)((t0 + 0x8)));
+            if (t0 == 0) {
+                break;
+            }
+        }
+        t4 = t1;
+    }
+    *(unsigned int *)((a4 + 0x0)) = t5;
+    *(unsigned int *)((a5 + 0x0)) = t4;
+    return 0x0;
+}

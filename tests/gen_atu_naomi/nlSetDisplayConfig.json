@@ -3,12 +3,44 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "regs": {
+    "r4": "0CF09000"
+   },
+   "calls": [
+    {},
+    {},
+    {
+     "r0": "00000000"
+    }
+   ],
+   "poke": {
+    "0C14A65C": "40000000",
+    "0C2B3194": "0101000303020203020001020000000202030302030000020300020103020201"
+   },
+   "about": "fuzz: 2 new instructions"
   }
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {
+    "r4": "FFFFFFFE"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "0CF05800"
+    },
+    {
+     "r0": "00000000"
+    }
+   ],
+   "poke": {
+    "0C14A65C": "40000000",
+    "0C2B3194": "80000000"
+   },
+   "about": "fuzz: 2 new instructions"
   }
  ]
 }

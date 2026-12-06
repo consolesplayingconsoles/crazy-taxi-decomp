@@ -100,9 +100,11 @@ import struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shdis
 def pool_words(a, b):
-    """The addresses of the literal-pool halfwords the function at a (bytes b) loads from: words the linker fills in."""
+    """The addresses of the literal-pool halfwords the function at a (bytes b) loads from: words the linker fills in. Only an
+    instruction control flow reaches names one: a constant after the return that decodes as a load (the low half of the float 0.01)
+    named two more words, and those were left out of the comparison."""
     pools = set()
-    for pc in range(a, a + len(b), 2):
+    for pc in sorted(shdis.reachable(exe, base, a, a + len(b))):
         _, pool, ps, _ = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
         if pool is not None and a <= pool < a + len(b):
             pools.update(range(pool, pool + ps, 2))

@@ -7,8 +7,17 @@ import sys,re,json,os,subprocess,struct,random,zlib,time
 sys.path.insert(0,os.path.dirname(__file__))
 import gen_core as G
 import unpoke_code
+import shcruntime
 Skip=G.Skip
 def build(name,ret,passthru=False):
+    """The generator's C for one function: gen_drv._build, behind the size gate on `frame` (GEN_FRAME=gate builds it with and without
+    frame.scalarize, compiles both and keeps the smaller; 0 or 1 build once, see framegate.py)."""
+    import framegate
+    def size(n,text,c):
+        import sizes
+        return sizes.c_size(n,text,c.protos)
+    return framegate.build_gated(_build,size,name,ret,passthru)
+def _build(name,ret,passthru=False):
     c=G.run(name,passthru)
     ip=sorted(c.iuse); fp=sorted(c.fuse)
     params=[]
@@ -106,6 +115,8 @@ def build(name,ret,passthru=False):
             return 'return %s;'%f
         return 'return 0;' if e=='None' else 'return %s;'%e
     text=re.sub(r'@@RET:(.*?)@\|@(.*?)@@',retfix,text)
+    if c.frame and '@@F:' in text:      # the return line is added after the frame offsets were settled: a function returning r15 kept '@@F:0@@' in its C
+        text=re.sub(r'@@F:(-?\d+)@@',lambda m:str(4*W+int(m.group(1))+(ps if int(m.group(1))<0 else 0)),text)
     # the caller's stack words by the names the parameters give them, once the body is whole (the return line included): a8.. become
     # s.w[] where the words came in as one structure, s.w[] go back to a8.. where they are plain parameters (Virtua Tennis FUN_8c07fd10
     # declared a4..a10 and read s.w[0]; a function returning *(float *)&a8 declared Stk3 s): either way it did not compile
@@ -185,6 +196,7 @@ def build(name,ret,passthru=False):
     nlines=len(body)+len(decls)
     if nlines>max(400,25*(G.SPANS.get(name,(0,0))[1]//2)): raise Skip('C too large: %d lines for %d bytes'%(nlines,G.SPANS.get(name,(0,0))[1]))      # duplicated arms made a 298-byte function 30,000 lines; the compiler then runs for an hour
     src='%s %s(%s)\n{\n%s\n}\n'%(rt,name,', '.join(params) if params else 'void','\n'.join(['    '+d for d in ([frame_decl] if frame_decl else [])+decls]+(['']if decls or frame_decl else [])+['    '+s for s in body]))
+    c.draw_src=src                                # the names c.mem_addrs uses, before any pass below renames a local (tests reads it)
     import frame
     if os.environ.get('GEN_FRAME','0')=='1': src=frame.scalarize(src.rstrip('\n'))+'\n'      # scalar frame slots become locals (SHC keeps those in registers)
     import coalesce
@@ -195,14 +207,7 @@ def build(name,ret,passthru=False):
     src=splitflat.split(src.rstrip('\n'),int(os.environ.get('GEN_MAX_LABELS','500')))+'\n'
     if os.environ.get('GEN_REGISTER','1')!='0': src=register_locals(src.rstrip('\n'))+'\n'
     import rewrites
-    if os.environ.get('GEN_SELFCOPY','1')!='0': src=rewrites.drop_self_copies(src)      # frame slots stored back unchanged
-    if os.environ.get('GEN_STRUCT','1')!='0': src=rewrites.struct_access(src)      # far field accesses as members (head_protos declares the structures)
-    if os.environ.get('GEN_GLOBASE','1')!='0': src=rewrites.global_base(src)      # nearby fixed addresses off one base
-    if os.environ.get('GEN_SWITCH','1')!='0': src=rewrites.chains_to_switch(src)      # a state chain of ifs as a switch
-    if os.environ.get('GEN_COPIES','1')!='0': src=rewrites.merge_copies(src)      # a result threaded through nesting levels by copies
-    if os.environ.get('GEN_DEADFRAME','1')!='0': src=rewrites.drop_dead_frame(src)      # a stack array nothing reads goes (after the self-copies are gone)
-    if os.environ.get('GEN_HOIST','1')!='0': src=rewrites.hoist_builtins(src)      # a pure builtin called more than once with the same variable: once
-    if os.environ.get('GEN_REBASE','1')!='0': src=rewrites.frame_rebase(src)      # the stack array based at its first used word (last: other passes read the old offsets)
+    src=rewrites.last_passes(src)      # the size rewrites of rewrites.LAST_PASSES (each behind its GEN_<NAME> switch; head_protos declares the structures struct_access needs)
     # the structure of stack words covers every word the body reads: a word read on one path only (Zombie Revenge FUN_0c0a6928 reads
     # s.w[4] under an if) was left out of the count, the function was declared Stk4, and its callers, generated against that, never
     # passed the fifth word the original's caller stores (consistency.py: args outside)
@@ -393,6 +398,7 @@ def inline_single(body,decls):
                 i+=1; continue      # in the compiler's order, not the original's (Power Stone FUN_0c100260: PVR 810C was read after 80DC)
             reads_mem='*(' in e or re.search(r'\b[A-Za-z_]\w*\s*\(',e.replace('(int)','').replace('(float)','')) or 'stk' in e
             names=set(_IDENT.findall(e))
+            calls_=bool(_CALL.findall(_CAST.sub('',e)))
             j=i+1; ok=False
             while j<len(body):
                 l=body[j]
@@ -404,10 +410,21 @@ def inline_single(body,decls):
                     # a float product that feeds another product stays a statement of its own: written in one expression SHC reassociates
                     # the chain, which rounds differently past 2^24 (circuitStatsCalc, Virtua Tennis)
                     if ok and ('float %s;'%v) in decls and ' * ' in e and ' * ' in l: ok=False
+                    # nor does one that is added or subtracted: `f6 + (f4 * f5)` in one expression is compiled as one fused
+                    # multiply-add, rounded once, where the original rounds the product and then the sum (tests/test_faddsep keeps
+                    # the product apart in the reader for that; folded back here, the C was a bit off again)
+                    if ok and ('float %s;'%v) in decls and ' * ' in e and re.search(r' [-+] ',l): ok=False
+                    # nor a sum or a difference that is added to or subtracted from: `(a + b) - c` in one expression is regrouped by the
+                    # compiler (seen compiled: the add and the subtract as two statements agree with the original, as one they are a bit off)
+                    if ok and ('float %s;'%v) in decls and G.top_additive(e) and re.search(r' [-+] ',l): ok=False
                     break
                 if re.search(r'[{}]|^\s*L_\w+:|\bgoto\b|\breturn\b|\bbreak\b|\bcontinue\b',l): break
                 a=re.match(r'^\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*[-+*/&|^]?=',l)
                 if a and a.group(1) in names: break
+                # a call moves past no line that reads memory: it may write anything it reaches. Folded into a store below a read of the
+                # buffer the call fills (`jsr sdMidiGetStat / mov r15,r5`, then `mov.l @(24,r15)`), the C read the status before the call
+                # and a sound slot was taken twice on the console (Jet Set Radio FUN_8c0e8404)
+                if calls_ and ('*(' in l or '->' in l or 'stk' in l): break
                 if reads_mem and (re.match(r'^\s*\*\(',l) or re.search(r'\b[A-Za-z_]\w*\s*\((?!\s*(?:int|float|unsigned|signed|char|short)\b)',re.sub(r'\((?:unsigned |signed )?(?:int|float|char|short)\s*\**\)','',l))): break
                 j+=1
             if not ok:
@@ -424,7 +441,7 @@ def const_pool(name):
     if name not in _CPOOL:
         import shdis
         st,sz=G.SPANS.get(name,(0,0)); words=set()
-        for pc in range(st,st+sz,2):
+        for pc in sorted(shdis.reachable(G.BIN,G.BASE,st,st+sz)):      # the loads of its code: a constant that decodes as a load names no pool word
             t,pool,psize,_=shdis.decode(struct.unpack_from('<H',G.BIN,pc-G.BASE)[0],pc)
             if pool is not None and t.startswith(('mov.l','mov.w')):
                 words.add(pool&~3)
@@ -471,7 +488,7 @@ def stack_top():
         return sh4sim.STACK_TOP-0x100
     except Exception: raise Skip('no simulator for stack arguments')
 LAST_READS=[]
-RUNTIME={a for a,n in G.FUNCS.items() if n.startswith('_') or n in G.HELPER_OF}       # the compiler's runtime helpers run for real, as equiv.py runs them
+RUNTIME={a for a,n in G.FUNCS.items() if shcruntime.is_runtime(n) or n in G.HELPER_OF}       # the compiler's runtime helpers run for real, as equiv.py runs them
 ERRS={}             # why the original did not finish on the cases drawn, counted (for the failure report)
 HW=[True]           # whether the function names a hardware address: only then are its device accesses part of a case
 HWNAMED=[set()]     # the addresses outside RAM the function's code names (masked to 29 bits): its hardware
@@ -542,6 +559,22 @@ ENDLESS={}          # per function: drawn cases whose original ran to the step l
 REPAIRS={}          # cases sent to directed.repair per function: a few are enough to give a table walk cases that end
 LEARNED={}          # the words a repair set, per function: given to the next cases before their first run (a drawn case runs to the step
                     # cap in about 0.35 s, and drawing makes hundreds: FUN_0c05265c still timed out with 16 repairs and nothing reused)
+REPAIR_BLOCKS=(0x0CF00000,0x0CF00000+16*0x400)      # where directed.repair puts the fresh blocks it points a bad pointer at, 0x400 apart
+def block_fill(case,poke):
+    """{address: hex} filling each repair block that a learned word of poke points into, with words drawn from the case's own memory.
+    A block is unwritten memory, read as zeros: given to every later case with the pointer, it made all of them read the same 0 there, and a
+    selector compared with 0 and 1 took one branch in all 160 (Jet Set Radio FUN_8c0e8404: the MIDI branch never ran and its wrong C passed)."""
+    import random
+    words=[w for v in case.get('poke',{}).values() if len(v)%8==0 for w in struct.unpack('<%dI'%(len(v)//8),bytes.fromhex(v))]
+    out={}
+    for v in poke.values():
+        if len(v)!=8: continue
+        p=struct.unpack('<I',bytes.fromhex(v))[0]&0x1FFFFFFF|0x0C000000
+        if not (REPAIR_BLOCKS[0]<=p<REPAIR_BLOCKS[1]) or not words: continue
+        b=REPAIR_BLOCKS[0]+(p-REPAIR_BLOCKS[0])//0x400*0x400
+        rnd=random.Random('%s:%08X'%(case.get('about',''),b))
+        out['%08X'%b]=struct.pack('<256I',*[rnd.choice(words) for _ in range(256)]).hex()
+    return out
 def mend(name,case,run):
     """A case the original does not finish on, or finishes reaching memory a non-hardware function never names, mended at the source
     of the value that went wrong (directed.repair: a dt count wrapped from 0, a null or garbage pointer read from the drawn memory),
@@ -595,12 +628,17 @@ def original_runs(name,case,_mended=False):
             calls[i].update(e)
         c2=dict(case,poke=dict(case.get('poke',{}),**L['poke']),regs=dict(case.get('regs',{}),**L['regs']))
         if calls: c2['calls']=calls
-        r=run(c2)
-        if not r['error'] and not (r.get('devices') and not HW[0]):
-            case.clear(); case.update(c2)
-            return original_runs(name,case,True)
+        # the blocks the learned pointers name, filled from this case's own words (block_fill), the learned words written over them; a case
+        # that then fails gets the empty blocks the repair ran on
+        fill=block_fill(case,L['poke'])
+        for c3 in ([dict(c2,poke=dict(fill,**c2['poke']))] if fill else [])+[c2]:
+            r=run(c3)
+            if not r['error'] and not (r.get('devices') and not HW[0]):
+                case.clear(); case.update(c3)
+                return original_runs(name,case,True)
     r=run(case)
-    if not _mended and (r['error'] or (r.get('devices') and not HW[0])) and mend(name,case,lambda c: run(c,True)):
+    import directed as _directed
+    if not _mended and (r['error'] or (r.get('devices') and (not HW[0] or _directed.rom_write(r['devices'])))) and mend(name,case,lambda c: run(c,True)):
         return original_runs(name,case,True)
     LAST_READS[:]=r.get('reads',[])
     k,spill=_saved_words(name)
@@ -623,6 +661,11 @@ def original_runs(name,case,_mended=False):
     if r.get('devices') and HW[0] and unnamed_region(r['devices'],HWNAMED[0]):          # a stray pointer outside the hardware it names
         ERRS['reaches memory the function never names']=ERRS.get('reaches memory the function never names',0)+1
         return None,set()
+    if r.get('devices') and HW[0]:              # a store through a null pointer (directed.rom_write): not a game input
+        import directed
+        if directed.rom_write(r['devices']):
+            ERRS['writes into the boot ROM range']=ERRS.get('writes into the boot ROM range',0)+1
+            return None,set()
     if r.get('devices') and HW[0] and ram_mirror(r['devices'],sh4sim.STACK_TOP):       # a stray pointer into a mirror of RAM: not a game input
         ERRS['reaches a mirror of RAM']=ERRS.get('reaches a mirror of RAM',0)+1
         return None,set()
@@ -681,7 +724,7 @@ def grow(name,runs,V,rng,HOT,budget=int(os.environ.get('GEN_BUDGET','1200'))):
             prev='%08X'%((a-4)&0xffffffff)          # the neighbour's second word lies on this word: set it to the same value
             if prev in e['poke']: e['poke'][prev]=e['poke'][prev][:8]+struct.pack('<I',v).hex()+e['poke'][prev][16:]
         else:
-            slots=[('regs',k) for k in e.get('regs',{}) if not k.startswith('fr')]+[('call',i) for i in range(len(e.get('calls',[])))]
+            slots=[('regs',k) for k in e.get('regs',{}) if not k.startswith('fr') and k!='vbr']+[('call',i) for i in range(len(e.get('calls',[])))]
             if not slots: continue
             kind,k=rng.choice(slots)
             if kind=='regs': e['regs'][k]='%08X'%v
@@ -727,18 +770,27 @@ def never_returns(name):
     except Exception: return False
 DEADLINE=[None]      # set when a function's drawing starts (tests); pick and grow stop at it
 GBR_AREA=0x0C9C0000  # the global base register's area in a drawn case: 1 KB of RAM, the reach of @(disp,gbr)
+VBR_AREA=0x0C9D0000  # the vector base register in a drawn case of a function that reads it: RAM, so a handler stored at an offset from it is a write the case keeps
 STEPS=[None]         # the step cap of the original's runs while drawing: max(100000, size*60), or CHECK_STEPS on the retry
 CHECK_STEPS=2000000  # what the check itself allows a run by default (tools/sim/sh4sim.py)
 LONG_STEPS=20000000  # the retry's cap: a fixed loop past the check's default gets cases that carry their own limit
 LAST={}              # the last pick's numbers: cases drawn, cases the original survived (the rest crashed it or never ended)
+def progress(name,what):
+    """A line in the run's log while a function is drawn, as it happens (its drawing printed nothing until it ended)."""
+    print('    %s: %s'%(name,what),flush=True)
 def pick(name,cases,want,V=None,rng=None,HOT=None):
     """Of many candidate cases, the ones the original finishes on, chosen greedily by the new instructions each reaches (the
     instruction coverage the equivalence check then rests on), padded with the rest up to want."""
-    runs=[]; t0=time.time()
+    runs=[]; t0=time.time(); every=float(os.environ.get('GEN_PROGRESS_SECONDS','30')); shown=t0
     for d in cases:
         runs.append((d,)+original_runs(name,d))
+        if time.time()-shown>=every:
+            shown=time.time(); progress(name,'%d candidates run, %d finished, %.0f s'%(len(runs),sum(r_[1] is not None for r_ in runs),shown-t0))
         if STEPS[0] is None and len(ENDLESS.get(name,()))>=12 and all(r_[1] is None for r_ in runs): break      # twelve steady runs and none ended: enough
         if time.time()>(DEADLINE[0] or t0+draw_seconds(name)): break      # at the deadline, however few ended: a loop that random cases rarely end (a wait on a word a callee sets) would run every candidate to the step cap and time out with nothing
+        give_up=int(os.environ.get('GEN_GIVE_UP','24'))
+        if give_up and len(runs)>=give_up and all(r_[1] is None for r_ in runs):
+            progress(name,'gave up: none of the first %d candidates finished'%give_up); break      # none of the first 24 finished: the rest would not either, and ran to the deadline (9 to 29 minutes a function at GEN_TIME_FACTOR 8)
     if V and rng and all(c is not None for d,n,c in runs): runs=grow(name,runs,V,rng,HOT or V)
     ok=[(d,c) for d,n,c in runs if n is not None]
     if STEPS[0]:                          # the long-cap retry: each case carries its own step limit, past the check's default (crowdSetup: 2,533,314)
@@ -775,6 +827,134 @@ def hand_cases(name):
         return []
     if isinstance(d,dict): d=list(d.get('dev',[]))+list(d.get('holdout',[]))
     return [x for x in d if isinstance(x,dict)]
+def compared_values(src):
+    """The values cases are drawn from that the function's text names: each constant it compares with or adds, one past each side and
+    its double; and each `case` label of a switch with one past each side (a label past the small values was never drawn: its arm,
+    and every arm, ran in no case)."""
+    out=set()
+    for m in re.findall(r'(?:==|!=|&|>=|>|<=|<|\+|-)\s*\(?(0x[0-9A-Fa-f]+|\d+)',src):
+        try:
+            v=int(m,0); out|={v&0xffffffff,(v+1)&0xffffffff,(v-1)&0xffffffff,(v<<1)&0xffffffff}
+        except Exception: pass
+    for m in re.findall(r'\bcase\s+\(?(-?(?:0x[0-9A-Fa-f]+|\d+))\s*\)?\s*:',src):
+        try:
+            v=int(m,0); out|={v&0xffffffff,(v+1)&0xffffffff,(v-1)&0xffffffff}
+        except Exception: pass
+    return out
+def float_answers(src):
+    """The bit patterns a mocked call's fr0 is drawn from: six ordinary values, then each float the function's text writes and the
+    float directly on either side of it (a threshold is only crossed by an answer past it). Neighbours are taken on the bits, with no
+    arithmetic; around zero they are the smallest normal numbers (a denormal reads as zero, FPSCR.DN = 1)."""
+    bits=lambda f:struct.unpack('<I',struct.pack('<f',f))[0]
+    out=[bits(f) for f in (0.5,1.0,2.5,-3.0,100.0,0.1)]
+    for m in re.findall(r'(?<![\w.])(-?(?:\d+\.\d*(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|\d+e[+-]?\d+))f?(?![\w.])',src):
+        try: v=bits(float(m))
+        except (ValueError,OverflowError): continue
+        mag=v&0x7FFFFFFF; sign=v&0x80000000
+        if not mag: near=(v,0x00800000,0x80800000)
+        else: near=(v,sign|(mag-1),sign|(mag+1))
+        out+=[x for x in near if x not in out and x&0x7F800000!=0x7F800000]
+    return out
+def equal_values(src):
+    """The constants the text tests for equality (`==`, `!=`, `case`), casts before them allowed, each with one past each side."""
+    num=r'-?(?:0x[0-9A-Fa-f]+|\d+)(?![\w.])'
+    cast=r'(?:\(\s*(?:unsigned\s+|signed\s+)?\w+\s*\**\s*\)\s*)*\(?\s*'
+    out=set()
+    for pat in (r'(?:==|!=)\s*'+cast+'('+num+')', r'(?<![\w.])('+num+r')\s*\)?\s*(?:==|!=)', r'\bcase\s+'+cast+'('+num+r')\s*\)?\s*:'):
+        for m in re.findall(pat,src):
+            try:
+                v=int(m,0); out|={v&0xffffffff,(v+1)&0xffffffff,(v-1)&0xffffffff}
+            except ValueError: pass
+    return out
+def loop_values(consts,src):
+    """The constants a function with a loop draws from: the small ones and those just below zero, so that the loop ends, and the
+    ones tested for equality, which bound no loop in the common forms and whose branches no other value takes."""
+    return {x for x in consts if x<=0x100 or x>=0xFFFFFF00}|equal_values(src)
+def selector_values(name):
+    """The values the jump tables of the original name are taken with, and one past each side: the count of the bounds check before
+    each table (shdis.switch_at) and what is added to the value before it (`switch (mode - 100)`). Read from the original: the
+    generated switch is on the scaled position in the table, not on the value."""
+    import shdis
+    st,sz=G.SPANS.get(name,(0,0)); out=set()
+    if not sz: return out
+    text=lambda a: shdis.decode(struct.unpack_from('<H',G.BIN,a-G.BASE)[0],a)[0]
+    for pc in sorted(shdis.reachable(G.BIN,G.BASE,st,st+sz)):
+        if not text(pc).startswith(('braf ','jmp @')): continue
+        sw=shdis.switch_at(G.BIN,G.BASE,pc,st,st+sz)
+        if not sw or not sw['count'] or not 0<sw['count']<=256: continue
+        reg=None; added=0
+        for a in range(sw['mova']-2,st-2,-2):
+            t=text(a)
+            if reg is None:
+                m=re.match(r'cmp/(?:hs|hi) r\d+,(r\d+)$',t)
+                if m: reg=m.group(1)
+                continue
+            m=re.match(r'add #(-?\d+),%s$'%reg,t)
+            if m: added+=int(m.group(1)); continue
+            m=re.match(r'mov (r\d+),%s$'%reg,t)
+            if m: reg=m.group(1); continue
+            if re.search(r',%s$'%reg,t) or t.startswith(('jsr','bsr','rts','bra','jmp')): break      # the value comes from there
+        out|={(k-added)&0xffffffff for k in range(-1,sw['count']+1)}
+    return out
+def list_pokes(tables,pointers,ends,values,rng):
+    """{address: hex} for a walk over a table of lists: every one of 16 slots of each table points to one of the lists, and each list
+    holds one to four values and then a stop value from there on (ends), so that the walk ends. values: what a list holds before."""
+    out={}
+    for t in tables:
+        out['%08X'%t]=struct.pack('<16I',*[rng.choice(pointers) for _ in range(16)]).hex()
+    for p in pointers:
+        end=rng.choice(ends); k=rng.randint(1,4)
+        body=[rng.choice([v for v in values if v!=end] or values) for _ in range(k)]
+        out['%08X'%(p&~3)]=struct.pack('<64I',*(body+[end]*(64-k))).hex()
+    return out
+def address_params(mem_addrs,text):
+    """The parameter numbers (4 for a4) that are addresses: drawn as RAM pointers with memory filled behind them. text is the function's C
+    with the names mem_addrs uses: build keeps it as c.draw_src, before the flat form's locals are renamed into shared slots (R9 is v0_3
+    in the C that is compiled, so nothing named in an address was found there)."""
+    out=set()
+    for kind,e in mem_addrs:
+        if kind=='e':
+            for m in re.findall(r'\ba(\d)\b',e):
+                # a parameter that is only ever scaled in the address (a4 << 3, a4 * 12) is an index into a table, not the address: drawn
+                # as a pointer (0x0C800000), the table entry lay far past any filled memory and a list walked from it never ended
+                if all(re.match(r'\s*(?:<<|\*)',e[o.end():]) or re.search(r'\*\s*\(*$',e[:o.start()]) for o in re.finditer(r'\ba%s\b'%m,e)): continue
+                out.add(int(m))
+    # through any number of assignments: a variable named in an address is an address, and so is every variable or parameter its
+    # assignments take in unscaled (`R9 = (R9 + R5)`, `R5 = a5`: a5 is the base; `t1 = (t0 << 5) + a5`: t0 is an index). Drawn as a plain
+    # number, the base sent the loads outside RAM, where every access is compared in order, and the C was failed on the compiler's order
+    # of two loads of a pair. A loop's pointer started from a parameter (t0 = a4, vmsfs_memcpyl) is the one-step case
+    scaled=lambda s,o: (re.match(r'\s*(?:<<|>>|\*|&|/|%)',s[o.end():])      # a shift, a product, a mask: an index or a number; a shift amount
+                        or re.search(r'(?:<<|>>|[*&/%])\s*(?:\(\s*(?:unsigned\s+|signed\s+)?(?:int|short|char)\s*\)|[(\s-])*$',s[:o.start()]))      # behind a cast or a minus too: `t19 << (int)(-t18)`
+    # a word of the stack frame written and read back is one more variable (stk_4): a pointer spilled there and loaded into each address
+    # (a strip walked two bytes at a time) was drawn as a number, its strip lengths read 0 and the original never finished
+    text=re.sub(r'\*\((?:unsigned )?int \*\)\(\(\(int\)stk \+ (\d+)\)\)',r'stk_\1',text)
+    seen=set(); todo=[o.group(1) for k,e in mem_addrs if k=='e' for o in re.finditer(r'\b([tu]\d+|R\d+|v\d+_\d+|stk_\d+)\b',e) if not scaled(e,o)]
+    direct=set(out); found=set()
+    while todo:
+        v=todo.pop()
+        if v in seen: continue
+        seen.add(v)
+        for m in re.finditer(r'(?<![\w.>])%s = ([^;]*);'%re.escape(v),text):
+            rhs=m.group(1)
+            if re.search(r'[<>!=]=|[^<>]<[^<]|[^<>-]>[^>]|\?',rhs): continue      # a comparison or a choice: a flag, not an address
+            for o in re.finditer(r'\b(a\d|[tu]\d+|R\d+|v\d+_\d+|stk_\d+)\b',rhs):
+                if scaled(rhs,o): continue
+                if o.group(1)[0]=='a': found.add(int(o.group(1)[1:]))
+                else: todo.append(o.group(1))
+    # a register of the flat form holds one value after another (R6 is a6, a masked count, then a pointer added into an address): a
+    # parameter found only through variables is an address when it, and the register it is copied into, are never masked, shifted,
+    # multiplied or compared. Drawn as a pointer, a count masked from it was 0 and its loop wrapped
+    for p in found-direct:
+        carriers={'a%d'%p}|set(re.findall(r'(?<![\w.>])(\w+) = \(*a%d\)*;'%p,text))
+        number=False
+        for v in carriers:
+            for o in re.finditer(r'\b%s\b'%re.escape(v),text):
+                after=text[o.end():o.end()+4]
+                if scaled(text,o) or re.match(r'\s*(?:[<>!=]=|<(?!<)|>(?!>))',after) or re.search(r'(?:[<>!=]=|[^<]<|[^>-]>)\s*\(*$',text[max(0,o.start()-6):o.start()]):
+                    number=True; break
+            if number: break
+        if not number: out.add(p)
+    return out
 def tests(name,c,src):
     if STEPS[0] is None: ENDLESS[name]=[]
     if STEPS[0] is None: DEADLINE[0]=time.time()+draw_seconds(name)      # the long-cap retry (this function calling itself) keeps it: it reset it, entryCharaSelExec drew 1,214 s against an alarm of 1,029
@@ -788,36 +968,33 @@ def tests(name,c,src):
             return {'dev':ch[0::2][:18],'holdout':ch[1::2][:18]}
     ip=sorted(c.iuse); fp=sorted(c.fuse)
     uses_gbr='_builtin_get_gbr' in src
+    uses_vbr='_builtin_get_vbr' in src
     loopy=c.has_loop or has_back_goto(src)
-    addr_params=set()
-    for kind,e in c.mem_addrs:
-        if kind=='e':
-            for m in re.findall(r'\ba(\d)\b',e): addr_params.add(int(m))
-            for v_ in re.findall(r'\b([tu]\d+|R\d+)\b',e):         # a loop's pointer variable started from a parameter (t0 = a4): the
-                for m in re.findall(r'\b%s = \(*a(\d)\b'%v_,src): addr_params.add(int(m))      # parameter is an address too (vmsfs_memcpyl)
+    addr_params=address_params(c.mem_addrs,getattr(c,'draw_src',None) or src)
     basemap={}
     for n in ip:
         if n in addr_params: basemap['a%d'%n]=0x0C800000+(n-4)*0x10000
-    consts=set()
-    for m in re.findall(r'(?:==|!=|&|>=|>|<=|<|\+|-)\s*\(?(0x[0-9A-Fa-f]+|\d+)',src):
-        try:
-            v=int(m,0); consts|={v&0xffffffff,(v+1)&0xffffffff,(v-1)&0xffffffff,(v<<1)&0xffffffff}
-        except Exception: pass
+    consts=compared_values(src)
     base=[0,1,2,3,4,5,8,16,0x100,0xFFFFFFFF,0x7FFFFFFF,0x80000000,0xFFFFFFFE,0x40000000]
     floats=(0.0,1.0,2.5,-3.0,100.0,1e9)
+    answers=float_answers(src)
     if loopy:
         # a loop runs as often as its bound says: keep the values small so that the original ends
         base=[0,1,2,3,4,5,8,16,0x40,0xFFFFFFFF,0xFFFFFFFE]
-        consts={x for x in consts if x<=0x100 or x>=0xFFFFFF00}
+        consts=loop_values(consts,src)
         floats=(0.0,1.0,2.5,-3.0,0.1)
+    selectors=selector_values(name)
+    consts|=selectors
     for f in floats: base.append(struct.unpack('<I',struct.pack('<f',f))[0])
     V=sorted(set(base)|consts)
-    small=[v for v in V if v<=0x100 or v>=0xFFFFFF00]
+    equal=(equal_values(src)|selectors) if loopy else set()
+    small=[v for v in V if v<=0x100 or v>=0xFFFFFF00 or v in equal]
     ncalls=len(re.findall(r'\b(?:t\d+ = |return )?[A-Za-z_]\w*\([^()]*\);',src))+4
     if loopy: ncalls=max(ncalls,48)
     retry=STEPS[0] is not None            # the retry at the long cap: a few candidates, one attempt (each run can take seconds)
     for attempt in ((0,) if retry else (0,1,2)):               # more candidates and mostly pointers when few survive: the original must finish on them
         if attempt and time.time()>DEADLINE[0]: break      # past the deadline: what is left goes to directed.rescue (a wait loop), not to more random candidates
+        progress(name,'drawing at the long step cap' if retry else 'drawing, attempt %d of 3'%(attempt+1))
         mult=(1,3,8)[attempt]; ncand=(1,1.6,2.6)[attempt]
         pw=(8,4,1)[attempt]                  # words a callee writes through a pointer to the frame: fewer when it would overwrite the saved registers
         cases=[]
@@ -840,6 +1017,7 @@ def tests(name,c,src):
                     poke['%08X'%((b-0x20)&0xffffffff)]=struct.pack('<16I',*[rng.choice(pool) for _ in range(16)]).hex()
                     poke['%08X'%b]=struct.pack('<64I',*words).hex()
             if chained:
+                tables=[]
                 for pb in POINTERS: poke['%08X'%(pb&~3)]=struct.pack('<64I',*[rng.choice(pool) for _ in range(64)]).hex()   # memory behind those pointers
                 own_=G.SPANS.get(name,(0,0)); oend_=G.ENDS.get(name,own_[0]+own_[1])
                 for k_,e_ in c.mem_addrs:       # a table indexed by a loaded value: its entries (pointers) lie in a window after the constant base
@@ -848,6 +1026,10 @@ def tests(name,c,src):
                         tb=int(hx,16)&~3
                         if 0x0C000000<=tb<0x0D000000 and not own_[0]-0x1000<=tb<oend_+0x1000 and '%08X'%tb not in poke:
                             poke['%08X'%tb]=struct.pack('<16I',*[rng.choice(pool) for _ in range(16)]).hex()
+                            tables.append(tb)
+                if i%4==3 and tables:      # every fourth candidate: a table of lists that end (its own generator, the other draws as they were)
+                    lr=random.Random(i*65599+(zlib.crc32(name.encode())&0xffff))
+                    poke.update(list_pokes(tables,POINTERS,sorted({0,0xFFFFFFFF}|equal_values(src)),small,lr))
             own=G.SPANS.get(name,(0,0)); own_end=G.ENDS.get(name,own[0]+own[1])      # the code and its pool up to the next function
             cpool=const_pool(name)
             for a in addrs:
@@ -870,9 +1052,10 @@ def tests(name,c,src):
             if uses_gbr:            # GBR on RAM, filled like other memory: left 0, @(0,gbr) wrote device memory and the case was thrown out (nlSetPaletteData)
                 d['gbr']='%08X'%GBR_AREA
                 poke['%08X'%GBR_AREA]=struct.pack('<256I',*[rng.choice(pool) for _ in range(256)]).hex()
+            if uses_vbr: regs['vbr']='%08X'%VBR_AREA      # VBR on RAM: left 0, a store at an offset from it lands in the boot ROM range and the case is dropped
             if regs: d['regs']=regs
             if c.ncalls or c.tail:
-                d['calls']=[dict({'r0':'%08X'%rng.choice(pool),'fr0':'%08X'%struct.unpack('<I',struct.pack('<f',rng.choice((0.5,1.0,2.5,-3.0,100.0,0.1))))[0]},      # fr0 too: a callee that returns a float answers there
+                d['calls']=[dict({'r0':'%08X'%rng.choice(pool),'fr0':'%08X'%rng.choice(answers)},      # fr0 too: a callee that returns a float answers there
                                  **({'poke_arg':{r:struct.pack('<%dI'%pw,*[rng.choice(pool) for _ in range(pw)]).hex() for r in sorted(c.frame_regs)}} if c.frame_regs else {})) for _ in range(ncalls)]
                 if getattr(c,'frame_stack_call',False):          # a call that returns a structure: the callee fills the buffer its stack argument names
                     for e_ in d['calls']: e_['poke_stack']=struct.pack('<4I',*[rng.choice(pool) for _ in range(4)]).hex()
@@ -907,12 +1090,14 @@ def tests(name,c,src):
     # no case ends under the fast cap: drawn once more with the check's own limit, for a loop that runs a fixed, long count (Zombie
     # Revenge adxf_wait_1ms, 100,003 instructions against a cap of 100,000)
     if STEPS[0] is None:
+        progress(name,'no case finished: retry at the long step cap (%d steps)'%LONG_STEPS)
         STEPS[0]=LONG_STEPS
         try: return tests(name,c,src)
         except G.Skip: pass
         finally: STEPS[0]=None
     # no case ends: a wait loop on a word nothing changes. Search for cases that end (directed.py): a changed poke, or a word that
     # changes between two reads
+    progress(name,'no case finished: directed.rescue')
     try:
         import directed
         st,sz=G.SPANS[name]
@@ -920,8 +1105,15 @@ def tests(name,c,src):
     except Exception: found=[]
     if found:
         LAST['holdout_independent']=False
-        return {'dev':found[0::2] or found,'holdout':found[1::2] or found}
+        return rescue_split(found)
     raise Skip('the original does not finish on the cases')
+def rescue_split(found):
+    """The rescued cases as {dev, holdout}: each distinct case once, alternately development and held out. One case is a development
+    case and nothing is held out: a copy of it in the holdout would be a held-out set that checks nothing new."""
+    seen=[]
+    for d in found:
+        if d not in seen: seen.append(d)
+    return {'dev':seen[0::2],'holdout':seen[1::2]}
 ASMW={      # instructions with no intrinsic, as SHC inline assembly functions (#pragma inline_asm): name -> (return type, parameters, assembly lines)
  'iaFscaS':('float','int a',["LDS R4,FPUL",".DATA.W H'F0FD"]),                       # fsca fpul,dr0: the sine, in fr0
  'iaFscaC':('float','int a',["LDS R4,FPUL",".DATA.W H'F0FD","FMOV FR1,FR0"]),         # and the cosine, from fr1
@@ -971,4 +1163,6 @@ def head_protos(items):
     tds=''.join('typedef struct { int w[%d]; } Stk%d;\n'%(w,w) for w in words)
     from rewrites import struct_decls
     tds+=''.join(d+'\n' for d in struct_decls(' '.join(it[1] for it in items)))      # the one-field structures of struct_access
+    for b in sorted(set(re.findall(r'\bfbits_([0-9A-F]+)\b',' '.join(it[1] for it in items)))):      # a NaN or infinity float constant (ffmt): its bits as a constant
+        tds+='static const unsigned int fbits_%s = 0x%s;\n'%(b,b)
     return tds+(out+'\n' if out else '')+'\n'.join(l+';' for l in mine if l.endswith(')'))

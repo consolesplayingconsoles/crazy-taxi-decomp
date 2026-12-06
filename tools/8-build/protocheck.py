@@ -2,7 +2,8 @@
 """protocheck.py: a call that passes fewer arguments than its callee takes. Run in the repo. Stdlib only.
 
     python3 tools/8-build/protocheck.py          every file's direct calls against the callee's definition in src/*.c, the stack words
-                                                 and the argument registers; exit 1 when one is short
+                                                 and the argument registers, and the calls of files that do not declare the callee;
+                                                 exit 1 when one is short
     python3 tools/8-build/protocheck.py --lost   the calls among those that leave out an integer register the original sets before
                                                  the same call (reads 1ST_READ.BIN); exit 1 when there is one
     python3 tools/8-build/protocheck.py --reads  every definition against the registers the original reads (gen_core.entry_reads); exit 1 when it declares fewer
@@ -35,20 +36,23 @@ writes them again.
 a register as a parameter only when the function uses it, so one that is only passed on to a callee (cpuDblThinkAll hands r6 and r7 to
 cpuDblThink, which reads them) is left out, and the proof then compares the pass-through against a leftover (Virtua Tennis cpuDblThinkAll,
 cpuDblPoachCheck, matchExec, playerStartReactions: DIFFERS on cases that gave r4-r7 and fr4-fr7 to a function declared without them). The
-check lists the definition, the registers the original reads that its parameters do not cover, and the parameters it declares. Calls through a cast (`((int (*)(Stk3))(f))(...)`) and `extern f();` declarations are not looked at. A variadic
+check lists the definition, the registers the original reads that its parameters do not cover, and the parameters it declares. Calls through a cast (`((int (*)(Stk3))(f))(...)`) are not compared as prototypes: scan_cast counts their arguments. `extern f();` declarations are not looked at. A variadic
 definition (`...`) is left alone.
 """
 import os as _tp_os, sys as _tp_sys  # noqa: E401  every tools folder on the import path (tools/toolpath.py)
 _tp_sys.path.insert(0, _tp_os.path.normpath(_tp_os.path.join(_tp_os.path.dirname(_tp_os.path.abspath(__file__)), '..')))
 import toolpath  # noqa: E402,F401
+import heartbeat  # noqa: E402
 import collections
 import glob
 import re
 import sys
 
-TYPE = r'(?:unsigned\s+)?(?:int|float|void|short|char|double|Stk\d+)'
-DEFN = re.compile(r'^(?:extern\s+)?%s\s*\**\s*(\w+)\s*\(([^;{]*)\)\s*\n\{' % TYPE, re.M)
-PROTO = re.compile(r'^(?:extern\s+)?%s\s*\**\s*(\w+)\s*\(([^;{()]*)\)\s*;' % TYPE, re.M)
+# a return type as it is written: any type name, with its qualifiers and stars, then a space or a star before the function's name. A
+# basic type only missed a callee returning a typedef or a structure pointer, or declared static. `return f(x);` is a statement
+TYPE = r'(?:(?:static|const|volatile|unsigned|signed|struct)\s+)*(?!(?:return|else|typedef|case|goto|do|sizeof)\b)[A-Za-z_]\w*(?:\s*\*+\s*|\s+)'
+DEFN = re.compile(r'^(?:extern\s+)?%s(\w+)\s*\(([^;{]*)\)\s*\n\{' % TYPE, re.M)
+PROTO = re.compile(r'^(?:extern\s+)?%s(\w+)\s*\(([^;{()]*)\)\s*;' % TYPE, re.M)
 
 
 def words(plist):
@@ -78,7 +82,9 @@ def scan(srcdir='src'):
         for m in PROTO.finditer(t):
             protos[m.group(1)][f] = m.group(2)
     out = []
-    for n, (df, dp) in defs.items():
+    heartbeat.phase('protocheck: stack words')
+    for k, (n, (df, dp)) in enumerate(defs.items()):
+        heartbeat.step(k + 1, len(defs), n)
         dw = words(dp)
         if not dw:
             continue
@@ -89,7 +95,7 @@ def scan(srcdir='src'):
             calls = 0
             for m in re.finditer(r'(?<![\w.])%s\(' % re.escape(n), texts[f]):
                 line = texts[f][texts[f].rfind('\n', 0, m.start()) + 1:m.end()]
-                if not re.match(r'^\s*(extern\s+)?%s\s*\**\s*%s\(' % (TYPE, re.escape(n)), line):
+                if not re.match(r'^\s*(extern\s+)?%s%s\(' % (TYPE, re.escape(n)), line):
                     calls += 1
             if calls:
                 out.append((n, f, calls, pw, dw))
@@ -125,7 +131,9 @@ def scan_regs(srcdir='src'):
             if m.group(2).strip():                      # `f();` declares no parameter list
                 protos[m.group(1)][f] = m.group(2)
     out = []
-    for n, by in protos.items():
+    heartbeat.phase('protocheck: argument registers')
+    for k, (n, by) in enumerate(protos.items()):
+        heartbeat.step(k + 1, len(protos), n)
         if n in defs:
             rf, rp = defs[n]
         else:
@@ -142,11 +150,193 @@ def scan_regs(srcdir='src'):
             calls = 0
             for m in re.finditer(r'(?<![\w.])%s\(' % re.escape(n), texts[f]):
                 line = texts[f][texts[f].rfind('\n', 0, m.start()) + 1:m.end()]
-                if not re.match(r'^\s*(extern\s+)?%s\s*\**\s*%s\(' % (TYPE, re.escape(n)), line):
+                if not re.match(r'^\s*(extern\s+)?%s%s\(' % (TYPE, re.escape(n)), line):
                     calls += 1
             if calls:
                 out.append((n, f, calls, (pi, pf), (ri, rfl), rf))
     return out
+
+
+def _arguments(text, start):
+    """The number of arguments of the call whose `(` is at start - 1: its top-level commas. None when it does not close."""
+    depth, commas = 0, 0
+    for i in range(start, len(text)):
+        c = text[i]
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            if not depth:
+                return commas + 1 if text[start:i].strip() not in ('', 'void') else 0
+            depth -= 1
+        elif c == ',' and not depth:
+            commas += 1
+    return None
+
+
+def _code_only(text):
+    """The text with comments, strings and character constants blanked."""
+    return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', ' ', text, flags=re.S)
+
+
+def _lost_undeclared(srcdir):
+    """[(caller, file, callee, integer registers not passed)]: the callers in the files of scan_undeclared and scan_variadic that pass
+    fewer arguments than the definition takes, with the integer registers of the parameters past the ones they pass."""
+    out = []
+    short = scan_undeclared(srcdir) + scan_variadic(srcdir)
+    definitions = {}
+    for g in sorted(glob.glob(srcdir + '/*.c')) if short else []:
+        for m in DEFN.finditer(_code_only(open(g, errors='replace').read())):
+            definitions[m.group(1)] = m.group(2)
+    heartbeat.phase('protocheck: registers not passed')
+    for k, (callee, f, _calls, _passed, _takes) in enumerate(short):
+        heartbeat.step(k + 1, len(short), '%s in %s' % (callee, f))
+        text = _code_only(open(f, errors='replace').read())
+        text = re.sub(r'^\s*(?:extern\s+)?%s%s\s*\([^;{()]*\)\s*;' % (TYPE, re.escape(callee)), ' ', text, flags=re.M)      # not a call
+        params = [x.strip() for x in definitions[callee].split(',')]
+        register, k = {}, 0                       # parameter position -> integer register index
+        for i, x in enumerate(params):
+            if not re.match(r'(?:const\s+)?(?:Stk\d+\b|(?:float|double)\b(?!\s*\*))', x):
+                if k < 4:
+                    register[i] = k
+                k += 1
+        found = list(DEFN.finditer(text))
+        for i, m in enumerate(found):
+            body = text[m.end():found[i + 1].start() if i + 1 < len(found) else len(text)]
+            passed = [_arguments(body, c.end()) for c in re.finditer(r'(?<![\w.>])%s\s*\(' % re.escape(callee), body)]
+            passed = [n for n in passed if n is not None]
+            if m.group(1) != callee and passed:
+                missing = [r for pos, r in sorted(register.items()) if pos >= min(passed)]
+                if missing:
+                    out.append((m.group(1), f, callee, missing))
+    return out
+
+
+def _short_direct(srcdir, looked_at):
+    """[(function, file, short calls, fewest arguments passed, parameters of the definition)]: direct calls passing fewer arguments than
+    the definition takes, in the files looked_at(declarations) accepts ((indentation, parameter list) of each declaration of the callee in the file).
+    A variadic definition, comments, strings and calls through a cast are not looked at; scratch files (gen_tmp*, zz_*) are left out."""
+    defs, texts = {}, {}
+    for f in sorted(glob.glob(srcdir + '/*.c')):
+        if f.split('/')[-1].startswith(('gen_tmp', 'zz_')):
+            continue
+        t = _code_only(open(f, errors='replace').read())
+        texts[f] = t
+        for m in DEFN.finditer(t):
+            defs[m.group(1)] = (f, m.group(2))
+    # every file's declarations and calls are read once, then looked up by name: a search of each file for each function took the
+    # most of a check on a few thousand functions
+    declaration = re.compile(r'^([ \t]*)(?:extern\s+)?%s(\w+)\s*\(([^;{()]*)\)\s*[;{]' % TYPE, re.M)
+    declared, called, mentions = {}, {}, collections.defaultdict(list)
+    for f, t in sorted(texts.items()):
+        declared[f], called[f] = collections.defaultdict(list), collections.defaultdict(list)
+        for m in declaration.finditer(t):
+            declared[f][m.group(2)].append((m.group(1), m.group(3), m.span()))
+        for m in re.finditer(r'(?<![\w.>])(\w+)\s*\(', t):
+            called[f][m.group(1)].append((m.start(), m.end()))
+        for name in called[f]:
+            mentions[name].append(f)
+    out = []
+    heartbeat.phase('protocheck: direct calls')
+    for k, (n, (df, dp)) in enumerate(sorted(defs.items())):
+        heartbeat.step(k + 1, len(defs), n)
+        params = [x for x in (p.strip() for p in dp.split(',')) if x and x != 'void']
+        if not params or '...' in params:
+            continue
+        for f in mentions.get(n, []):
+            found = declared[f].get(n, [])
+            if f == df or not looked_at([(indent, plist) for indent, plist, _ in found]):
+                continue
+            passed = [_arguments(texts[f], end) for start, end in called[f][n]
+                      if not any(a <= start < b for _i, _p, (a, b) in found)]        # a declaration is not a call
+            short = [k for k in passed if k is not None and k < len(params)]
+            if short:
+                out.append((n, f, len(short), min(short), len(params)))
+    return out
+
+
+def scan_undeclared(srcdir='src'):
+    """The short direct calls (_short_direct) of files with no top-level declaration of the callee (none, or one inside a function):
+    scan and scan_regs compare top-level prototypes, and there is none. An empty `()` says nothing and is left alone."""
+    return _short_direct(srcdir, lambda declarations: all(indent and params.strip() for indent, params in declarations))
+
+
+def scan_variadic(srcdir='src'):
+    """The short direct calls (_short_direct) of files that declare the callee only with `...` while its definition takes a fixed
+    list: the dots do not make the callee take fewer."""
+    return _short_direct(srcdir, lambda declarations: bool(declarations) and all(not i and '...' in d for i, d in declarations))
+
+
+def scan_cast(srcdir='src'):
+    """[(function, file, short calls, fewest arguments passed, parameters of the definition)]: calls through a cast of the callee's
+    name, `((T (*)(...))f)(args)`, passing fewer arguments than the definition takes. The cast says what the caller passes, not what
+    the callee takes; one that passes them all is not listed, nor a variadic definition."""
+    defs, texts = {}, {}
+    for f in sorted(glob.glob(srcdir + '/*.c')):
+        if f.split('/')[-1].startswith(('gen_tmp', 'zz_')):
+            continue
+        texts[f] = _code_only(open(f, errors='replace').read())
+        for m in DEFN.finditer(texts[f]):
+            defs[m.group(1)] = m.group(2)
+    out = []
+    heartbeat.phase('protocheck: calls through casts')
+    for k, (n, dp) in enumerate(sorted(defs.items())):
+        heartbeat.step(k + 1, len(defs), n)
+        params = [x for x in (p.strip() for p in dp.split(',')) if x and x != 'void']
+        if not params or '...' in params:
+            continue
+        call = re.compile(r'\(\s*\*\s*\)\s*\([^()]*\)\s*\)\s*\(?\s*(?<![\w.>])%s\s*\)?\s*\)\s*\(' % re.escape(n))
+        for f, t in sorted(texts.items()):
+            passed = [_arguments(t, m.end()) for m in call.finditer(t)]
+            short = [k for k in passed if k is not None and k < len(params)]
+            if short:
+                out.append((n, f, len(short), min(short), len(params)))
+    return out
+
+
+LOADS = re.compile(r'((?:^[ \t]*\*\s*\(\s*volatile\b[^;={}\n]*;[ \t]*\n)+)[ \t]*(?:[A-Za-z_]\w*\s*=\s*)?([A-Za-z_]\w*)\s*\(', re.M)
+
+
+def scan_discarded(srcdir='src'):
+    """[(function, file, callee, words)]: values loaded as statements of their own, directly before a direct call that already passes
+    four or more arguments. The generator wrote the word the original pushes for a call that way and left it out of the call (Power
+    Stone 2 FUN_0c013848: `*(volatile int *)0xC309BDC;` then the call without its sixth argument). A device read in the same place
+    is listed too: check the original's push before the call. Scratch files (gen_tmp*, zz_*) are left out."""
+    out = []
+    for f in sorted(glob.glob(srcdir + '/*.c')):
+        if f.split('/')[-1].startswith(('gen_tmp', 'zz_')):
+            continue
+        t = _code_only(open(f, errors='replace').read())
+        found = list(DEFN.finditer(t))
+        for m in LOADS.finditer(t):
+            n = _arguments(t, m.end())
+            if m.group(2) in ('if', 'while', 'for', 'switch', 'return', 'sizeof') or n is None or n < 4:
+                continue
+            inside = [d.group(1) for d in found if d.end() <= m.start()]
+            out.append((inside[-1] if inside else '?', f, m.group(2), m.group(1).count(';')))
+    return out
+
+
+def short_callers(srcdir='src'):
+    """[(caller, file, callee)]: every function with a call any of the scans above finds short: of a file whose prototype of the
+    callee is short (scan, scan_regs), with no or a wrong declaration or through a cast and passing fewer arguments
+    (scan_undeclared, scan_variadic, scan_cast), or following loads passed nowhere (scan_discarded)."""
+    wanted = [(n, f, None) for n, f, *_ in scan(srcdir) + scan_regs(srcdir)]
+    wanted += [(n, f, takes) for n, f, _c, _p, takes in scan_undeclared(srcdir) + scan_variadic(srcdir) + scan_cast(srcdir)]
+    out = {(caller, f, callee) for caller, f, callee, _w in scan_discarded(srcdir)}
+    heartbeat.phase('protocheck: short callers')
+    for k, (callee, f, takes) in enumerate(wanted):
+        heartbeat.step(k + 1, len(wanted), '%s in %s' % (callee, f))
+        t = _code_only(open(f, errors='replace').read())
+        found = list(DEFN.finditer(t))
+        for i, m in enumerate(found):
+            body = t[m.end():found[i + 1].start() if i + 1 < len(found) else len(t)]
+            body = re.sub(r'^[ \t]*(?:extern\s+)?%s%s\s*\([^;{()]*\)\s*;' % (TYPE, re.escape(callee)), ' ', body, flags=re.M)
+            calls = [c.end() for c in re.finditer(r'(?<![\w.>])%s\s*\)?\s*\)?\s*\(' % re.escape(callee), body)]
+            if takes is not None:                      # this file's calls differ: only the short ones
+                calls = [e for e in calls if (_arguments(body, e) or 0) < takes]
+            if calls and m.group(1) != callee:
+                out.add((m.group(1), f, callee))
+    return sorted(out)
 
 
 def _functions():
@@ -278,7 +468,9 @@ def scan_lost(srcdir='src', sites_of=None, reads_of=None):
     A callee with no C in src/ (library code kept as the original: Zombie Revenge FUN_0c0161aa called syRtcDateToCount() where the
     original passes two stack addresses, and froze on the console) has no definition to count: there the registers are the ones its
     original code reads at its entry, reads_of(callee) (gen_core.entry_reads; given by the test), and a prototype that leaves one out
-    which the original writes before every call is reported the same way."""
+    which the original writes before every call is reported the same way.
+    The callers of a file that declares the callee nowhere, or only with `...` while its definition takes a fixed list
+    (_lost_undeclared), are held to the same: the original writes the register before every call and the callee's C uses it."""
     if reads_of is None and sites_of is None:
         reads_of = _entry_reads
     if sites_of is None:
@@ -295,7 +487,10 @@ def scan_lost(srcdir='src', sites_of=None, reads_of=None):
             spans[f] = [(m.group(1), m.group(2), m.end(), ms[i + 1].start() if i + 1 < len(ms) else len(texts[f])) for i, m in enumerate(ms)]
             for n, plist, b, e in spans[f]:
                 bodies[n] = (plist, texts[f][b:e])
-    for callee, f, calls, (pi, pf), (ri, rfl), rf in sorted(scan_regs(srcdir)):
+    regs = sorted(scan_regs(srcdir))
+    heartbeat.phase('protocheck: registers the original sets')
+    for k, (callee, f, calls, (pi, pf), (ri, rfl), rf) in enumerate(regs):
+        heartbeat.step(k + 1, len(regs), '%s in %s' % (callee, f))
         if pi >= ri:
             continue
         load(f)
@@ -324,6 +519,20 @@ def scan_lost(srcdir='src', sites_of=None, reads_of=None):
             lost = ['r%d' % (4 + i) for i in used if wrs and all('r%d' % (4 + i) in w for w in wrs)]
             if lost:
                 out.append((caller, f, callee, lost))
+    for caller, f, callee, missing in _lost_undeclared(srcdir):
+        load(f)
+        for g in sorted(glob.glob(srcdir + '/*.c')):
+            load(g)
+        names = [x.strip().split()[-1].lstrip('*') for x in bodies[callee][0].split(',')
+                 if x.strip() and x.strip() != 'void' and not re.match(r'(?:const\s+)?(?:Stk\d+\b|(?:float|double)\b(?!\s*\*))', x.strip())]
+        used = [i for i in missing if i < len(names) and re.search(r'(?<![\w.])%s\b' % re.escape(names[i]), bodies[callee][1])]
+        rd = reads_of(callee) if reads_of is not None else None
+        if rd is not None:
+            used = [i for i in used if 'r%d' % (4 + i) in rd]
+        wrs = [w for c, w in (sites_of(caller) or []) if c == callee] if used else []
+        lost = ['r%d' % (4 + i) for i in used if wrs and all('r%d' % (4 + i) in w for w in wrs)]
+        if lost and (caller, f, callee) not in {(c, g, n) for c, g, n, _ in out}:
+            out.append((caller, f, callee, lost))
     if reads_of is not None:
         files = [f for f in sorted(glob.glob(srcdir + '/*.c')) if not f.split('/')[-1].startswith(('gen_tmp', 'zz_'))]
         for f in files:
@@ -408,7 +617,23 @@ def main(argv):
     for n, f, calls, (pi, pf), (ri, rfl), rf in sorted(regs):
         print('%s: %s passes %d integer and %d float register(s) in %d call(s), %s takes %d and %d' % (n, f, pi, pf, calls, rf, ri, rfl))
     print('protocheck: %d (file, function) pair(s) call with fewer argument registers than the callee takes' % len(regs))
-    if short or regs:
+    bare = scan_undeclared()
+    for n, f, calls, passed, takes in sorted(bare):
+        print('%s: %s is not declared there and passes %d argument(s) in %d call(s), the definition takes %d' % (f, n, passed, calls, takes))
+    print('protocheck: %d (file, function) pair(s) call an undeclared function with fewer arguments than it takes' % len(bare))
+    dots = scan_variadic()
+    for n, f, calls, passed, takes in sorted(dots):
+        print('%s: declares %s with `...` and passes %d argument(s) in %d call(s), the definition takes %d' % (f, n, passed, calls, takes))
+    print('protocheck: %d (file, function) pair(s) call through a wrong variadic declaration with fewer arguments than it takes' % len(dots))
+    casts = scan_cast()
+    for n, f, calls, passed, takes in sorted(casts):
+        print('%s: calls %s through a cast with %d argument(s) in %d call(s), the definition takes %d' % (f, n, passed, calls, takes))
+    print('protocheck: %d (file, function) pair(s) call through a cast with fewer arguments than the callee takes' % len(casts))
+    dropped = scan_discarded()
+    for n, f, callee, words in sorted(dropped):
+        print('%s: %s loads %d word(s) right before calling %s and passes them nowhere' % (f, n, words, callee))
+    print('protocheck: %d call(s) follow loads that are passed nowhere' % len(dropped))
+    if short or regs or bare or dots or casts or dropped:
         sys.exit(1)
 
 

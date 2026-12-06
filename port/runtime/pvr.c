@@ -24,6 +24,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "game.h"
 #include "port.h"
 #include "render.h"
 
@@ -913,10 +914,20 @@ void pvr_start_render(void)
        above 0x400000): the render takes the buffer whose base is the nearest at or above it */
     uint32_t key = REG(PVR + 0x020) & VRAM_MASK;
     struct tabuf *b = 0;
+#ifdef GAME_TA_ISP_OFFSET
+    /* game.h names the distance from PARAM_BASE to the frame's TA_ISP_BASE: the render takes the buffer at exactly that
+       distance. "Nearest at or above" below is a default (Power Stone 2's layout, a library set up once); a game that
+       sets its library up twice leaves the first set-up's empty buffers behind, and one of them can be the nearest
+       (Jet Set Radio, native port: PARAM_BASE 0, the frame at 0x14C180, an empty buffer at 0x0C0000 drawn every frame) */
     for (int i = 0; i < TABUFS; i++)
-        if (bufs[i].frame && bufs[i].key >= key && (!b || bufs[i].key - key < b->key - key ||
-                                                    (bufs[i].key == b->key && bufs[i].frame > b->frame)))
+        if (bufs[i].frame && bufs[i].key == ((key + GAME_TA_ISP_OFFSET) & VRAM_MASK) && (!b || bufs[i].frame > b->frame))
             b = &bufs[i];
+#endif
+    if (!b)
+        for (int i = 0; i < TABUFS; i++)
+            if (bufs[i].frame && bufs[i].key >= key && (!b || bufs[i].key - key < b->key - key ||
+                                                        (bufs[i].key == b->key && bufs[i].frame > b->frame)))
+                b = &bufs[i];
     if (!b)
         b = cur;
     renders++;

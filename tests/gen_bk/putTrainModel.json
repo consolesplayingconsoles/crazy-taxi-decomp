@@ -1,0 +1,26 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  },
+  {
+   "about": "directed: flips 0C0445A8 (taken)",
+   "regs": {},
+   "poke": {
+    "00000078": "13000000"
+   }
+  }
+ ],
+ "holdout": [
+  {
+   "about": "second case: other inputs (0)",
+   "regs": {
+    "r4": "0C800000",
+    "r5": "0C800100",
+    "r6": "0C800200",
+    "r7": "0C800300"
+   }
+  }
+ ]
+}

@@ -3,8 +3,16 @@
 
 void SJMEM_Error(void);
 void SJRBF_Error(void);
-void SJUNI_Error(void);
 
+
+int ADXCRS_Lock(void);
+int ADXCRS_Unlock(void);
+int ADXERR_CallErrFunc(int, ...);
+int ADXSTM_OpenFname(int, int);
+int ADXT_Stop(int);
+int adxt_start_stm(int);
+int ADXT_StartFname(int a4, int a5);
+void SJUNI_Error(void);
 
 void SJUNI_Error(void)
 {

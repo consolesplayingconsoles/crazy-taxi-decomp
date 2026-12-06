@@ -2,6 +2,14 @@
 """sdk_place.py: the SDK's C in its library's folder: sdk/<library>/, out of the game's src/. Run in the repo. Stdlib only.
 
     python3 tools/5-generated/sdk_place.py [--fix]
+    python3 tools/5-generated/sdk_place.py --check     fails while a library function's C is in src/ (the pre-commit hook)
+    python3 tools/5-generated/sdk_place.py --leaks     fails on a function whose text is the SDK's own source (the pre-commit hook)
+
+The tools that write C (the generator's batches, handcase.py) write a library's functions straight to sdk/<library>/ (where(),
+groups()), making the folder as the generator makes src/; --fix moves what an older run or a hand left in src/.
+sdk/ holds the decomp's C and is committed. The SDK's own source never goes there: sdk_source.py keeps it in sdk-source/ (git-
+ignored), and --leaks fails on any function of the repo's C (src/ or sdk/) whose text, comments and spacing aside, is that of
+sdk-source/<function>.c.
 
 src/ is the game's own code. A function inside a library block of sdk.txt (a `range` line) is the SDK's, and its C belongs in
 sdk/<library>/ (tools/common/layout.py): sdk/naomi/, sdk/kamui/, sdk/shinobi/, sdk/sofdec/, sdk/runtime/, sdk/boot/.
@@ -79,9 +87,10 @@ LIBC = set('memcpy memmove memset memcmp strlen strcpy strncpy strcmp strncmp st
 
 
 def by_name(name):
-    """the library a name says, or None"""
+    """the library a name says, or None. The game's own copy of a C library function may be named game_<name> (a native port's
+    setup names it so, apart from the host's): it is still that library function"""
     bare = name.lstrip('_')
-    if name in LIBC:
+    if name in LIBC or (name.startswith('game_') and name[5:] in LIBC):
         return 'runtime'
     for lib, pat in PREFIX:
         if re.match(pat, bare):
@@ -111,6 +120,64 @@ def libraries():
                 last = lib
             if last:
                 out[n] = last
+    return out
+
+
+_LIBS = {}
+
+
+def _library_of(name):
+    """the library a listed function's C belongs to, or None for the game's (libraries(), read once a run)"""
+    if 'map' not in _LIBS:
+        _LIBS['map'] = libraries()
+    return _LIBS['map'].get(name)
+
+
+def groups(names):
+    """{library or None: [names]}: a batch of functions grouped by the folder their C goes to, in the order given"""
+    out = {}
+    for n in names:
+        out.setdefault(_library_of(n), []).append(n)
+    return out
+
+
+def where(stem, names):
+    """the path a new C file named stem, holding these functions, is written to: sdk/<library>/<stem>.c for one library's
+    functions, src/<stem>.c for the game's. The game's and a library's together are an error: group them first (groups())."""
+    libs = set(groups(names))
+    if len(libs) > 1:
+        raise ValueError('%s: one file for the game\'s and a library\'s functions, or two libraries: %s' % (stem, ', '.join(names)))
+    lib = libs.pop() if libs else None
+    return 'src/%s.c' % stem if lib is None else 'sdk/%s/%s.c' % (lib, stem)
+
+
+def _norm(text):
+    """C text with comments, preprocessor lines and spacing taken out: two texts that differ only there are the same code"""
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text, flags=re.S)
+    t = re.sub(r'(?m)^[ \t]*#(?:[^\n\\]|\\.|\\\n)*', ' ', t)
+    t = re.sub(r'\s+', ' ', t)
+    return re.sub(r' ?([^\w ]) ?', r'\1', t).strip()
+
+
+def leaks():
+    """[(file, function)]: the repo's C (src/ and sdk/) whose definition of a function is, comments and spacing aside, that
+    function's definition in sdk-source/<function>.c (the SDK's own source, kept local)"""
+    if not os.path.isdir('sdk-source'):
+        return []
+    out = []
+    for f in layout.c_files():
+        text = open(f, errors='replace').read()
+        for name, start, end in definitions(text):
+            src = os.path.join('sdk-source', name + '.c')
+            if not os.path.isfile(src):
+                continue
+            mine = _norm(text[start:end])
+            if mine.endswith('{}'):          # an empty function is written one way only: the same text is not a copy
+                continue
+            stext = open(src, errors='replace').read()
+            theirs = [stext[s:e] for n, s, e in definitions(stext) if n == name] or [stext]
+            if mine in {_norm(t) for t in theirs}:
+                out.append((f, name))
     return out
 
 
@@ -172,6 +239,19 @@ def part(text, everything, defs):
 
 
 def main(argv):
+    if '--leaks' in argv:
+        found = leaks()
+        for f, name in found:
+            print('%s: %s is the SDK\'s own source (sdk-source/%s.c): the repo holds the decomp\'s C, never the SDK\'s' % (f, name, name))
+        return 1 if found else 0
+    if '--check' in argv:
+        files = plan()
+        for f, groups_, text, helpers in files:
+            print('%s: the C of %s, the SDK\'s, belongs in sdk/<library>/'
+                  % (f, ', '.join(n for k, g in sorted(groups_.items(), key=lambda kv: kv[0] or '') if k for n, s, e in g)))
+        if files:
+            print('python3 tools/5-generated/sdk_place.py --fix moves it')
+        return 1 if files else 0
     fix = '--fix' in argv
     moved = {}                      # function -> (old file, new file, old stem, new stem)
     whole = split = 0

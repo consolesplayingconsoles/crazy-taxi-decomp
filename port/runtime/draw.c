@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "render.h"
@@ -43,11 +44,13 @@ static const char *vs_src =
     "layout(location=2) in vec4 col;\n"
     "layout(location=3) in vec4 ofs;\n"
     "layout(location=4) in float flatw;\n"
+    "layout(location=5) in vec4 box;\n"
     "uniform vec2 screen;\n"
     "uniform float squeeze;\n"
     "uniform float anchor;\n"
     "noperspective out vec2 v_uv; noperspective out vec4 v_col; noperspective out vec4 v_ofs; noperspective out float v_invw;\n"
     "flat out float v_flat;\n"
+    "flat out vec4 v_box;\n"
     "void main() {\n"
     /* pos.z is W. The vertices are in screen space already (the TA takes them projected), and OpenGL gets them with W 1:
        cutting a triangle at the screen's edge is then plain 2D. The PowerVR's way: 1/W and every attribute over W are
@@ -61,13 +64,14 @@ static const char *vs_src =
     "  float x = anchor + (pos.x - anchor) * squeeze;\n"
     "  gl_Position = vec4(x / screen.x * 2.0 - 1.0, 1.0 - pos.y / screen.y * 2.0, 0.0, 1.0);\n"
     "  float iw = 1.0 / w;\n"
-    "  v_uv = uv * iw; v_col = col * iw; v_ofs = ofs * iw; v_invw = iw; v_flat = flatw;\n"
+    "  v_uv = uv * iw; v_col = col * iw; v_ofs = ofs * iw; v_invw = iw; v_flat = flatw; v_box = box;\n"
     "}\n";
 
 static const char *fs_src =
     "#version 330 core\n"
     "noperspective in vec2 v_uv; noperspective in vec4 v_col; noperspective in vec4 v_ofs; noperspective in float v_invw;\n"
     "flat in float v_flat;\n"
+    "flat in vec4 v_box;\n"
     "uniform sampler2D tex;\n"
     "uniform int alpha_test, shade, textured, ignore_tex_alpha;\n"
     "uniform float alpha_ref;\n"
@@ -75,6 +79,14 @@ static const char *fs_src =
     "void main() {\n"
     "  float pw = 1.0 / v_invw;\n"                  /* this pixel's W: the attributes over W, back to themselves */
     "  vec2 uv = v_uv * pw; vec4 col = v_col * pw; vec4 ofs = v_ofs * pw;\n"
+    /* a screen sprite takes its picture from the texels its corners span and no others. On the console's 640 pixels its
+       pixels fall on those texels' centres; drawn larger, the smoothing at its edge reached half a texel past it: the next
+       letter of a font sheet, the unused rest of a logo's texture, a line along the sprite's side. Held half a texel in */
+    "  if (v_flat > 0.0 && textured != 0) {\n"
+    "    vec2 h = 0.5 / vec2(textureSize(tex, 0));\n"
+    "    vec2 lo = v_box.xy + h, hi = v_box.zw - h, mid = (v_box.xy + v_box.zw) * 0.5;\n"
+    "    uv = vec2(lo.x <= hi.x ? clamp(uv.x, lo.x, hi.x) : mid.x, lo.y <= hi.y ? clamp(uv.y, lo.y, hi.y) : mid.y);\n"
+    "  }\n"
     "  vec4 t = texture(tex, uv);\n"
     "  if (ignore_tex_alpha != 0) t.a = 1.0;\n"
     "  vec4 c;\n"
@@ -136,7 +148,8 @@ void render_setup(void)
     glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(struct rvert), (void *)20);
     glVertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(struct rvert), (void *)24);
     glVertexAttribPointer(4, 1, GL_FLOAT, GL_FALSE, sizeof(struct rvert), (void *)28);
-    for (int i = 0; i < 5; i++)
+    glVertexAttribPointer(5, 4, GL_FLOAT, GL_FALSE, sizeof(struct rvert), (void *)offsetof(struct rvert, box));
+    for (int i = 0; i < 6; i++)
         glEnableVertexAttribArray(i);
     uint32_t px = 0xFFFFFFFF;
     glGenTextures(1, &white);
@@ -175,6 +188,16 @@ void render_tris(const struct rvert *v, unsigned n, const struct rdraw *mode)
         float w = v[i].z;
         float f = (w > 0.0f && v[i + 1].z == w && v[i + 2].z == w) ? w : 0.0f;
         verts[nverts - n + i].flatw = verts[nverts - n + i + 1].flatw = verts[nverts - n + i + 2].flatw = f;
+        /* and the texture coordinates the three corners span (the fragment shader's hold on a sprite's sampling) */
+        float u0 = v[i].u, u1 = u0, v0 = v[i].v, v1 = v0;
+        for (unsigned k = 1; k < 3; k++) {
+            u0 = v[i + k].u < u0 ? v[i + k].u : u0, u1 = v[i + k].u > u1 ? v[i + k].u : u1;
+            v0 = v[i + k].v < v0 ? v[i + k].v : v0, v1 = v[i + k].v > v1 ? v[i + k].v : v1;
+        }
+        for (unsigned k = 0; k < 3; k++) {
+            float *b = verts[nverts - n + i + k].box;
+            b[0] = u0, b[1] = v0, b[2] = u1, b[3] = v1;
+        }
     }
 }
 

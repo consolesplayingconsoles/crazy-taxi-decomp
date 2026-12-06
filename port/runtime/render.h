@@ -12,6 +12,7 @@ struct rvert {
     uint32_t offset; /* the specular (offset) colour PowerVR adds */
     float flatw;     /* set by render_tris: W of a triangle whose three vertices share one W (a screen sprite), else 0 */
     uint32_t group;  /* the polygon (a strip, a lone triangle or a sprite) this vertex belongs to: translucent polygons are sorted whole */
+    float box[4];    /* set by render_tris for a flat triangle: the texture coordinates its corners span (u0, v0, u1, v1) */
 };
 
 /* a draw: a run of triangles sharing one texture and blend mode */

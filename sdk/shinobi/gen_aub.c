@@ -76,9 +76,7 @@ int vmsfs_rewrite_exec_file(int a4, int a5, int a6, int a7, int a8);
 int vmsfs_setvolume(int a4, int a5);
 int vmsfs_fisexist(int a4, int a5);
 int vmsfs_fsetparam(int a4, int a5, int a6);
-int gdFsDaGetInfoG(int a4, int a5, int a6, int a7);
 void kmiRegisterCallback(int a4, int a5, int a6, int a7);
-int pdLcdGetDirection(int a4);
 int vmsio_ismount(int a4);
 int ADXT_StartSj(int a4, int a5, int a6, int a7);
 int syCfgGetLanguage(int a4, int a5, int a6);
@@ -88,12 +86,34 @@ int ADXT_StartFname(int a4, int a5);
 int ADXSTM_Seek(int a4, int a5);
 
 
+struct o0_int { int v; };
+struct o10_int { char p[0x10]; int v; };
+struct o14_int { char p[0x14]; int v; };
+struct o3A_short { char p[0x3A]; short v; };
+struct o4_int { char p[0x4]; int v; };
+struct o8_int { char p[0x8]; int v; };
+struct oC_int { char p[0xC]; int v; };
+int kdSetGetMediaInfoEx(int, int, int, int);
+int kdSetSetCondition(int, int, int, int);
+int pdVibIsReady(int);
+int pdVibSetUnitInfo(int, int, int, int, int, int);
+int search_fat_dir(int, int);
+int set_fat(int, int);
+int write_fat(int);
+int write_dir(int a4, int a5, int a6, int a7);
+int gdFsDaReleaseG(int a4, int a5, int a6, int a7);
+int vmsfs_xwrite1(int a4, int a5);
+int pdVibStart(int a4, int a5, int a6);
+int gdFsDaGetInfoG(int a4, int a5, int a6, int a7);
+int pdVibEnumUnitCallback(int a4, int a5, int a6, int a7);
+int pdLcdGetDirection(int a4);
+
 int gdFsDaGetInfoG(int a4, int a5, int a6, int a7)
 {
     register int t0;
+    register int t3;
     register int t1;
     register int t2;
-    register int t3;
 
     t0 = gdFsReopenHn((*(int *)(((*(int *)0xC177A8C) + 0x14))), 0x0, 0x0, 0x0);
     t1 = 0xFFFFFFF3;
@@ -109,12 +129,12 @@ int gdFsDaGetInfoG(int a4, int a5, int a6, int a7)
             *(unsigned int *)(((*(int *)((t0 + 0x0))) + 0x1C)) = t0;
             t0 = ((int (*)(void))(((((struct o40_int *)((*(int *)(((*(int *)0xC177A8C) + 0xC)))))->v))))();
         }
-        _builtin_set_imask(((unsigned int)(((t2 & 0xF) << 2) << 2) >> 4));
+        _builtin_set_imask(t2);
         t0 = 0x0;
         if (t3 == 0) {
             t0 = 0xFFFFFFF3;
         }
-        t1 = t0;
+        return t0;
     }
     return t1;
 }

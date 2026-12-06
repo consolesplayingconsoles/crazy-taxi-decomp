@@ -47,7 +47,7 @@ The Pac-Man maze in place of Arcade's city: Pac-Man drives, the ghosts are the f
 
 ## Walking Tour
 
-Get out of the cab and walk, run and jump around Crazy Taxi's city, take over traffic cars and trams, and hail a taxi, with no time limit.
+Get out of the cab and walk, run and jump around Crazy Taxi's city, look around (hold L), take over traffic cars and trams, and hail a taxi, with no time limit.
 [Walking Tour Video](https://www.instagram.com/reel/DexUUJZxsxl/).
 
 <table>
@@ -64,7 +64,7 @@ Get out of the cab and walk, run and jump around Crazy Taxi's city, take over tr
 ```
 examples/
   common.sh        copies this decomp into a work tree and applies layers
-  layers/          the layers the examples share: fares, no-sea, no-demo, empty-city, course-kit, no-route
+  layers/          the layers the examples share: fares, no-sea, no-demo, empty-city, course-kit, no-route, time-picker
   tools/           course_kit.py: the game's model and collision records, as the layers' C reads them
   tux-racer/  doom/  pac-man/
     build.sh       the build
@@ -73,6 +73,7 @@ examples/
     tools/         writes the example's data file (COLDC1.BIN or COLDC2.BIN) and the header its C reads
   walking-tour/
     build.sh  config.json  layer.patch
+    tools/         subtitle.py: the title logo's "Walking Tour Mod by cpc" (SPRCOMM.BIN)
 ```
 
 ## Building a mod

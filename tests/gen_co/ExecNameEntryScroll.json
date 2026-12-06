@@ -1,0 +1,17 @@
+{
+ "dev": [
+  {
+   "about": "rescue: empty case",
+   "regs": {}
+  }
+ ],
+ "holdout": [
+  {
+   "regs": {},
+   "poke": {
+    "0C2864D8": "00ff0201000200000000ff01ff0001ffff01020101ff0200ff0001020002ff01"
+   },
+   "about": "fuzz: 7 new instructions"
+  }
+ ]
+}

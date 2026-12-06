@@ -3,12 +3,31 @@
   {
    "about": "rescue: empty case",
    "regs": {}
+  },
+  {
+   "regs": {},
+   "poke": {
+    "0C2B99A8": "01000000"
+   },
+   "about": "fuzz: 16 new instructions"
   }
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {
+    "r6": "7FFFFFFF"
+   },
+   "poke": {
+    "0C2B99A8": "00a0f00c",
+    "0C2B99B0": "20000000"
+   },
+   "calls": [
+    {},
+    {
+     "r0": "00000000"
+    }
+   ],
+   "about": "fuzz: 9 new instructions"
   }
  ]
 }

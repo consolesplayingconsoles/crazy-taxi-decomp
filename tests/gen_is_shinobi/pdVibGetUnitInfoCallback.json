@@ -7,8 +7,11 @@
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "regs": {},
+   "poke": {
+    "0C2B99A4": "c26b30f90ec7dd01e4887534a20f0b0d04c36ed80e71e0fd77b07670eb940bd5"
+   },
+   "about": "fuzz: 13 new instructions"
   }
  ]
 }

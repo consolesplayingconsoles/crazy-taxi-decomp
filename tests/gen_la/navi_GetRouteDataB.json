@@ -8255,10 +8255,6 @@
      }
     }
    ]
-  },
-  {
-   "about": "rescue: empty case",
-   "regs": {}
   }
  ]
 }

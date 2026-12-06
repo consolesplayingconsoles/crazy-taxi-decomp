@@ -1,5 +1,6 @@
 diff --git a/mod-sources.txt b/mod-sources.txt
 new file mode 100644
+index 0000000..95f0221
 --- /dev/null
 +++ b/mod-sources.txt
 @@ -0,0 +1,8 @@
@@ -12,6 +13,7 @@ new file mode 100644
 +config/*.h
 +quick.h
 diff --git a/src/checkpiece_b.c b/src/checkpiece_b.c
+index 0f6363e..a2599a8 100644
 --- a/src/checkpiece_b.c
 +++ b/src/checkpiece_b.c
 @@ -10,6 +10,7 @@
@@ -22,7 +24,7 @@ diff --git a/src/checkpiece_b.c b/src/checkpiece_b.c
  int PutCourse_CheckPiece(int n, int g, int type, int pt, float d, float sx, float r)
  {
      int cg, k;
-@@ -82,7 +83,7 @@
+@@ -82,7 +83,7 @@ int PutCourse_CheckPiece(int n, int g, int type, int pt, float d, float sx, floa
      cg = CAR(0x60);
      if (IN(g, 0x14F, 0x162) || cg == 0x147 || cg == 0x148) {
          if (cg == 0x147 || cg == 0x148) {                       /* the camera's grid is the tunnel's: which area it is in */
@@ -33,6 +35,7 @@ diff --git a/src/checkpiece_b.c b/src/checkpiece_b.c
              if (AREA == 23 || AREA == 22)
 diff --git a/src/config/README.md b/src/config/README.md
 new file mode 100644
+index 0000000..bea670c
 --- /dev/null
 +++ b/src/config/README.md
 @@ -0,0 +1,23 @@
@@ -61,6 +64,7 @@ new file mode 100644
 +* The split changes only when growth shows it is needed.
 diff --git a/src/config/debug.h b/src/config/debug.h
 new file mode 100644
+index 0000000..1f67114
 --- /dev/null
 +++ b/src/config/debug.h
 @@ -0,0 +1,8 @@
@@ -74,6 +78,7 @@ new file mode 100644
 +#define DEBUG_PRESS_EVERY 20            /* frames between those presses */
 diff --git a/src/config/drive.h b/src/config/drive.h
 new file mode 100644
+index 0000000..f1a5985
 --- /dev/null
 +++ b/src/config/drive.h
 @@ -0,0 +1,38 @@
@@ -117,9 +122,10 @@ new file mode 100644
 +#define CAM_DOWN_MAX    20.0f           /* at most this much down */
 diff --git a/src/config/foot.h b/src/config/foot.h
 new file mode 100644
+index 0000000..b31ceb4
 --- /dev/null
 +++ b/src/config/foot.h
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,84 @@
 +/* Walking Tour settings: on foot. See README.md here for how they are split. */
 +
 +/* Controls on foot (PAD_* in game.h). Driving is the game's own. */
@@ -128,6 +134,8 @@ new file mode 100644
 +#define BTN_HAIL        PAD_X           /* a taxi pulls up in front of you */
 +#define BTN_SPRINT      PAD_B           /* held: run */
 +#define SPRINTING       (PAD_HELD & BTN_SPRINT)
++#define LOOKING         (PAD_L > 128)   /* left trigger past half: look around (the stick turns the view, he
++                                           stands and faces it) */
 +#define STICK_DEAD      16              /* stick travel (of 128) ignored around the centre */
 +
 +/* Timing on foot */
@@ -186,12 +194,25 @@ new file mode 100644
 +#define TARGET_PULL     0.8f            /* and the look-at */
 +#define TARGET_KEEP     0.3f
 +
++/* Looking around (LOOKING): over his right shoulder, closer than the follow camera. Letting go eases
++   back to the follow camera from there. */
++#define LOOK_TURN       2               /* heading per frame per stick unit (of 128; 0x10000 a turn) */
++#define LOOK_TILT       1               /* and up or down */
++#define LOOK_PITCH_MAX  0x2000          /* up to 45 degrees up or down */
++#define LOOK_DIST       28.0f           /* the eye this far behind him */
++#define LOOK_HEIGHT     20.0f           /* this high */
++#define LOOK_SIDE       6.0f            /* and this far to his right */
++#define LOOK_AHEAD      30.0f           /* it looks at a point this far along the view */
++#define LOOK_STEP       4.0f            /* a wall between his head and the eye: probed in steps this long, */
++#define LOOK_WALL       3.0f            /* the eye kept this far out of it (it comes in, in front of the wall) */
++
 +/* A fare on foot */
 +#define FARE_BEHIND     14.0f           /* jogs this far behind him */
 +#define FARE_CATCH      0.12f           /* closing this share of the gap a frame */
 +#define PICKUP_RAISE    3.0f            /* a passenger standing in the pickup's bed, raised to show */
 diff --git a/src/config/tram.h b/src/config/tram.h
 new file mode 100644
+index 0000000..4624b75
 --- /dev/null
 +++ b/src/config/tram.h
 @@ -0,0 +1,40 @@
@@ -237,6 +258,7 @@ new file mode 100644
 +#define TRAM_HALT       0.15f           /* what it slows by a frame when something ahead holds it (braking from the top speed takes about 20 frames) */
 diff --git a/src/config/world.h b/src/config/world.h
 new file mode 100644
+index 0000000..5b3b2d0
 --- /dev/null
 +++ b/src/config/world.h
 @@ -0,0 +1,24 @@
@@ -265,6 +287,7 @@ new file mode 100644
 +#define FLY_SETTLE      0.5f            /* a bounce lower than this: standing again */
 +#define FLY_FLAT        15.0f           /* this high above the ground, flat out (a plank) */
 diff --git a/src/course_b.c b/src/course_b.c
+index f9bad9f..9840716 100644
 --- a/src/course_b.c
 +++ b/src/course_b.c
 @@ -1,3 +1,4 @@
@@ -272,7 +295,7 @@ diff --git a/src/course_b.c b/src/course_b.c
  /* PutCourse: the course pieces to draw this frame, written from the shape of the Android port's function and the Dreamcast code
     (which keeps the window and section searches as functions of their own: getPieceWindow, findSplineSection). */
  
-@@ -11,7 +12,7 @@
+@@ -11,7 +12,7 @@ typedef struct { float radius; NLpoint3 pos; float pad; } CoursePiece;
  #define COURSE_B        (*(CoursePiece **)0x0C1EE804)
  #define CAM_POS         ((NLpoint3 *)0x0C179840)
  #define CAM_SP_NUM      (*(int *)0x0C2A6EC0)
@@ -283,6 +306,7 @@ diff --git a/src/course_b.c b/src/course_b.c
  
 diff --git a/src/game.h b/src/game.h
 new file mode 100644
+index 0000000..7badba2
 --- /dev/null
 +++ b/src/game.h
 @@ -0,0 +1,173 @@
@@ -460,9 +484,10 @@ new file mode 100644
 +#define CUSTOMER_TASK   ((unsigned int)kyakuTaskExec)                  /* kyakuTaskExec: a customer's event */
 +#define PERSON_SIZE     100                         /* a crowd's person record */
 diff --git a/src/game_p.c b/src/game_p.c
+index ff49bf4..01a6993 100644
 --- a/src/game_p.c
 +++ b/src/game_p.c
-@@ -270,6 +270,7 @@
+@@ -270,6 +270,7 @@ extern void PutRenderTexture(int mode);
  extern void nlRenderTextureEnd(void);
  
  /* Game 2, or menu mode 1 set: Put_Remain_Time_Mode2; otherwise Put_Remain_Time; the gear box either way. */
@@ -470,7 +495,7 @@ diff --git a/src/game_p.c b/src/game_p.c
  void Put_Default2_Sprite(void)
  {
      if (*(int *)0x0C1EE210 == 2 || GetMenuMode(1) != 0) {
-@@ -277,7 +278,7 @@
+@@ -277,7 +278,7 @@ void Put_Default2_Sprite(void)
      } else {
          Put_Remain_Time();
      }
@@ -479,28 +504,11 @@ diff --git a/src/game_p.c b/src/game_p.c
  }
  
  /* Run frames (gdc_CourseLoadExec, then a flip) until the busy flag at 0C26E0F8 drops; at least one. */
-@@ -1853,7 +1854,7 @@
- void menuTopHandler(void)
- {
-     menuOpenStep();
--    menuCursor(0, 7, 0);
-+    menuCursor(0, 7, 0x14);                                   /* walking-tour layer */
-     menuPutFrame();
-     menuPutSprites(0x0C0A0720, (void *)0x0C2A1A84, *(int *)0x0C2A1AD8 + 8, 24);
-     menuPutHelpBar(0, (float)(-*(int *)0x0C2A1AD8), 416.0f);
-@@ -2135,7 +2136,7 @@
-         *(int *)0x0C1EE214 = 0;
-     } else if (p[1] == 2) {
-         *(int *)0x0C1EE238 = 0;
--        *(int *)0x0C1EE210 = 2;
-+        *(int *)0x0C1EE210 = 0;                                   /* walking-tour layer */
-         *(int *)0x0C1EE214 = p[2] - 2;
-     } else {
-         *(int *)0x0C1EE238 = 4;
 diff --git a/src/gen_adr.c b/src/gen_adr.c
+index 15dca03..430fc38 100644
 --- a/src/gen_adr.c
 +++ b/src/gen_adr.c
-@@ -25,14 +25,14 @@
+@@ -25,14 +25,14 @@ int menuItemDifficulty(int a4, int a5)
      t0 = *(int *)0xC2A1ADC;
      t12 = 0x8;
      t13 = 0xC28A4EA;
@@ -518,9 +526,10 @@ diff --git a/src/gen_adr.c b/src/gen_adr.c
          }
          u16 = u6;
 diff --git a/src/gen_aes.c b/src/gen_aes.c
+index cc1f668..409b048 100644
 --- a/src/gen_aes.c
 +++ b/src/gen_aes.c
-@@ -87,6 +87,7 @@
+@@ -87,6 +87,7 @@ struct oBC_uint { char p[0xBC]; unsigned int v; };
  struct oC_float { char p[0xC]; float v; };
  
  
@@ -528,7 +537,7 @@ diff --git a/src/gen_aes.c b/src/gen_aes.c
  int psgJolt(int a4, int a5, float f4)
  {
      int stk[14];
-@@ -344,5 +345,6 @@
+@@ -344,5 +345,6 @@ int psgJolt(int a4, int a5, float f4)
      *(unsigned int *)((((((short)((short)((((struct o154_short *)(a4))->v)) * (short)0xCC) + 0xC2ADCE4) + 0x3C) + 0x84) + 0x4)) = (*(int *)((((a5 + 0x3C) + 0x84) + 0x4)));
      *(unsigned int *)((((((short)((short)((((struct o154_short *)(a4))->v)) * (short)0xCC) + 0xC2ADCE4) + 0x3C) + 0x84) + 0x8)) = (*(int *)((((a5 + 0x3C) + 0x84) + 0x8)));
      psgUpdatePartTracks(a4, 0.919999957f);
@@ -537,9 +546,10 @@ diff --git a/src/gen_aes.c b/src/gen_aes.c
 +    return 0;
  }
 diff --git a/src/gen_aez.c b/src/gen_aez.c
+index 807fa0e..54e1980 100644
 --- a/src/gen_aez.c
 +++ b/src/gen_aez.c
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,7 @@ extern int nlRotateAY();
  int nlTranslateV(int);
  int pedDraw(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7);
  
@@ -547,7 +557,7 @@ diff --git a/src/gen_aez.c b/src/gen_aez.c
  int pedDraw(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7)
  {
      int t13;
-@@ -83,7 +84,7 @@
+@@ -83,7 +84,7 @@ int pedDraw(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float
      R7 = (0x0);
      goto L_C0501F2;
      L_C0501F2:;
@@ -557,9 +567,10 @@ diff --git a/src/gen_aez.c b/src/gen_aez.c
      nlObjPutUseViewMatrix(0xC5AA038);
      goto L_C05024E;
 diff --git a/src/gen_afb.c b/src/gen_afb.c
+index 827196d..6c5aca6 100644
 --- a/src/gen_afb.c
 +++ b/src/gen_afb.c
-@@ -26,6 +26,7 @@
+@@ -26,6 +26,7 @@ struct o8_float { char p[0x8]; float v; };
  struct o8_int { char p[0x8]; int v; };
  
  
@@ -567,7 +578,7 @@ diff --git a/src/gen_afb.c b/src/gen_afb.c
  int psgFrameState2(int a4)
  {
      int t0;
-@@ -70,7 +71,7 @@
+@@ -70,7 +71,7 @@ int psgFrameState2(int a4)
                      *(unsigned int *)((a4 + 0x10)) = (short)(GetAverageAngle((*(int *)((a4 + 0x10))), (R1004), 0.199999988f));
                      psgStepBlend(a4);
                      psgPutShadow(a4);
@@ -576,7 +587,7 @@ diff --git a/src/gen_afb.c b/src/gen_afb.c
                  } else {
                      FcvStoreBuffer((*(int *)((a4 + 0x34))), (a4 + 0x3C), (*(float *)((a4 + 0x38))));
                      nlMultiMatrix(0xC179180);
-@@ -87,7 +88,7 @@
+@@ -87,7 +88,7 @@ int psgFrameState2(int a4)
                      }
                      nlTranslate(u29, u30, u31);
                      psgUpdatePartTracks(a4);
@@ -585,7 +596,7 @@ diff --git a/src/gen_afb.c b/src/gen_afb.c
                      *(float *)((a4 + 0x38)) = ((*(float *)((a4 + 0x38))) + 1.0f);
                      if ((*(int *)((a4 + 0x0))) != 32) {
                      } else {
-@@ -201,13 +202,13 @@
+@@ -201,13 +202,13 @@ int psgFrameState2(int a4)
              if (((*(signed char *)((a4 + 0x149))) & 128) != 0) {
                  psgPutShadow(a4);
                  psgStepBlend(a4);
@@ -601,7 +612,7 @@ diff --git a/src/gen_afb.c b/src/gen_afb.c
                  *(float *)((a4 + 0x38)) = ((*(float *)((a4 + 0x38))) + (*(float *)(((0x120 + a4) + 0x0))));
                  *(unsigned int *)(((0x150 + a4) + 0x0)) = (((*(int *)(((0x150 + a4) + 0x0))) & 0x0) | ((unsigned int)((int)((unsigned int)((*(int *)((a4 + 0x150))) + 0x1) & 0xFFFFFFFF)) << 0));
                  if (!(3.0f > t210) && (t223 = *(int *)(((0x150 + a4) + 0x0)), (unsigned int)t223 <= (unsigned int)0x258)) {
-@@ -223,7 +224,7 @@
+@@ -223,7 +224,7 @@ int psgFrameState2(int a4)
          nlPushMatrix(0x0);
          psgPutShadow(a4);
          psgUpdatePartTracks(a4);
@@ -611,9 +622,10 @@ diff --git a/src/gen_afb.c b/src/gen_afb.c
          if (!((*(float *)((a4 + 0x38))) > 10.0f)) {
          } else {
 diff --git a/src/gen_agj.c b/src/gen_agj.c
+index c97c8b0..f81b11f 100644
 --- a/src/gen_agj.c
 +++ b/src/gen_agj.c
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ float nlLength(int, int);
  int setObjPlace(int, int);
  void setObjGroupExec(int a4, int a5, int a6, int a7, float f4);
  
@@ -621,7 +633,7 @@ diff --git a/src/gen_agj.c b/src/gen_agj.c
  void setObjGroupExec(int a4, int a5, int a6, int a7, float f4)
  {
      int t2;
-@@ -70,7 +71,7 @@
+@@ -70,7 +71,7 @@ void setObjGroupExec(int a4, int a5, int a6, int a7, float f4)
          t1 = t23;
          t2 = t25;
      }
@@ -631,18 +643,10 @@ diff --git a/src/gen_agj.c b/src/gen_agj.c
          t33 = *(int *)((a4 + 0x14));
          t34 = *(short *)((t33 + 0x10));
 diff --git a/src/gen_ahj.c b/src/gen_ahj.c
+index 5b70bf8..8a7d19d 100644
 --- a/src/gen_ahj.c
 +++ b/src/gen_ahj.c
-@@ -57,7 +57,7 @@
-     (((struct o8_uint *)0xC1EE788)->v) = (((((struct o8_int *)0xC1EE788)->v)) + 0x1);
-     t23 = (((struct o0_int *)0xC1EE210)->v);
-     if (((*(int *)0xC0E5338) == 0) && ((t24 = (((struct o24_int *)0xC1EE7C8)->v), t24 == 1) && ((t25 = (((struct o0_int *)0xC1EE788)->v), t25 == 1) && ((t26 = (((struct oC_int *)0xC1EE788)->v), (int)t26 > 0) && ((t23 != 2) || ((t23 == 2) && ((t27 = (((struct o4_int *)0xC1EE210)->v), t27 != 0) && (t28 = *(int *)0xC2A9904, t28 == 0)))))))) {
--        (((struct oC_uint *)0xC1EE788)->v) = (((((struct oC_int *)0xC1EE788)->v)) - 1);
-+        /* walking-tour layer: the timer is frozen */
-     }
-     t33 = (((struct o0_int *)0xC1EE210)->v);
-     t111 = t33;
-@@ -75,7 +75,7 @@
+@@ -77,7 +77,7 @@ int GS_GameMain(void)
                  t76 = t59;
                  if (t59 != 1) {
                      if ((int)((((struct o2C_int *)0xC1EE7C8)->v)) >= (int)((((struct o20_int *)0xC1EE7C8)->v))) {
@@ -652,9 +656,10 @@ diff --git a/src/gen_ahj.c b/src/gen_ahj.c
                          (((struct o2C_uint *)0xC1EE7C8)->v) = 0x0;
                      }
 diff --git a/src/gen_ahy.c b/src/gen_ahy.c
+index e3f5a13..d6e8dec 100644
 --- a/src/gen_ahy.c
 +++ b/src/gen_ahy.c
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ extern int Put_Remain_Time_Mode2();
  int Put_TotalDrum_Update(void);
  int Put_Default_Sprite(int a4, int a5, int a6, int a7, float f4, float f5, float f6);
  
@@ -662,7 +667,7 @@ diff --git a/src/gen_ahy.c b/src/gen_ahy.c
  int Put_Default_Sprite(int a4, int a5, int a6, int a7, float f4, float f5, float f6)
  {
      int t2;
-@@ -23,5 +24,6 @@
+@@ -23,5 +24,6 @@ int Put_Default_Sprite(int a4, int a5, int a6, int a7, float f4, float f5, float
      } else {
          t7 = ((int (*)(int, int, int, int, float, float, float))(Put_Remain_Time_Mode2))(a4, a5, a6, a7, f4, f5, f6);
      }
@@ -671,9 +676,10 @@ diff --git a/src/gen_ahy.c b/src/gen_ahy.c
 +    return 0;
  }
 diff --git a/src/gen_alh.c b/src/gen_alh.c
+index 2bd1f11..b8e96cc 100644
 --- a/src/gen_alh.c
 +++ b/src/gen_alh.c
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,7 @@ struct o4_uint { char p[0x4]; unsigned int v; };
  struct o8_uint { char p[0x8]; unsigned int v; };
  
  
@@ -681,7 +687,7 @@ diff --git a/src/gen_alh.c b/src/gen_alh.c
  int psgFrameState3(int a4)
  {
      int t5;
-@@ -297,7 +298,7 @@
+@@ -297,7 +298,7 @@ int psgFrameState3(int a4)
          if ((t282 != 4) && ((t282 != 5) && ((t282 != 6) && ((t282 != 7) && ((t282 != 8) && ((t282 != 9) && (t282 != 10))))))) {
              t283 = ((int (*)(int, int, float, float))(psgJolt))(a4, (a4 + 0x3C), u276, u280);
          } else {
@@ -691,6 +697,7 @@ diff --git a/src/gen_alh.c b/src/gen_alh.c
      }
      t293 = nlPopMatrix(0x1);
 diff --git a/src/gen_ane.c b/src/gen_ane.c
+index 41ba8bc..7f715e6 100644
 --- a/src/gen_ane.c
 +++ b/src/gen_ane.c
 @@ -4,6 +4,7 @@
@@ -701,7 +708,7 @@ diff --git a/src/gen_ane.c b/src/gen_ane.c
  int pedGetSubwayFlag(float f4, float f5)
  {
      int t1;
-@@ -13,10 +14,10 @@
+@@ -13,10 +14,10 @@ int pedGetSubwayFlag(float f4, float f5)
      float u5;
      int t13;
  
@@ -715,9 +722,10 @@ diff --git a/src/gen_ane.c b/src/gen_ane.c
          u5 = 8e+01f;
          if (!(_builtin_fabsf((u4 - u3)) > u5)) {
 diff --git a/src/gen_ano.c b/src/gen_ano.c
+index d856f2e..579a273 100644
 --- a/src/gen_ano.c
 +++ b/src/gen_ano.c
-@@ -11,6 +11,7 @@
+@@ -11,6 +11,7 @@ int putLevelCTFontAssist(int, int, int, int, int);
  int vibIsReady(void);
  int menuOptionHandler(void);
  
@@ -725,24 +733,25 @@ diff --git a/src/gen_ano.c b/src/gen_ano.c
  int menuOptionHandler(void)
  {
      int t2;
-@@ -18,10 +19,10 @@
+@@ -18,10 +19,10 @@ int menuOptionHandler(void)
      int t10;
      int t11;
  
 -    menuOpenStep();
 -    t2 = 0x0;
 +    modOptionsOpen();                                   /* walking-tour layer */
-+    t2 = 0x47;                                   /* walking-tour layer */
++    t2 = 0x44;                                   /* walking-tour layer */
      if ((vibIsReady()) == 0) {
 -        t2 = 0x80;
-+        t2 = 0xC7;
++        t2 = 0xC4;
      }
      menuCursor(0x0, 0x9, t2);
      menuPutFrame();
 diff --git a/src/gen_ant.c b/src/gen_ant.c
+index 6b5337f..68bacc6 100644
 --- a/src/gen_ant.c
 +++ b/src/gen_ant.c
-@@ -15,7 +15,7 @@
+@@ -15,7 +15,7 @@ int sysCfgRead(int a4, int a5, int a6)
          *(unsigned int *)0xC2A11BC = 0x0;
      }
      t3 = syCfgGetLanguage(0xC2A11C0);
@@ -751,7 +760,7 @@ diff --git a/src/gen_ant.c b/src/gen_ant.c
          t5 = *(int *)0xC2A11C0;
          switch (t5) {
          case 0:
-@@ -39,7 +39,7 @@
+@@ -39,7 +39,7 @@ int sysCfgRead(int a4, int a5, int a6)
          }
          t23 = t5;
      } else {
@@ -761,9 +770,10 @@ diff --git a/src/gen_ant.c b/src/gen_ant.c
      }
      return t23;
 diff --git a/src/gen_aon.c b/src/gen_aon.c
+index 9c289b7..e0fd006 100644
 --- a/src/gen_aon.c
 +++ b/src/gen_aon.c
-@@ -45,6 +45,9 @@
+@@ -45,6 +45,9 @@ int replay(int);
  /* manual: the point goes to gdc_CoursePointLoadReq by value (the generated form dropped it and passed only the float) */
  int exec_CarMain(void);
  
@@ -773,7 +783,7 @@ diff --git a/src/gen_aon.c b/src/gen_aon.c
  int exec_CarMain(void)
  {
      float u8;
-@@ -119,9 +122,9 @@
+@@ -119,9 +122,9 @@ int exec_CarMain(void)
      nlUnitMatrix();
      carGroundCheck(0xC1790CC);
      if ((int)(*(int *)0xC179488) < (int)0x4) {
@@ -785,7 +795,7 @@ diff --git a/src/gen_aon.c b/src/gen_aon.c
      }
      replay(0x5);
      u8 = *(float *)0xC1EE2F4;
-@@ -394,7 +397,7 @@
+@@ -394,7 +397,7 @@ int exec_CarMain(void)
              u296 = (*(float *)(((int)stk + 44)));
              u296 = u296 + 600.0f * (nlFastCos((unsigned short)(*(short *)0xC1791C0)));
              *(float *)(((int)stk + 44)) = u296;
@@ -794,7 +804,7 @@ diff --git a/src/gen_aon.c b/src/gen_aon.c
          }
          t349 = t298;
      } else {
-@@ -417,7 +420,7 @@
+@@ -417,7 +420,7 @@ int exec_CarMain(void)
                  u320 = (*(float *)(((int)stk + 44)));
                  u320 = u320 + 220.0f * (nlFastCos(((unsigned short)(*(short *)0xC1791C0) - 3072)));
                  *(float *)(((int)stk + 44)) = u320;
@@ -803,7 +813,7 @@ diff --git a/src/gen_aon.c b/src/gen_aon.c
              } else {
                  t331 = t303;
                  if (t303 == 3) {
-@@ -428,7 +431,7 @@
+@@ -428,7 +431,7 @@ int exec_CarMain(void)
                      u329 = (*(float *)(((int)stk + 44)));
                      u329 = u329 + 30.0f * (nlFastCos((unsigned short)(*(short *)0xC1791C0)));
                      *(float *)(((int)stk + 44)) = u329;
@@ -813,9 +823,10 @@ diff --git a/src/gen_aon.c b/src/gen_aon.c
                  t337 = t331;
              }
 diff --git a/src/gen_aou.c b/src/gen_aou.c
+index 39e9a5b..8ae7a25 100644
 --- a/src/gen_aou.c
 +++ b/src/gen_aou.c
-@@ -23,6 +23,7 @@
+@@ -23,6 +23,7 @@ struct o20_int { char p[0x20]; int v; };
  struct o24_float { char p[0x24]; float v; };
  
  
@@ -823,7 +834,7 @@ diff --git a/src/gen_aou.c b/src/gen_aou.c
  int Drv_Put(void)
  {
      int t0;
-@@ -76,12 +77,12 @@
+@@ -76,12 +77,12 @@ int Drv_Put(void)
      t17 = (((struct o0_int *)0xC2AD000)->v);
      if ((t16 != 2) && (t16 != 4)) {
          if (((*(signed char *)0xC2AD1DF) & 128) != 0) {
@@ -839,9 +850,10 @@ diff --git a/src/gen_aou.c b/src/gen_aou.c
      nlGetTranslate(0xC2AD004);
      if (((*(signed char *)0xC2AD1DF) & 1) != 0) {
 diff --git a/src/gen_aps.c b/src/gen_aps.c
+index 0c9e6cf..fa9e0c4 100644
 --- a/src/gen_aps.c
 +++ b/src/gen_aps.c
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ struct oC_float { char p[0xC]; float v; };
  struct oF4_short { char p[0xF4]; short v; };
  
  
@@ -849,7 +861,7 @@ diff --git a/src/gen_aps.c b/src/gen_aps.c
  int pedUpdate(int a4, int a5, int a6, int a7, float f4, float f5)
  {
      float t8;
-@@ -66,7 +67,7 @@
+@@ -66,7 +67,7 @@ int pedUpdate(int a4, int a5, int a6, int a7, float f4, float f5)
      F4 = f4;
      F5 = f5;
      L_C04FA82:;
@@ -859,9 +871,10 @@ diff --git a/src/gen_aps.c b/src/gen_aps.c
      if ((((((struct o50_int *)(R4))->v)) != 2)) goto L_C04FAD0;
      goto L_C04FA9C;
 diff --git a/src/gen_atz.c b/src/gen_atz.c
+index 5d1b85c..ea7ac1a 100644
 --- a/src/gen_atz.c
 +++ b/src/gen_atz.c
-@@ -79,6 +79,7 @@
+@@ -79,6 +79,7 @@ struct o8_int { char p[0x8]; int v; };
  
  
  
@@ -869,7 +882,7 @@ diff --git a/src/gen_atz.c b/src/gen_atz.c
  int psgFrameState4(int a4)
  {
      int stk[36];
-@@ -412,7 +413,7 @@
+@@ -412,7 +413,7 @@ int psgFrameState4(int a4)
                      *(float *)(((int)stk + 76)) = 0.0f;
                      nlUnitVector((((int)stk + 12) + 0x3C));
                      *(unsigned int *)((a4 + 0x10)) = (nlArcTan2((*(float *)(((int)stk + 72))), (*(float *)(((int)stk + 80)))));
@@ -878,7 +891,7 @@ diff --git a/src/gen_atz.c b/src/gen_atz.c
                      if ((((((struct o0_int *)0xC1EE20C)->v)) == 2) && (t678 = (((struct o8_int *)0xC1EE20C)->v), t678 == 14)) {
                          if (((*(signed char *)((a4 + 0x14B))) & 4) == 0) {
                              *(unsigned int *)((a4 + 0x10)) = ((*(int *)((a4 + 0x10))) + 0x8000);
-@@ -452,7 +453,7 @@
+@@ -452,7 +453,7 @@ int psgFrameState4(int a4)
                      (((struct o78_uint *)(a4))->v) = 0x0;
                      (((struct o7C_uint *)(a4))->v) = 0x0;
                      (((struct o80_uint *)(a4))->v) = 0x0;
@@ -887,24 +900,11 @@ diff --git a/src/gen_atz.c b/src/gen_atz.c
                      if ((((((struct o0_int *)0xC1EE20C)->v)) == 2) && (t743 = (((struct o8_int *)0xC1EE20C)->v), t743 == 14)) {
                          t744 = *(signed char *)((a4 + 0x154));
                          nlTranslateV(((signed char)(((t744 << 1) + t744) << 2) + 0xC13F3BC));
-diff --git a/src/gen_dk.c b/src/gen_dk.c
---- a/src/gen_dk.c
-+++ b/src/gen_dk.c
-@@ -45,9 +45,7 @@
-     }
-     t6 = *(signed char *)0xC28A4F6;
-     t7 = ((CheckBoxFlag(((((struct o0_int *)0xC2A11C4)->v)))) << 2);
--    if (t6 == 0) {
--        t7 = 0x3FFFE;
--    }
-+    t7 = 0x3FFFC;                                   /* walking-tour layer */
-     menuCursorBox(0x0, 0x13, t7);
-     menuPutFrame();
-     menuPutSprites(0xC0A0770, 0xC2A1A84, (((((struct o0_int *)0xC2A1AD8)->v)) + 0x8), 0x18);
 diff --git a/src/gen_dn.c b/src/gen_dn.c
+index abb3d46..0b6ad66 100644
 --- a/src/gen_dn.c
 +++ b/src/gen_dn.c
-@@ -32,6 +32,7 @@
+@@ -32,6 +32,7 @@ struct o60_short { char p[0x60]; short v; };
  struct oF4_short { char p[0xF4]; short v; };
  
  
@@ -912,7 +912,7 @@ diff --git a/src/gen_dn.c b/src/gen_dn.c
  int pedDodgeCheck(int a4, int a5, int a6, float f4, float f5)
  {
      float u7;
-@@ -75,7 +76,7 @@
+@@ -75,7 +76,7 @@ int pedDodgeCheck(int a4, int a5, int a6, float f4, float f5)
      F4 = f4;
      F5 = f5;
      L_C04FC5A:;
@@ -921,7 +921,7 @@ diff --git a/src/gen_dn.c b/src/gen_dn.c
      R14 = (R4);
      F14 = (F5);
      F15 = (F4);
-@@ -111,7 +112,7 @@
+@@ -111,7 +112,7 @@ int pedDodgeCheck(int a4, int a5, int a6, float f4, float f5)
      if ((t24 == -1)) goto L_C04FF48;
      goto L_C04FEBE;
      L_C04FEBE:;
@@ -931,9 +931,10 @@ diff --git a/src/gen_dn.c b/src/gen_dn.c
      L_C04FEC6:;
      if ((((((struct o60_short *)(R14))->v)) == 0)) goto L_C04FED6;
 diff --git a/src/gen_dy.c b/src/gen_dy.c
+index 2177241..978a108 100644
 --- a/src/gen_dy.c
 +++ b/src/gen_dy.c
-@@ -21,6 +21,7 @@
+@@ -21,6 +21,7 @@ struct oC_int { char p[0xC]; int v; };
  struct oC_uint { char p[0xC]; unsigned int v; };
  
  
@@ -941,7 +942,7 @@ diff --git a/src/gen_dy.c b/src/gen_dy.c
  int drvJolt(float f4, float f5)
  {
      float u12;
-@@ -136,5 +137,6 @@
+@@ -136,5 +137,6 @@ int drvJolt(float f4, float f5)
              (((struct oC_uint *)0xC2AD4A4)->v) = 0x2000;
          }
      }
@@ -950,9 +951,10 @@ diff --git a/src/gen_dy.c b/src/gen_dy.c
 +    return 0;
  }
 diff --git a/src/gen_el.c b/src/gen_el.c
+index 79ae74e..4fc83f2 100644
 --- a/src/gen_el.c
 +++ b/src/gen_el.c
-@@ -118,6 +118,7 @@
+@@ -118,6 +118,7 @@ struct oD_uchar { char p[0xD]; unsigned char v; };
  
  
  
@@ -960,7 +962,7 @@ diff --git a/src/gen_el.c b/src/gen_el.c
  int camUpdate(int a4)
  {
      int stk[28];
-@@ -933,18 +934,18 @@
+@@ -933,18 +934,18 @@ int camUpdate(int a4)
      L_C026E62:;
      *(float *)(((int)stk + 88)) = w0_0;
      if ((((((struct o38_int *)0xC179928)->v)) == 0)) goto L_C026E88;
@@ -983,7 +985,7 @@ diff --git a/src/gen_el.c b/src/gen_el.c
      L_C026F6E:;
      nlCalcPoint((((int)stk + 4) + 0x54), (((int)stk + 4) + 0x54));
      nlSubVector3op((((int)stk + 4) + 0x44), (((int)stk + 4) + 0x54), 0xC179914);
-@@ -978,14 +979,14 @@
+@@ -978,14 +979,14 @@ int camUpdate(int a4)
      L_C026F34:;
      w0_0 = (((((struct o10_float *)0xC1798A4)->v)) * 0.333333313f);
      w0_0 = w0_0 + ((((struct o0_float *)0xC0E4D90)->v)) * ((((struct o4_float *)0xC0E4DD8)->v));
@@ -1003,9 +1005,10 @@ diff --git a/src/gen_el.c b/src/gen_el.c
      L_C026D70:;
      (((struct o0_float *)0xC0E4DD8)->v) = ((((struct o15C_float *)((*(int *)(((int)stk + 84)))))->v));
 diff --git a/src/gen_gx.c b/src/gen_gx.c
+index 7dd7ea9..9668acb 100644
 --- a/src/gen_gx.c
 +++ b/src/gen_gx.c
-@@ -45,6 +45,8 @@
+@@ -45,6 +45,8 @@ void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5);
     leaves whatever register it last wrote, so the result is void here. Every use of the value the original re-reads from memory
     (**(R14 + 0x198)) is written as that read: the hoisted variable h0 was only set on one path, and the get-off count and the
     replay passenger number came out 0 on the others (directed cases 30 and 57). */
@@ -1014,7 +1017,7 @@ diff --git a/src/gen_gx.c b/src/gen_gx.c
  void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5)
  {
      int h0;
-@@ -222,7 +224,7 @@
+@@ -222,7 +224,7 @@ void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5)
      L_C025602:;
      return;
      L_C025328:;
@@ -1023,7 +1026,7 @@ diff --git a/src/gen_gx.c b/src/gen_gx.c
      R4 = (t50);
      if ((t50 == 0)) goto L_C025344;
      goto L_C025330;
-@@ -559,7 +561,7 @@
+@@ -559,7 +561,7 @@ void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5)
      R0 = ((nlCloseEvent(R14)));
      goto L_C025602;
      L_C024EC4:;
@@ -1033,9 +1036,10 @@ diff --git a/src/gen_gx.c b/src/gen_gx.c
      L_C024ECC:;
      if (((*(int *)((*(int *)((R14 + 0x198))) + 0x0)) == -1)) goto L_C024F1C;
 diff --git a/src/gen_ha.c b/src/gen_ha.c
+index d29e244..a48e52a 100644
 --- a/src/gen_ha.c
 +++ b/src/gen_ha.c
-@@ -11,6 +11,7 @@
+@@ -11,6 +11,7 @@ int pedSpawn(int, int, float);
  int pedUpdate(int, int, float);
  int crowdTask(int a4, int a5, float f4);
  
@@ -1043,7 +1047,7 @@ diff --git a/src/gen_ha.c b/src/gen_ha.c
  int crowdTask(int a4, int a5, float f4)
  {
      float t16;
-@@ -49,7 +50,7 @@
+@@ -49,7 +50,7 @@ int crowdTask(int a4, int a5, float f4)
      R5 = a5;
      F4 = f4;
      L_C04F68A:;
@@ -1053,9 +1057,10 @@ diff --git a/src/gen_ha.c b/src/gen_ha.c
      R12 = (0x64);
      R13 = (0x0);
 diff --git a/src/gen_hv.c b/src/gen_hv.c
+index 856430c..39354ab 100644
 --- a/src/gen_hv.c
 +++ b/src/gen_hv.c
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ int nlRotateAY(int);
  int nlTranslateV(int);
  int psgSeatMatrix(int a4);
  
@@ -1063,7 +1068,7 @@ diff --git a/src/gen_hv.c b/src/gen_hv.c
  int psgSeatMatrix(int a4)
  {
      int t2;
-@@ -18,7 +19,7 @@
+@@ -18,7 +19,7 @@ int psgSeatMatrix(int a4)
      int t4;
      int stk[9];
  
@@ -1072,22 +1077,11 @@ diff --git a/src/gen_hv.c b/src/gen_hv.c
      t2 = *(int *)0xC179488;
      if ((((*(int *)0xC1EE20C) == 2) && (t3 = *(int *)0xC1EE214, t3 == 11)) || (t4 = *(int *)0xC1EE214, t4 == 14)) {
          if ((*(int *)0xC1EE214) == 11) {
-diff --git a/src/gen_ik.c b/src/gen_ik.c
---- a/src/gen_ik.c
-+++ b/src/gen_ik.c
-@@ -48,7 +48,7 @@
-         if (((t4 & 0x10000000) != 0x10000000) && (t6 = *(int *)0xC1EE20C, t6 != 2)) {
-             Put_Pass_Time();
-         }
--        hudDrawTime();
-+        /* walking-tour layer: no clock */
-     } else {
-         t52 = 0x80;
-     }
 diff --git a/src/gen_ji.c b/src/gen_ji.c
+index 903b6ce..4064b02 100644
 --- a/src/gen_ji.c
 +++ b/src/gen_ji.c
-@@ -20,6 +20,7 @@
+@@ -20,6 +20,7 @@ struct o4_int { char p[0x4]; int v; };
  struct o8_int { char p[0x8]; int v; };
  
  
@@ -1095,7 +1089,7 @@ diff --git a/src/gen_ji.c b/src/gen_ji.c
  int crowdSpawn(int a4, int a5, int a6, int a7, float f4, float f5)
  {
      int t11;
-@@ -72,8 +73,8 @@
+@@ -72,8 +73,8 @@ int crowdSpawn(int a4, int a5, int a6, int a7, float f4, float f5)
      R0 = (0x64);
      R11 = (0x0);
      R12 = (0x0);
@@ -1107,9 +1101,10 @@ diff --git a/src/gen_ji.c b/src/gen_ji.c
      L_C04F220:;
      goto L_C04F584;
 diff --git a/src/gen_jj.c b/src/gen_jj.c
+index a6e80f8..4a2b71b 100644
 --- a/src/gen_jj.c
 +++ b/src/gen_jj.c
-@@ -49,6 +49,7 @@
+@@ -49,6 +49,7 @@ struct o4_uint { char p[0x4]; unsigned int v; };
  struct o8_int { char p[0x8]; int v; };
  
  
@@ -1117,7 +1112,7 @@ diff --git a/src/gen_jj.c b/src/gen_jj.c
  int gameState0(float f4)
  {
      int t26;
-@@ -115,7 +116,7 @@
+@@ -115,7 +116,7 @@ int gameState0(float f4)
          PutCourse_Init(((((struct o0_int *)0xC1EE20C)->v)));
          nd_peopleInitialize(0x46);
      }
@@ -1127,9 +1122,10 @@ diff --git a/src/gen_jj.c b/src/gen_jj.c
          Init_DCmini();
      }
 diff --git a/src/gen_mr.c b/src/gen_mr.c
+index 9ad4382..ee862bb 100644
 --- a/src/gen_mr.c
 +++ b/src/gen_mr.c
-@@ -38,6 +38,10 @@
+@@ -38,6 +38,10 @@ struct o4_int { char p[0x4]; int v; };
  struct o8_int { char p[0x8]; int v; };
  
  
@@ -1140,7 +1136,7 @@ diff --git a/src/gen_mr.c b/src/gen_mr.c
  int gameStateDrive(void)
  {
      int t0;
-@@ -55,7 +59,7 @@
+@@ -55,7 +59,7 @@ int gameStateDrive(void)
      if (t0 == 1) {
          return t0;
      }
@@ -1149,7 +1145,7 @@ diff --git a/src/gen_mr.c b/src/gen_mr.c
      Exec_Fog();
      t3 = (((struct o0_int *)0xC1EE20C)->v);
      if (t3 != 0) {
-@@ -100,8 +104,8 @@
+@@ -100,8 +104,8 @@ int gameStateDrive(void)
          ExecHelicopter();
      }
      Act_Execute();
@@ -1160,7 +1156,7 @@ diff --git a/src/gen_mr.c b/src/gen_mr.c
      if (((((struct o0_int *)0xC1EE20C)->v)) != 2) {
          crowdSpawn();
      }
-@@ -116,7 +120,7 @@
+@@ -116,7 +120,7 @@ int gameStateDrive(void)
          *(unsigned int *)0xC0E5320 = ((int)((int)((*(int *)0xC0E5320) + 0x1) % (int)0x2));
      }
      if ((*(int *)0xC0E5320) != 0) {
@@ -1169,50 +1165,11 @@ diff --git a/src/gen_mr.c b/src/gen_mr.c
      } else {
          t80 = 0xC0E5320;
      }
-diff --git a/src/gen_ob.c b/src/gen_ob.c
---- a/src/gen_ob.c
-+++ b/src/gen_ob.c
-@@ -138,15 +138,15 @@
-     goto L_C053C80;
-     L_C053C80:;
-     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + (R11 << 2))));
--    t43 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
-+    /* walking-tour layer: no game time digits */
-     goto L_C053D0A;
-     L_C053D0A:;
-     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + ((R1004) << 2))));
-     (((struct o4_float *)(R13))->v) = 74.0f;
--    t47 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
-+    /* walking-tour layer: no game time digits */
-     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + ((R1008) << 2))));
-     (((struct o4_float *)(R13))->v) = 116.0f;
--    t51 = ((int (*)(int))(nlSprPut))(0xC2A7F7C);
-+    /* walking-tour layer: no game time digits */
-     goto L_C053D32;
-     L_C053D32:;
-     if (((int)R14 >= (int)0xB)) goto L_C053D40;
-@@ -155,7 +155,7 @@
-     nlObjPutSetFadeColor(F15, F14, F14);
-     goto L_C053D40;
-     L_C053D40:;
--    Put_Remain_Time_Frame(R4, R5, R6);
-+    /* walking-tour layer: no game time label */
-     t57 = (int)(*(int *)((R12 + 0x0))) <= (int)0x14;
-     R0 = ((ResetFadeColor()));
-     if (t57) goto L_C053D5E;
-@@ -268,7 +268,7 @@
-     goto L_C053CFC;
-     L_C053CFC:;
-     *(unsigned int *)((R13 + 0x0)) = (*(int *)((R10 + (R11 << 2))));
--    t107 = ((int (*)(int, int, int))(nlSprPut))(0xC2A7F7C, R5, R6);
-+    /* walking-tour layer: no game time digits */
-     goto L_C053D0A;
-     L_C053BFC:;
-     R14 = (R13);
 diff --git a/src/gen_ov.c b/src/gen_ov.c
+index 8e9f9ef..bc9bc12 100644
 --- a/src/gen_ov.c
 +++ b/src/gen_ov.c
-@@ -23,11 +23,11 @@
+@@ -23,11 +23,11 @@ int menuItemVolume(int a4, int a5)
  
      t0 = *(int *)0xC2A1ADC;
      t3 = 0xC28A4ED;
@@ -1227,9 +1184,10 @@ diff --git a/src/gen_ov.c b/src/gen_ov.c
      }
      *(unsigned int *)(((int)stk + 0)) = (unsigned char)(*(signed char *)((t3 + 0x0)));
 diff --git a/src/gen_uf.c b/src/gen_uf.c
+index e87a231..4d02dce 100644
 --- a/src/gen_uf.c
 +++ b/src/gen_uf.c
-@@ -17,6 +17,7 @@
+@@ -17,6 +17,7 @@ struct o4_int { char p[0x4]; int v; };
  
  
  
@@ -1237,7 +1195,7 @@ diff --git a/src/gen_uf.c b/src/gen_uf.c
  int psgPickExitSide(int a4)
  {
      int t4;
-@@ -28,7 +29,7 @@
+@@ -28,7 +29,7 @@ int psgPickExitSide(int a4)
      *(unsigned int *)(((int)stk + 4)) = a4;
      { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 4) + 0x20)) = *(struct mv3 *)(0xC0D6064); }
      { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 4) + 0x14)) = *(struct mv3 *)(0xC0D6070); }
@@ -1247,9 +1205,10 @@ diff --git a/src/gen_uf.c b/src/gen_uf.c
      nlCalcPoint((((int)stk + 4) + 0x14), (((int)stk + 4) + 0x14));
      *(unsigned int *)(((int)stk + 8)) = 0xC2AD204;
 diff --git a/src/gen_uo.c b/src/gen_uo.c
+index 44fdfbf..bed41c8 100644
 --- a/src/gen_uo.c
 +++ b/src/gen_uo.c
-@@ -5,6 +5,7 @@
+@@ -5,6 +5,7 @@ float nlLength(int, int);
  int setObjGroupOpen(int);
  void ExecSetObject(int a4);
  
@@ -1257,7 +1216,7 @@ diff --git a/src/gen_uo.c b/src/gen_uo.c
  void ExecSetObject(int a4)
  {
      int t0;
-@@ -75,7 +76,7 @@
+@@ -75,7 +76,7 @@ void ExecSetObject(int a4)
          if (((int)t17 > 0) && (t33 = *(int *)((t19 + 0x1C)), t33 == 0)) {
              t19 = t24;
              t19 = (t19 + t20);
@@ -1266,22 +1225,11 @@ diff --git a/src/gen_uo.c b/src/gen_uo.c
              u26 = (*(float *)0xC2757E8);
              if (u26 > u25) {
                  t19 = (*(int *)0xC0EDBB8);
-diff --git a/src/gen_vc.c b/src/gen_vc.c
---- a/src/gen_vc.c
-+++ b/src/gen_vc.c
-@@ -31,7 +31,7 @@
-         if (t7 == 1) {
-             t9 = *(int *)0xC2A9904;
-             if (t9 == 0) {
--                *(unsigned int *)0xC1EE794 = ((*(int *)0xC1EE794) - 1);
-+                /* walking-tour layer: the timer is frozen */
-             }
-             t14 = t9;
-         }
 diff --git a/src/gen_vu.c b/src/gen_vu.c
+index aab58fb..d0f5e94 100644
 --- a/src/gen_vu.c
 +++ b/src/gen_vu.c
-@@ -9,6 +9,7 @@
+@@ -9,6 +9,7 @@ int nlSubVector3op(int, int, int);
  int nlUnitVector(int);
  int psgFaceTaxi(int a4);
  
@@ -1289,7 +1237,7 @@ diff --git a/src/gen_vu.c b/src/gen_vu.c
  int psgFaceTaxi(int a4)
  {
      float t2;
-@@ -18,7 +19,7 @@
+@@ -18,7 +19,7 @@ int psgFaceTaxi(int a4)
      int t9;
      int stk[8];
  
@@ -1299,9 +1247,10 @@ diff --git a/src/gen_vu.c b/src/gen_vu.c
      nlUnitVector(((int)stk + 4));
      t2 = nlInnerProduct(((int)stk + 4), 0xC0D5554);
 diff --git a/src/gen_wl.c b/src/gen_wl.c
+index ca47561..e5c3a14 100644
 --- a/src/gen_wl.c
 +++ b/src/gen_wl.c
-@@ -18,6 +18,7 @@
+@@ -18,6 +18,7 @@ int nlObjPutSetFadeColor(float, float, float);
  int paletteUpload(void);
  void MainLoop(int a4, float f4, float f5, float f6);
  
@@ -1309,7 +1258,7 @@ diff --git a/src/gen_wl.c b/src/gen_wl.c
  void MainLoop(int a4, float f4, float f5, float f6)
  {
      int t19;
-@@ -76,7 +77,7 @@
+@@ -76,7 +77,7 @@ void MainLoop(int a4, float f4, float f5, float f6)
      L_C02AA24:;
      getSwitch();
      nlObjPutSetFadeColor(F15, F15, F15);
@@ -1319,9 +1268,10 @@ diff --git a/src/gen_wl.c b/src/gen_wl.c
      t19 = *(int *)(((((*(int *)((R14 + 0x0))) & R9) << 2) + 0xC08ACEC));
      R13 = (t19);
 diff --git a/src/gen_xj.c b/src/gen_xj.c
+index bd745d0..bfca699 100644
 --- a/src/gen_xj.c
 +++ b/src/gen_xj.c
-@@ -68,13 +68,13 @@
+@@ -68,13 +68,13 @@ int req_load(void)
          if (((((struct o0_int *)0xC1EE20C)->v)) == 0) {
              t55 = 0xC08AE14;
          }
@@ -1339,9 +1289,10 @@ diff --git a/src/gen_xj.c b/src/gen_xj.c
  }
 diff --git a/src/mod.c b/src/mod.c
 new file mode 100644
+index 0000000..ef9147a
 --- /dev/null
 +++ b/src/mod.c
-@@ -0,0 +1,690 @@
+@@ -0,0 +1,754 @@
 +/* Crazy Taxi Walking Tour code. All of the mod is one block in the executable's filler (0x0C014000,
 +   48 KB; build.sh, patch_exe.py) and its data at run time comes from its own heap (heap.c). Hooks
 +   reach it through the game's own pool words; two of them in the driving frame handler: modCamera instead of camUpdate (early in the frame, after the pad is
@@ -1388,6 +1339,8 @@ new file mode 100644
 +static void dive(void);
 +static void drawFare(void);
 +static void followCam(void);
++static void lookSteer(void);
++static void lookCam(void);
 +
 +int out = 0;                                            /* 1 while the driver stands outside */
 +int kyakuVr = 0;                                        /* the camera mode as kyakuTaskExec's circle test reads it (pool word
@@ -1396,6 +1349,8 @@ new file mode 100644
 +static int savedMode = 0, savedSub = 0;                 /* camera to restore on the way back */
 +int yaw = 0;
 +static int hail = 0;                                    /* frames since X hailed (0: not hailing) */
++static int looking = 0;                                 /* 1 while LOOKING on foot: the stick turns the view */
++static int lookYaw = 0, lookPitch = 0;                  /* where it points: his heading, and up (+) or down */
 +static int runFrames = 0;                               /* frames since the run started */
 +static int gait = 0;                                     /* 0 standing, 1 walking or running, 2 halting */
 +static float walkFrame = 0.0f;
@@ -1448,12 +1403,22 @@ new file mode 100644
 +            jumpV = JUMP_SPEED;                         /* no jump motion in the game: a run carries on */
 +            airFrame = WALK_FIRST;                      /* in the air; from standing he runs there */
 +        }
++        if (LOOKING && !looking) {                      /* looking starts where he faces, level */
++            lookYaw = yaw;
++            lookPitch = 0;
++        }
++        looking = LOOKING;
 +        if (hail || ((PAD_PRESSED & BTN_HAIL) && jumpY == 0.0f)) {
 +            gait = 0;                                   /* standing still to hail: one press, the taxi */
 +            if (hail++ == 0)                            /* comes at once and the hand stays up a while */
 +                carHail();
 +            if (hail == HAIL_TIME)
 +                hail = 0;
++        } else if (looking) {                           /* the stick turns the view: he stands */
++            hail = 0;
++            gait = 0;
++            lookSteer();
++            standPush();                                /* standing, walls, cars and people still push him */
 +        } else {
 +            hail = 0;
 +            walk();
@@ -1466,43 +1431,34 @@ new file mode 100644
 +        }
 +        touchAfter();                                   /* set objects fly, people jump aside */
 +        drawDriver();
-+        followCam();
++        if (looking)
++            lookCam();
++        else
++            followCam();                                /* from where the look left it: it eases back */
 +    }
 +}
 +
 +
 +
-+/* The Options page's menuOpenStep call (its only literal: patch_exe.py). Pages open on item 0, which
-+   the mod hides (with 1, 2 and 6): the cursor moves to AUDIO (3) while it sits on one of them. */
++/* The Options page's menuOpenStep call (its only literal: patch_exe.py). The mod hides items 2 and 6:
++   the cursor moves to AUDIO (3) while it sits on one of them. */
 +void modOptionsOpen(void)
 +{
 +    int *sel;
 +
 +    menuOpenStep();
 +    sel = (int *)0x0C2A11DC + *(int *)0x0C2A11D8;       /* the menu state: depth, then a selection per depth */
-+    if (*sel < 3 || *sel == 6)
++    if (*sel == 2 || *sel == 6)
 +        *sel = 3;
 +}
 +
 +/* MainLoop's CheckSoftReset call, every frame in every mode, just after the pads are read (its only
 +   pool word: patch_exe.py). With DEBUG_QUICK_START, outside a run (MainMode 1) it presses Start and A
 +   every DEBUG_PRESS_EVERY frames: boot screens, title, mode menu (Arcade) and driver select go by. */
-+/* The menus' data (node links, label positions: words of the game's data block): no rules screen after
-+   ARCADE and ORIGINAL, CRAZY BOX and RECORDS and four options drawn off screen, the rest moved up. */
++/* The menus' data (label positions: words of the game's data block): two options (TRAFFIC DIFFICULTY,
++   CONTROLLER SETTING) drawn off screen, the rest moved up. The top menu is the game's own; the rules
++   screen after ARCADE and ORIGINAL is the time-picker layer's. */
 +static const unsigned int menuData[][2] = {
-+    { 0x0C09DFF0, 0x0C09DE08 },   /* no rules screen (Arcade) */
-+    { 0x0C09DFF8, 0x0C09DE08 },   /* no rules screen (Original) */
-+    { 0x0C09F914, 0x44FA0000 },   /* no Crazy Box in the menu (drawn off screen) */
-+    { 0x0C09F940, 0x43880000 },   /* menu: item 3 up a slot (320,252 -> 272,216) */
-+    { 0x0C09F944, 0x43580000 },   /* menu: item 3 up a slot (320,252 -> 272,216) */
-+    { 0x0C09F96C, 0x44FA0000 },   /* no Records in the menu (drawn off screen) */
-+    { 0x0C09F970, 0x437C0000 },   /* no Records in the menu (drawn off screen) */
-+    { 0x0C09F998, 0x43A00000 },   /* menu: item 5 up two slots (416,324 -> 320,252) */
-+    { 0x0C09F99C, 0x437C0000 },   /* menu: item 5 up two slots (416,324 -> 320,252) */
-+    { 0x0C09F9C4, 0x43D80000 },   /* menu: item 6 up two slots (528,360 -> 432,288) */
-+    { 0x0C09F9C8, 0x43900000 },   /* menu: item 6 up two slots (528,360 -> 432,288) */
-+    { 0x0C09F100, 0x44FA0000 },   /* options: no TIME SETTING */
-+    { 0x0C09F12C, 0x44FA0000 },   /* options: no TIME DIFFICULTY */
 +    { 0x0C09F158, 0x44FA0000 },   /* options: no TRAFFIC DIFFICULTY */
 +    { 0x0C09F208, 0x44FA0000 },   /* options: no CONTROLLER SETTING */
 +    { 0x0C09F188, 0x43340000 },   /* options: AUDIO to y 180 */
@@ -1514,14 +1470,6 @@ new file mode 100644
 +    { 0x0C09EB2C, 0x43340000 },   /* options: MONO y 180 */
 +    { 0x0C09EB58, 0x438D0000 },   /* options: OFF y 282 */
 +    { 0x0C09EB84, 0x438D0000 },   /* options: ON y 282 */
-+    { 0x0C09E99C, 0x44FA0000 },   /* options: time value 0 off screen */
-+    { 0x0C09E9C8, 0x44FA0000 },   /* options: time value 1 off screen */
-+    { 0x0C09E9F4, 0x44FA0000 },   /* options: time value 2 off screen */
-+    { 0x0C09EA20, 0x44FA0000 },   /* options: time value 3 off screen */
-+    { 0x0C09EA4C, 0x44FA0000 },   /* options: time value 4 off screen */
-+    { 0x0C09EA78, 0x44FA0000 },   /* options: time value 5 off screen */
-+    { 0x0C09EAA4, 0x44FA0000 },   /* options: time value 6 off screen */
-+    { 0x0C09EAD0, 0x44FA0000 },   /* options: time value 7 off screen */
 +};
 +
 +void modEveryFrame(void)
@@ -1683,6 +1631,7 @@ new file mode 100644
 +    if (((int *)ground)[7] == -1 || door[1] - ground[1] > DOOR_DROP_MAX)   /* only to ground near below: no */
 +        return;                                         /* getting out in the air (or over water) */
 +    psgSetPosPtr(ped, door);
++    looking = 0;                                        /* L held through the door: looking starts afresh */
 +    carRestSample(POS[1]);
 +    yaw = TAXI_YAW;
 +    savedMode = VR_MODE;
@@ -1983,6 +1932,72 @@ new file mode 100644
 +    return ((int *)g)[7] != -1 ? g[1] : -1.0e9f;
 +}
 +
++/* Looking around: the stick turns his heading and tilts the view (LOOK_TURN, LOOK_TILT); he faces it. */
++static void lookSteer(void)
++{
++    int sx = (PAD_STICK_X >> 8) - 128;
++    int sy = (PAD_STICK_Y >> 8) - 128;                  /* up < 0 */
++
++    if (sx > STICK_DEAD || sx < -STICK_DEAD)
++        lookYaw -= sx * LOOK_TURN;                      /* right: a turn to his right */
++    if (sy > STICK_DEAD || sy < -STICK_DEAD)
++        lookPitch -= sy * LOOK_TILT;
++    if (lookPitch > LOOK_PITCH_MAX)
++        lookPitch = LOOK_PITCH_MAX;
++    if (lookPitch < -LOOK_PITCH_MAX)
++        lookPitch = -LOOK_PITCH_MAX;
++    yaw = lookYaw;
++}
++
++/* The look-around camera: over his right shoulder, along the view (eye at its height: tilting up does
++   not sink it into the ground). A wall between his head and the eye brings the eye in, in front of
++   it. Both points ease there as the follow camera's do, so it neither cuts in nor cuts back out. */
++static void lookCam(void)
++{
++    float cp = nlCos(lookPitch), f[3], right[3], from[3], want[3], eye[3], p[3], q[3], target[3], len, d;
++
++    facing(lookYaw, f);
++    right[0] = -f[2];
++    right[2] = f[0];
++    f[0] *= cp;
++    f[1] = nlSin(lookPitch);
++    f[2] *= cp;
++    from[0] = POS[0];                                   /* his head: where the probe starts */
++    from[1] = POS[1] + LOOK_HEIGHT;
++    from[2] = POS[2];
++    want[0] = POS[0] - f[0] * LOOK_DIST + right[0] * LOOK_SIDE;
++    want[1] = from[1];
++    want[2] = POS[2] - f[2] * LOOK_DIST + right[2] * LOOK_SIDE;
++    eye[0] = want[0];
++    eye[1] = want[1];
++    eye[2] = want[2];
++    len = vecDistance(from, want);
++    for (d = LOOK_STEP; d < len + LOOK_STEP; d += LOOK_STEP) {
++        float t = (d > len ? len : d) / len;
++
++        p[0] = from[0] + (want[0] - from[0]) * t;
++        p[1] = from[1];
++        p[2] = from[2] + (want[2] - from[2]) * t;
++        q[0] = p[0];
++        q[1] = p[1];
++        q[2] = p[2];
++        checkColliWall(q, LOOK_WALL);
++        if (q[0] != p[0] || q[2] != p[2]) {             /* a wall: the eye stays a step short of it */
++            t = (d - LOOK_STEP) / len;
++            eye[0] = from[0] + (want[0] - from[0]) * t;
++            eye[2] = from[2] + (want[2] - from[2]) * t;
++            break;
++        }
++    }
++    target[0] = eye[0] + f[0] * LOOK_AHEAD;
++    target[1] = eye[1] + f[1] * LOOK_AHEAD;
++    target[2] = eye[2] + f[2] * LOOK_AHEAD;
++    camSetRatio(CAM_PULL, CAM_KEEP);
++    camSetTargetRatio(TARGET_PULL, TARGET_KEEP);
++    camSetEye(eye, 2);
++    camSetTarget(target, 2);
++}
++
 +/* GTA-style follow with the game's own chase-camera mechanics: the eye keeps its distance from the
 +   driver, from wherever it already is (dragged along, not spun), but sits along the slope under him
 +   (up the slope it drops behind him, down it rises) and the look-at tilts with it, as the game's
@@ -2033,9 +2048,10 @@ new file mode 100644
 +}
 +
 diff --git a/src/small_b.c b/src/small_b.c
+index 94cd972..87d25c9 100644
 --- a/src/small_b.c
 +++ b/src/small_b.c
-@@ -35,11 +35,12 @@
+@@ -35,11 +35,12 @@ void exec_GameSystem(void)
  }
  
  
@@ -2051,6 +2067,7 @@ diff --git a/src/small_b.c b/src/small_b.c
  
 diff --git a/src/touch.c b/src/touch.c
 new file mode 100644
+index 0000000..cf4dfea
 --- /dev/null
 +++ b/src/touch.c
 @@ -0,0 +1,480 @@
@@ -2536,6 +2553,7 @@ new file mode 100644
 +
 diff --git a/src/traffic.c b/src/traffic.c
 new file mode 100644
+index 0000000..5c63d84
 --- /dev/null
 +++ b/src/traffic.c
 @@ -0,0 +1,637 @@
@@ -3178,6 +3196,7 @@ new file mode 100644
 +}
 diff --git a/src/tram.c b/src/tram.c
 new file mode 100644
+index 0000000..143fe9e
 --- /dev/null
 +++ b/src/tram.c
 @@ -0,0 +1,474 @@
@@ -3656,9 +3675,10 @@ new file mode 100644
 +    tramPlace();
 +}
 diff --git a/tools/8-build/cbuild.py b/tools/8-build/cbuild.py
+index 12c4cec..3fc0d31 100644
 --- a/tools/8-build/cbuild.py
 +++ b/tools/8-build/cbuild.py
-@@ -329,7 +329,7 @@
+@@ -329,7 +329,7 @@ def pieces():
      if FILL1 < G0:                # between the fill block and the game code (an entry stub): as words, where it was
          open(asm + '/boot_stub.src', 'w').write(words_piece('fillEndStub', FILL1, G0, entry, section='PS'))
      nrep = 0
@@ -3667,7 +3687,7 @@ diff --git a/tools/8-build/cbuild.py b/tools/8-build/cbuild.py
          t = open(f, errors='replace').read()
          used, funcs = [], set()
  
-@@ -432,6 +432,24 @@
+@@ -432,6 +432,24 @@ def strip_names():
      return {l.split('#')[0].strip() for l in open('strip-functions.txt') if l.split('#')[0].strip()}
  
  
@@ -3692,7 +3712,7 @@ diff --git a/tools/8-build/cbuild.py b/tools/8-build/cbuild.py
  def prep_sources():
      for f in ('units.json', 'near.json'):
          if os.path.exists('%s/%s' % (OUT, f)):
-@@ -470,7 +488,10 @@
+@@ -470,7 +488,10 @@ def prep_sources():
                          t = t[:t.index('{', b[0])] + '{\n}\n' + t[b[1]:]
                          stubbed += 1
          open('%s/src/%s.c' % (OUT, stem), 'w').write(t)

@@ -9,6 +9,8 @@ struct o0_uint { unsigned int v; };
 struct o8_uint { char p[0x8]; unsigned int v; };
 
 
+static void iaOcbp(void *p);
+
 static void iaOcbp(void *p)
 {
     .DATA.W H'04A3

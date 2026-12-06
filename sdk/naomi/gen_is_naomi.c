@@ -48,6 +48,32 @@ extern void _builtin_st_ext(float (*)[4]);
 int gdFsCreateHnG(int, int, int, int);
 int gdFsSearchName(int, int, int);
 int gdFsSetGlobalErrG(int);
+struct o10_int { char p[0x10]; int v; };
+struct o14_int { char p[0x14]; int v; };
+int nlArcTan(float);
+float nlCos(int);
+int nlFreePalette(int);
+int nlMultiMatrix(int);
+int nlSearchPalette(int, int);
+int nlSetPaletteData(int, int, int);
+int nlSetPaletteMap(int, int);
+float nlTan(int);
+int nl_set_cnv_proj_pers(void);
+int nlPerspective_L(int a4, float f4, float f5, float f6);
+int nlPerspective_L_0c079730(int a4, float f4, float f5, float f6);
+int nlSetPalette(int a4, int a5);
+int kmSetSystemConfiguration(int, int, int, int);
+int nlLoadDummyTexture(void);
+int nlCreateVertexBuffer_clx22(int a4, int a5, int a6, int a7);
+int nlIntrSetVectorFunction(int a4, int a5);
+int nlSpriteLoadTextureOnce_Sub(int, int, int, int);
+int nlSpriteSetGarbagedTextureOnce_Sub(int, int, int);
+int nlSpriteLoadTextureGI(int a4, int a5);
+int nlSpriteSetGarbagedTexture(int a4);
+int nlSpriteSetGarbagedTextureGI(int a4);
+int nlSetCommonTextureParameter(int a4, int a5);
+int nlGetMatrix8(int a4);
+
 static float iaFscaC(int a)
 {
     float s;
@@ -67,7 +93,6 @@ static float iaFscaS(int a)
 int kdSetGetMediaInfoEx(int, int, int, int);
 int kmSetBorderColor(int, int, int, int, int);
 int kmSetEORCallback(int, int);
-int kmSetSystemConfiguration(int);
 int kmSetTexOverflowCallback(int, int);
 int kmiBGPlaneCountWords(int);
 int kmiBGPlanePutColor2(int, int, int, int);
@@ -91,8 +116,6 @@ int pdVibSetUnitInfo(int, int, int, int, int, int);
 int syChainAddHandler(int, int, int, int);
 int kmiProcessVertex_07(int a4);
 int kmiProcessVertex_13(int a4);
-int nlPerspective_L(int a4, float f4, float f5, float f6);
-int nlCreateVertexBuffer_clx22(int a4, int a5, int a6, int a7);
 int kmiProcessVertex_11(int a4);
 int kmiProcessVertex_03(int a4);
 float displayStrip_tex_spd(int a4, int a5, int a6);
@@ -114,7 +137,6 @@ void kmiRegisterPhIntHandler(int a4);
 int nlAtan256(float f4, float f5);
 void kmiDefaultFatalErrorCallback(int a4, int a5, int a6, int a7);
 int memcpy8(int a4, int a5, int a6);
-int nlSetCommonTextureParameter(int a4, int a5);
 int nlGetMatrix33on44(int a4);
 int nlGetMatrix34(int a4);
 int nlGetMatrix(int a4);
@@ -137,168 +159,7 @@ void nlObjPutSetTrnslMode(int a4, int a5);
 int fmMngSncmp_tail_0c170880(int a4, int a5, int a6, int a7);
 
 
-int nlPerspective_L(int a4, float f4, float f5, float f6)
-{
-    int stk[20];
-    register int t0;
-    register float t2;
-    register float u3;
-    register int t5;
-    register float t6;
-    register int t8;
-    register int t10;
-    register int t21;
-    register float t17;
-    register float t25;
-    register float u26;
-    register float u28;
-    register float u29;
-    register float u32;
-    register float u33;
-    register float u34;
-    register float u36;
-    register float u37;
 
-    *(unsigned int *)(((int)stk + 0)) = a4;
-    *(float *)(((int)stk + 8)) = f4;
-    t0 = *(int *)(((int)stk + 0));
-    t2 = nlTan((t0 >> 1));
-    u3 = *(float *)(((int)stk + 8));
-    *(float *)(((int)stk + 4)) = (u3 / (1.0f / t2));
-    if (((((struct oC_float *)0xC14A810)->v)) != 0.0f) {
-        t5 = nlArcTan((u3 / (1.0f / t2)));
-        *(unsigned int *)(((int)stk + 0)) = t5;
-        t6 = nlTan(t5);
-        t8 = nlArcTan((t6 * (((((struct oC_float *)0xC14A810)->v)) + 1.0f)));
-        *(float *)(((int)stk + 12)) = (1.0f / (nlCos(t8)));
-    } else {
-        t10 = nlArcTan((u3 / (1.0f / t2)));
-        *(float *)(((int)stk + 12)) = (1.0f / (nlCos(t10)));
-    }
-    t21 = (t0 >> 1);
-    if (((((struct o10_float *)0xC14A810)->v)) != 0.0f) {
-        t17 = nlTan((t0 >> 1));
-        t21 = (nlArcTan((t17 * (((((struct o10_float *)0xC14A810)->v)) + 1.0f))));
-    }
-    t25 = nlCos(t21);
-    (((struct oC_float *)0xC14A810)->v) = 0.0f;
-    (((struct o10_float *)0xC14A810)->v) = 0.0f;
-    u26 = *(float *)(((int)stk + 8));
-    u28 = ((1.0f / t2) * (1.0f / t25));
-    u29 = (((1.0f / t2) / u26) * (*(float *)(((int)stk + 12))));
-    (((struct o0_float *)0xC14A810)->v) = (u29 * 0.5f);
-    (((struct o4_float *)0xC14A810)->v) = (u28 * 0.5f);
-    (((struct o0_float *)0xC2B3490)->v) = (((((struct o14_float *)0xC14A810)->v)) * ((((struct o0_float *)0xC14A810)->v)));
-    u32 = (((struct o4_float *)0xC14A810)->v);
-    u33 = (((struct o18_float *)0xC14A810)->v);
-    (((struct o4_float *)0xC2B3490)->v) = (u33 * u32);
-    u34 = (((struct o0_float *)0xC2B3490)->v);
-    if (u34 > (u33 * u32)) {
-        (((struct o8_float *)0xC14A810)->v) = u34;
-    } else {
-        (((struct o8_float *)0xC14A810)->v) = (u33 * u32);
-    }
-    *(float *)(((int)stk + 16)) = ((1.0f / t2) / u26);
-    *(float *)(((int)stk + 20)) = 0.0f;
-    *(float *)(((int)stk + 24)) = 0.0f;
-    *(float *)(((int)stk + 28)) = 0.0f;
-    *(float *)(((int)stk + 32)) = 0.0f;
-    *(float *)(((int)stk + 36)) = (1.0f / t2);
-    *(float *)(((int)stk + 40)) = 0.0f;
-    *(float *)(((int)stk + 44)) = 0.0f;
-    *(float *)(((int)stk + 48)) = 0.0f;
-    *(float *)(((int)stk + 52)) = 0.0f;
-    *(float *)(((int)stk + 56)) = ((f5 + f6) / (f5 - f6));
-    *(float *)(((int)stk + 60)) = 1.0f;
-    *(float *)(((int)stk + 64)) = 0.0f;
-    *(float *)(((int)stk + 68)) = 0.0f;
-    u36 = (f5 * f6);
-    u37 = (u36 * (1.0f + 1.0f));
-    u37 = -u37;
-    *(float *)(((int)stk + 72)) = (u37 / (f5 - f6));
-    *(float *)(((int)stk + 76)) = 0.0f;
-    (((struct o0_float *)0xC2B7BDC)->v) = f5;
-    (((struct o4_float *)0xC2B7BDC)->v) = f6;
-    (((struct o8_float *)0xC2B7BDC)->v) = (1.0f / f5);
-    (((struct o18_float *)0xC2B315C)->v) = f5;
-    (((struct o0_float *)0xC2B315C)->v) = (-f5);
-    (((struct o1C_float *)0xC2B315C)->v) = f6;
-    (((struct o14_float *)0xC2B315C)->v) = (1.0f / f5);
-    nlMultiMatrix((((int)stk + 0) + 0x10));
-    return (nl_set_cnv_proj_pers());
-}
-
-int nlCreateVertexBuffer_clx22(int a4, int a5, int a6, int a7)
-{
-    register int t0;
-    register int t1;
-    register int t2;
-    register float u0;
-
-    t0 = (((struct o4_int *)0xC2AED38)->v);
-    t1 = (((((a4 + a5) + a6) + a7) + t0) + ((((a4 + a5) + a6) + a7) + t0));
-    if (((((struct o0_int *)0xC2AED38)->v)) == 3) {
-    } else {
-        t2 = (((struct o34_int *)0xC2AECF8)->v);
-        t1 = (((a5 + a6) + a7) + t0);
-        if (t2 == 32) {
-        } else {
-            t1 = (((a4 + a5) + a7) + t0);
-            if (t2 == 34) {
-            } else {
-                if (((((struct o34_int *)0xC2AECF8)->v)) == 36) {
-                    t2 = (((a4 + a5) + a6) + a7);
-                }
-                t1 = t2;
-            }
-        }
-    }
-    (((struct o0_uint *)0xC2AECF8)->v) = t1;
-    u0 = *(float *)0xC0750EC;
-    if (((((struct o0_int *)0xC2AED38)->v)) == 3) {
-        t2 = (int)((unsigned int)((int)((unsigned int)t1 + (unsigned int)0x0)) + ((((int)0x0 > (int)t1)) ? 1u : 0u));
-        (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)(t2 >> 1));
-        (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)(t2 >> 1));
-        (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)(t2 >> 1));
-        (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)(t2 >> 1));
-        (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)(t2 >> 1));
-    } else {
-        t2 = (((struct o34_int *)0xC2AECF8)->v);
-        if (t2 == 32) {
-            (((struct o4_float *)0xC2AECF8)->v) = 0.0f;
-            (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
-            (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)t1);
-            (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
-            (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)t1);
-        } else {
-            if (t2 == 34) {
-                (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)t1);
-                (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
-                (((struct oC_float *)0xC2AECF8)->v) = 0.0f;
-                (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
-                (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)t1);
-            } else {
-                if (((((struct o34_int *)0xC2AECF8)->v)) == 36) {
-                    (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)t1);
-                    (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
-                    (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)t1);
-                    (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
-                    (((struct o14_float *)0xC2AECF8)->v) = 0.0f;
-                }
-            }
-        }
-    }
-    t0 = kmSetSystemConfiguration(0xC2AECD0);
-    if (t0 != 0) {
-        _builtin_trapa(65);
-    }
-    *(unsigned int *)(((*(int *)0xC2AF36C) + 0x0)) = 0x800000;
-    if ((*(int *)0xC2AEDC0) == 0) {
-        nlLoadDummyTexture();
-        *(unsigned int *)0xC2AEDC0 = 0x1;
-    }
-    return t0;
-}
 
 
 float displayStrip_tex_spd(int a4, int a5, int a6)
@@ -2082,19 +1943,6 @@ int memcpy8(int a4, int a5, int a6)
     return ((a4 | a5) | a6);
 }
 
-int nlSetCommonTextureParameter(int a4, int a5)
-{
-    register int t3;
-    register int t4;
-    register int t6;
-
-    t3 = *(int *)0xC2B29C0;
-    t4 = *(int *)(((((a5 << 2) << 1) + (*(int *)0xC2AEC84)) + 0x4));
-    t6 = *(int *)((((t4 * 0x3C) + t3) + 0x34));
-    *(unsigned int *)((a4 + 0x8)) = (((*(int *)((a4 + 0x8))) & 0xFFFFFFC0) | (*(int *)((((t4 * 0x3C) + t3) + 0x30))));
-    *(unsigned int *)((a4 + 0xC)) = (0x0 | t6);
-    return 0xC2B29C0;
-}
 
 int nlGetMatrix33on44(int a4)
 {
@@ -2589,3 +2437,182 @@ void nlObjPutSetTrnslMode(int a4, int a5)
     *(unsigned int *)0xC14A648 = ((((((~a4) & 0x7) << 2) << 2) << 1) + (((~a5) & 0x7) << 2));
 }
 
+
+int nlPerspective_L(int a4, float f4, float f5, float f6)
+{
+    int stk[20];
+    register float t2;
+    register int t0;
+    register float u3;
+    register float u32;
+    register float u33;
+    register float u37;
+    register int t5;
+    register int t21;
+    register float u26;
+    register float u34;
+    register float t6;
+    register int t8;
+    register int t10;
+    register float t17;
+    register float t25;
+    register float u28;
+    register float u29;
+    register float u36;
+
+    *(unsigned int *)(((int)stk + 0)) = a4;
+    *(float *)(((int)stk + 8)) = f4;
+    t0 = *(int *)(((int)stk + 0));
+    t2 = nlTan((t0 >> 1));
+    u3 = *(float *)(((int)stk + 8));
+    *(float *)(((int)stk + 4)) = (u3 / (1.0f / t2));
+    if (((((struct oC_float *)0xC14A810)->v)) != 0.0f) {
+        t5 = nlArcTan((u3 / (1.0f / t2)));
+        *(unsigned int *)(((int)stk + 0)) = t5;
+        t6 = nlTan(t5);
+        t8 = nlArcTan((t6 * (((((struct oC_float *)0xC14A810)->v)) + 1.0f)));
+        *(float *)(((int)stk + 12)) = (1.0f / (nlCos(t8)));
+    } else {
+        t10 = nlArcTan((u3 / (1.0f / t2)));
+        *(float *)(((int)stk + 12)) = (1.0f / (nlCos(t10)));
+    }
+    t21 = (t0 >> 1);
+    if (((((struct o10_float *)0xC14A810)->v)) != 0.0f) {
+        t17 = nlTan((t0 >> 1));
+        t21 = (nlArcTan((t17 * (((((struct o10_float *)0xC14A810)->v)) + 1.0f))));
+    }
+    t25 = nlCos(t21);
+    (((struct oC_float *)0xC14A810)->v) = 0.0f;
+    (((struct o10_float *)0xC14A810)->v) = 0.0f;
+    u26 = *(float *)(((int)stk + 8));
+    u28 = ((1.0f / t2) * (1.0f / t25));
+    u29 = (((1.0f / t2) / u26) * (*(float *)(((int)stk + 12))));
+    (((struct o0_float *)0xC14A810)->v) = (u29 * 0.5f);
+    (((struct o4_float *)0xC14A810)->v) = (u28 * 0.5f);
+    (((struct o0_float *)0xC2B3490)->v) = (((((struct o14_float *)0xC14A810)->v)) * ((((struct o0_float *)0xC14A810)->v)));
+    u32 = (((struct o4_float *)0xC14A810)->v);
+    u33 = (((struct o18_float *)0xC14A810)->v);
+    (((struct o4_float *)0xC2B3490)->v) = (u33 * u32);
+    u34 = (((struct o0_float *)0xC2B3490)->v);
+    if (u34 > (u33 * u32)) {
+        (((struct o8_float *)0xC14A810)->v) = u34;
+    } else {
+        (((struct o8_float *)0xC14A810)->v) = (u33 * u32);
+    }
+    *(float *)(((int)stk + 16)) = ((1.0f / t2) / u26);
+    *(float *)(((int)stk + 20)) = 0.0f;
+    *(float *)(((int)stk + 24)) = 0.0f;
+    *(float *)(((int)stk + 28)) = 0.0f;
+    *(float *)(((int)stk + 32)) = 0.0f;
+    *(float *)(((int)stk + 36)) = (1.0f / t2);
+    *(float *)(((int)stk + 40)) = 0.0f;
+    *(float *)(((int)stk + 44)) = 0.0f;
+    *(float *)(((int)stk + 48)) = 0.0f;
+    *(float *)(((int)stk + 52)) = 0.0f;
+    *(float *)(((int)stk + 56)) = ((f5 + f6) / (f5 - f6));
+    *(float *)(((int)stk + 60)) = 1.0f;
+    *(float *)(((int)stk + 64)) = 0.0f;
+    *(float *)(((int)stk + 68)) = 0.0f;
+    u36 = (f5 * f6);
+    u37 = (u36 * (1.0f + 1.0f));
+    u37 = -u37;
+    *(float *)(((int)stk + 72)) = (u37 / (f5 - f6));
+    *(float *)(((int)stk + 76)) = 0.0f;
+    (((struct o0_float *)0xC2B7BDC)->v) = f5;
+    (((struct o4_float *)0xC2B7BDC)->v) = f6;
+    (((struct o8_float *)0xC2B7BDC)->v) = (1.0f / f5);
+    (((struct o18_float *)0xC2B315C)->v) = f5;
+    (((struct o0_float *)0xC2B315C)->v) = (-f5);
+    (((struct o1C_float *)0xC2B315C)->v) = f6;
+    (((struct o14_float *)0xC2B315C)->v) = (1.0f / f5);
+    nlMultiMatrix((((int)stk + 0) + 0x10));
+    return (nl_set_cnv_proj_pers());
+}
+
+
+int nlCreateVertexBuffer_clx22(int a4, int a5, int a6, int a7)
+{
+    register int t1;
+    register float u0;
+    register int t2;
+    register int t0;
+
+    t0 = (((struct o4_int *)0xC2AED38)->v);
+    t1 = (((((a4 + a5) + a6) + a7) + t0) + ((((a4 + a5) + a6) + a7) + t0));
+    if (((((struct o0_int *)0xC2AED38)->v)) == 3) {
+    } else {
+        t2 = (((struct o34_int *)0xC2AECF8)->v);
+        t1 = (((a5 + a6) + a7) + t0);
+        if (t2 == 32) {
+        } else {
+            t1 = (((a4 + a5) + a7) + t0);
+            if (t2 == 34) {
+            } else {
+                if (((((struct o34_int *)0xC2AECF8)->v)) == 36) {
+                    t2 = (((a4 + a5) + a6) + a7);
+                }
+                t1 = t2;
+            }
+        }
+    }
+    (((struct o0_uint *)0xC2AECF8)->v) = t1;
+    u0 = *(float *)0xC0750EC;
+    if (((((struct o0_int *)0xC2AED38)->v)) == 3) {
+        t2 = (int)((unsigned int)((int)((unsigned int)t1 + (unsigned int)0x0)) + ((((int)0x0 > (int)t1)) ? 1u : 0u));
+        (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)(t2 >> 1));
+        (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)(t2 >> 1));
+        (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)(t2 >> 1));
+        (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)(t2 >> 1));
+        (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)(t2 >> 1));
+    } else {
+        t2 = (((struct o34_int *)0xC2AECF8)->v);
+        if (t2 == 32) {
+            (((struct o4_float *)0xC2AECF8)->v) = 0.0f;
+            (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
+            (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)t1);
+            (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
+            (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)t1);
+        } else {
+            if (t2 == 34) {
+                (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)t1);
+                (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
+                (((struct oC_float *)0xC2AECF8)->v) = 0.0f;
+                (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
+                (((struct o14_float *)0xC2AECF8)->v) = (((float)t0 * u0) / (float)t1);
+            } else {
+                if (((((struct o34_int *)0xC2AECF8)->v)) == 36) {
+                    (((struct o4_float *)0xC2AECF8)->v) = (((float)a4 * u0) / (float)t1);
+                    (((struct o8_float *)0xC2AECF8)->v) = (((float)a5 * u0) / (float)t1);
+                    (((struct oC_float *)0xC2AECF8)->v) = (((float)a6 * u0) / (float)t1);
+                    (((struct o10_float *)0xC2AECF8)->v) = (((float)a7 * u0) / (float)t1);
+                    (((struct o14_float *)0xC2AECF8)->v) = 0.0f;
+                }
+            }
+        }
+    }
+    t0 = kmSetSystemConfiguration(0xC2AECD0, a5, a6, a7);
+    if (t0 != 0) {
+        _builtin_trapa(65);
+    }
+    *(unsigned int *)(((*(int *)0xC2AF36C) + 0x0)) = 0x800000;
+    if ((*(int *)0xC2AEDC0) == 0) {
+        nlLoadDummyTexture();
+        *(unsigned int *)0xC2AEDC0 = 0x1;
+    }
+    return t0;
+}
+
+
+int nlSetCommonTextureParameter(int a4, int a5)
+{
+    register int t3;
+    register int t4;
+    register int t6;
+
+    t3 = *(int *)0xC2B29C0;
+    t4 = *(int *)(((((a5 << 2) << 1) + (*(int *)0xC2AEC84)) + 0x4));
+    t6 = *(int *)((((t4 * 0x3C) + t3) + 0x34));
+    *(unsigned int *)((a4 + 0x8)) = (((*(int *)((a4 + 0x8))) & 0xFFFFFFC0) | (*(int *)((((t4 * 0x3C) + t3) + 0x30))));
+    *(unsigned int *)((a4 + 0xC)) = (0x0 | t6);
+    return 0xC2B29C0;
+}

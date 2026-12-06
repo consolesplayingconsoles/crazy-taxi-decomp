@@ -3,7 +3,7 @@
 
     python3 tools/6-agentic/poollist.py <name or address> [...]
 
-Every pc-relative load in the function: the value, and what it is: a function (by name, or "no F line" for
+Every pc-relative load in the function's code (what control flow reaches, shdis.reachable): the value, and what it is: a function (by name, or "no F line" for
 code functions.txt does not list), a RAM address (its name in globals.txt / symbols.txt, or MISSING: add a
 line `<ADDR> <name>` to symbols.txt before the C uses it), or a plain number (shown as an int and a float).
 A load whose value is a RAM address is usually the address of a global, not its value.
@@ -38,7 +38,7 @@ def main():
         a, sz = funcs.get(want.lower()) or funcs[key]
         print('%s (%08x, %d bytes)' % (want, a, sz))
         seen = set()
-        for pc in range(a, a + sz, 2):
+        for pc in sorted(shdis.reachable(exe, base, a, a + sz)):      # the loads of its code, jump-table arms included: not of data that decodes as one
             _, pool, size, _ = shdis.decode(struct.unpack_from('<H', exe, pc - base)[0], pc)
             if pool is None or size != 4 or pool in seen or not base <= pool < base + len(exe):
                 continue

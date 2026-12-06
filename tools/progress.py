@@ -78,6 +78,21 @@ def is_lib(a):
 unbuilt = set() if MATCHING else set(n for a, sz, n in funcs if n in verified and not (in_c(a) or n in equivalent))
 lib_done = verified if MATCHING else set()
 
+# entries that are likely no functions (tools/5-generated/classify.py likely_not_function: a table of pointers that decodes) are in no row of
+# the report: they are neither done, left, nor functions with no C form. tools/5-generated/remaining.py lists them, to be removed or made `D`
+_ncf = {}
+if not MATCHING:
+    import classify
+    _exe = open('1ST_READ.BIN', 'rb').read()
+    _base = int(open('BASE').read().strip(), 16)
+    _not = classify.not_functions(_exe, _base, funcs, lambda x: in_c(x[0]) or x[2] in equivalent or x[2] in verified, _ncf)
+    if _not:
+        funcs = [x for x in funcs if x[2] not in _not]
+        nf = len(funcs)
+        name_at = {a: n for a, sz, n in funcs}
+        print('%d entries are likely no functions and are left out: %s (tools/5-generated/remaining.py lists them)'
+              % (len(_not), ', '.join(sorted(_not)[:8]) + (' ...' if len(_not) > 8 else '')), file=sys.stderr)
+
 
 def nameless(n):
     """FUN_<address> or thunk_FUN_<address>: no name yet."""
@@ -125,10 +140,11 @@ if MATCHING:
 else:
     sys.path.insert(0, here)
     import classify
+    import shcruntime
     _exe = open('1ST_READ.BIN', 'rb').read()
     _base = int(open('BASE').read().strip(), 16)
     nocform = set(x[2] for x in funcs if not (in_c(x[0]) or x[2] in equivalent or x[2] in lib_done) and x[2] not in unbuilt
-                  and classify.no_c_form(_exe, _base, x[0], x[1]))
+                  and (shcruntime.is_runtime(x[2]) or (_ncf[x[2]] if x[2] in _ncf else classify.no_c_form(_exe, _base, x[0], x[1]))))      # a runtime routine's name takes no C definition
 # the count the report shows is the game's own: a library function with no C form is the SDK's, in the SDK rows
 nocform_game = set(x[2] for x in funcs if x[2] in nocform and not is_lib(x[0]))
 # the SDK's functions with no C form, as the game's: a row of their own, and the rows above it are of what can be C
@@ -317,7 +333,9 @@ def write_badge(rows, label, path='badges/progress.svg', extra=()):
     cols = ''
     heads, grid = extra if extra else ((), [])
     if heads and grid:
-        xs = (170, 231, W - M - 19)[3 - len(heads):]    # the shown columns' centres, kept to the right: the last one ends on the right margin
+        # the shown columns' centres, kept to the right: the last one leaves half of its own heading and M
+        last_centre = W - M - {'FLYCAST': 26, 'DREAMCAST': 31, 'NATIVE': 19}.get(str(heads[-1]).upper(), 31)
+        xs = [last_centre - 60 * (len(heads) - 1 - i) for i in range(len(heads))]
         yh = last + 28                                  # the columns' headings
         cols = ('<g font-size="10" fill="#b8c4d9">%s</g>' % ''.join('<text x="%d" y="%d">%s</text>' % (x, yh, h) for x, h in zip(xs, heads))
                 ) + ''.join('<text x="%d" y="%d" text-anchor="start">%s</text>' % (M, yh + 20 + 18 * k, n) +

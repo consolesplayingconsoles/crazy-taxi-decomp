@@ -3,23 +3,28 @@
 
 int nlSpriteLoadTextureOnce_Sub(int, int, int, int);
 void kmiWaitVlank(void);
-int nlSpriteLoadTextureGI(int a4, int a5);
 
+
+extern void _builtin_st_ext(float (*)[4]);
+int nlSpriteSetGarbagedTextureOnce_Sub(int, int, int);
+int nlSpriteLoadTextureGI(int a4, int a5);
+int nlSpriteSetGarbagedTexture(int a4);
+int nlSpriteSetGarbagedTextureGI(int a4);
+int nlSetCommonTextureParameter(int a4, int a5);
+int nlGetMatrix8(int a4);
 
 int nlSpriteLoadTextureGI(int a4, int a5)
 {
-    int t0;
-    int t1;
-    int t2;
-    int t3;
-    int t4;
+    register int t0;
+    register int t1;
+    register int t2;
+    register int t4;
 
     t0 = 0x0;
     t1 = a4;
     t2 = 0x0;
     for (;;) {
-        t3 = *(int *)((t1 + 0x4));
-        if (t3 == -1) {
+        if ((*(int *)((t1 + 0x4))) == -1) {
             break;
         }
         t4 = nlSpriteLoadTextureOnce_Sub(a4, a5, t2, 0x1);

@@ -46,9 +46,6 @@ int nlSetDisplayConfig(int a4, int a5, int a6, int a7);
 int bootDevCheckStatus(void);
 int ADXT_StartMem(int a4, int a5);
 int gdc_SpriteSetMode4(void);
-int Put_Adv_InsertMoreCoin(void);
-int Put_Adv_FreePlay(void);
-int Put_Adv_InsertCoin(void);
 int bootDevReset(void);
 int bootDevSetReg(int a4, int a5);
 int gdFsDaPause(void);
@@ -103,6 +100,24 @@ struct o8_int { char p[0x8]; int v; };
 struct oC_float { char p[0xC]; float v; };
 
 
+typedef struct { int w[5]; } Stk5;
+struct o10_float { char p[0x10]; float v; };
+struct o14_float { char p[0x14]; float v; };
+struct o18_float { char p[0x18]; float v; };
+struct o1C_float { char p[0x1C]; float v; };
+struct o20_float { char p[0x20]; float v; };
+int nlAddVector3op(int, int, int);
+float nlInnerProduct(int, int);
+int nlScaleUnitVector(int, int, float);
+void Reflection(Stk5 s);
+void selectLoadAxes(void);
+int Put_Adv_FreePlay(void);
+int Put_Adv_InsertMoreCoin(void);
+int Put_Adv_InsertCoin(void);
+int SEGA_LOGO_SetColor(void);
+int CourseFlagGet(int a4);
+int CourseControlGet(int a4);
+
 int gdc_SpriteSetMode4(void)
 {
     register int t0;
@@ -123,6 +138,7 @@ int gdc_SpriteSetMode4(void)
     return t6;
 }
 
+
 int Put_Adv_InsertMoreCoin(void)
 {
     pfSetFont(0x1);
@@ -131,6 +147,7 @@ int Put_Adv_InsertMoreCoin(void)
     pfLocate((*(float *)0xC2A96CC), (*(float *)0xC05819C));
     return pfPuts(0xC0D0A2C);
 }
+
 
 int Put_Adv_FreePlay(void)
 {
@@ -141,6 +158,7 @@ int Put_Adv_FreePlay(void)
     return pfPuts(0xC0D0A10);
 }
 
+
 int Put_Adv_InsertCoin(void)
 {
     pfSetFont(0x1);
@@ -149,5 +167,3 @@ int Put_Adv_InsertCoin(void)
     pfLocate((*(float *)0xC2A96C8), 376.0f);
     return pfPuts(0xC0D0A1C);
 }
-
-

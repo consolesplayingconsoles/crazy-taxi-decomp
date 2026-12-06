@@ -7,8 +7,13 @@
  ],
  "holdout": [
   {
-   "about": "rescue: empty case",
-   "regs": {}
+   "about": "second case: other inputs (1)",
+   "regs": {
+    "r4": "00000001",
+    "r5": "00000002",
+    "r6": "00000003",
+    "r7": "00000004"
+   }
   }
  ]
 }

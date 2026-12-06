@@ -135,10 +135,26 @@ int vmsfs_getinfo(int a4, int a5);
 void ADXT_Destroy(int a4, int a5, int a6, int a7);
 int frame_make(void);
 int vmsfs_findfirst(int a4, int a5, int a6, int a7);
-int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
 int vmsfs_fgetinfo(int a4, int a5, int a6);
 int nlsndStreamStop(int a4);
 
+
+struct o4C_uint { char p[0x4C]; unsigned int v; };
+struct o71_uchar { char p[0x71]; unsigned char v; };
+int ADXSJD_SetInSj(int, int);
+int ADXSJD_Start(int);
+int ADXSTMF_Create(int, int, int, int);
+int adxf_ChkPrmGfr(int, int);
+int gdFsOpenRange(int, int);
+int gdFsSeek(int, int, int);
+int strncpy(int, int, int);
+int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
+int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
+int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
+int ADXT_StartSj(int a4, int a5, int a6, int a7);
+int adxt_start_sj(int a4, int a5, int a6, int a7);
+int ADXSTM_OpenRange(int a4, int a5, int a6);
+int ADXSTM_Seek(int a4, int a5);
 
 int adxstmf_stat_exec(int a4, int a5, int a6, int a7)
 {
@@ -245,7 +261,6 @@ int adxstmf_stat_exec(int a4, int a5, int a6, int a7)
     return t97;
 }
 
-
 void ADXT_Destroy(int a4, int a5, int a6, int a7)
 {
     register int t0;
@@ -349,13 +364,13 @@ int ADXT_InsertSilence(int a4, int a5, int a6, int a7)
 {
     int stk[10];
     register int t0;
-    register int t1;
-    register int t7;
     register int t9;
+    register int t1;
+    register int t23;
+    register int t7;
     register int t15;
     register int t18;
     register int t21;
-    register int t23;
     register int t29;
     register int t32;
 
@@ -378,5 +393,3 @@ int ADXT_InsertSilence(int a4, int a5, int a6, int a7)
     t32 = ((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)(((*(int *)((t0 + 0x0))) + 0x1C)))))(t0, 0x0, ((int)stk + 0), a7, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24));
     return (((((int)((int)((0x0 + (t9 * ((((a5 << 2) << 1) + a5) << 1))) + (t23 * ((((a5 << 2) << 1) + a5) << 1))) / (int)((((a5 << 2) << 1) + a5) << 1))) << 2) << 2) << 1);
 }
-
-

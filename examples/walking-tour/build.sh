@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build Crazy Taxi Walking Tour on the decomp's C build (the same build as the other examples): the decomp plus the shared layers
 # config.json lists and this one (layer.patch: the mod's own C in src/, listed in mod-sources.txt, and the game's C changed where the
-# mod hooks in), built by the decomp's own `make c`, into a copy of the original GDI with 1ST_READ.BIN rewritten. Nothing is read from
-# another game's disc.
+# mod hooks in), built by the decomp's own `make c`, into a copy of the original GDI with 1ST_READ.BIN rewritten, and SPRCOMM.BIN with
+# the title logo's subtitle (tools/subtitle.py). Nothing is read from another game's disc.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/../common.sh"
@@ -41,9 +41,14 @@ echo "##STEP:game"
 # Then `make c`: retcheck, and the executable from the C (build/mbuild/game.bin) in the tree, the mod's files in its game block.
 ( cd "$TREE" && make c )
 
+echo "##STEP:subtitle"
+# "Walking Tour Mod by cpc" under the title logo: SPRCOMM.BIN from the original disc with the logo's lower tiles redrawn.
+python3 "$DECOMP/tools/1-2-baseline/gdi_read.py" "$GDI" SPRCOMM.BIN "$B/SPRCOMM.orig"
+"$PYTHON" "$HERE/tools/subtitle.py" "$B/SPRCOMM.orig" "$TREE/1ST_READ.BIN" "$B/SPRCOMM.BIN"
+
 echo "##STEP:disc"
 rm -rf "$OUT"
-python3 "$TREE/tools/8-build/disc_patch.py" "$GDI" "$OUT" "1ST_READ.BIN=$TREE/build/mbuild/game.bin"
+python3 "$TREE/tools/8-build/disc_patch.py" "$GDI" "$OUT" "1ST_READ.BIN=$TREE/build/mbuild/game.bin" "SPRCOMM.BIN=$B/SPRCOMM.BIN"
 for g in "$OUT"/*.gdi; do [ "$g" = "$OUT/$OUT_NAME.gdi" ] || mv "$g" "$OUT/$OUT_NAME.gdi"; done
 echo "Built: $OUT"
 echo "##OUTPUT:$OUT/$OUT_NAME.gdi"

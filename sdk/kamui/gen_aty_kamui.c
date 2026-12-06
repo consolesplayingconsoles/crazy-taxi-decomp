@@ -121,7 +121,6 @@ int write_sys(int);
 int kmiInterruptHandlerSH(int a4, int a5, int a6, int a7);
 int vmsio_block_write(int a4, int a5, int a6);
 int vmsio_get_media_info(int a4, int a5, int a6, int a7);
-int kmiFBinit(void);
 int adxstmf_stat_exec(int a4, int a5, int a6, int a7);
 int vmsfs_fcreate(int a4, int a5, int a6, int a7);
 int vmsfs_findnext_ex(int a4, int a5, int a6);
@@ -138,6 +137,8 @@ int vmsfs_findfirst(int a4, int a5, int a6, int a7);
 int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
 int vmsfs_fgetinfo(int a4, int a5, int a6);
 int nlsndStreamStop(int a4);
+
+int kmiFBinit(void);
 
 int kmiInterruptHandlerSH(int a4, int a5, int a6, int a7)
 {
@@ -355,8 +356,8 @@ int kmiInterruptHandlerSH(int a4, int a5, int a6, int a7)
 
 int kmiFBinit(void)
 {
-    register int t0;
     register int t1;
+    register int t0;
 
     if (((((struct o0_int *)0xC177FA4)->v)) == 1) {
         t0 = kmiGetProfileInt(0xC175BD4, 0xC175BE0, 0x0);
@@ -392,7 +393,7 @@ int kmiFBinit(void)
             (((struct o24_uint *)0xC177FA4)->v) = t0;
             t1 = 0x0;
         }
-        t0 = t1;
+        return t1;
     } else {
         t1 = kmiGetProfileInt(0xC175BD4, 0xC175BE0, 0x0);
         if (t1 == 1) {
@@ -434,11 +435,9 @@ int kmiFBinit(void)
                 (((struct o34_uint *)0xC177FA4)->v) = t1;
                 *(unsigned int *)((t1 + 0x4)) = ((((struct o38_int *)0xC177FA4)->v));
                 (((struct o38_uint *)0xC177FA4)->v) = t1;
-                t0 = 0x0;
+                return 0x0;
             }
         }
     }
     return t0;
 }
-
-

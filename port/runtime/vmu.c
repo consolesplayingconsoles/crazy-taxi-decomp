@@ -143,6 +143,49 @@ static void put_time(uint32_t at, time_t t)
 
 static int ours(int32_t drive) { return drive == DRIVE && ready; }
 
+/* the card's one executable file (the VMU's own program): its name is kept in the folder's .exec, which is no card file */
+static int exec_name(char out[13])
+{
+    char p[1100];
+    snprintf(p, sizeof p, "%s/.exec", dir);
+    FILE *f = fopen(p, "rb");
+    size_t n = f ? fread(out, 1, 12, f) : 0;
+    if (f)
+        fclose(f);
+    out[n] = 0;
+    return n > 0;
+}
+
+static int is_exec(const char *name)
+{
+    char x[13];
+    return exec_name(x) && !strncmp(x, name, 12);
+}
+
+/* the card's files in name order, for buFindFirstFile / buFindNextFile: entry n's name in out (12 bytes, then 0) */
+static int nth_file(int n, char out[13])
+{
+    struct dirent **list;
+    int count = scandir(dir, &list, 0, alphasort), found = 0, k = 0;
+    for (int i = 0; i < count; i++) {
+        const char *nm = list[i]->d_name;
+        size_t len = strlen(nm);
+        char p[1400];
+        struct stat st;
+        snprintf(p, sizeof p, "%s/%s", dir, nm);
+        if (!found && nm[0] != '.' && len <= 12 && stat(p, &st) == 0 && S_ISREG(st.st_mode) && k++ == n) {
+            memset(out, 0, 13);
+            memcpy(out, nm, len);
+            found = 1;
+        }
+        free(list[i]);
+    }
+    if (count >= 0)
+        free(list);
+    return found;
+}
+static int find_at;   /* the next entry buFindNextFile gives */
+
 /* buInit(capacity, drives, work, callback): the library ready; then the callback that registers the game's callbacks
    (FUN_8c0dfc08); the card mounts at the next frame */
 int32_t bu_init(int32_t capacity, int32_t drives, uint32_t work, uint32_t cb) __asm__("buInit");
@@ -227,7 +270,7 @@ int32_t bu_file_info(int32_t drive, uint32_t name, uint32_t info)
     uint32_t blocks = (uint32_t)((st.st_size + BLOCK - 1) / BLOCK);
     U32(info) = blocks * BLOCK;
     U16(info + 4) = (uint16_t)blocks;
-    U8(info + 6) = 0;
+    U8(info + 6) = (uint8_t)is_exec((const char *)(uintptr_t)name);
     U8(info + 7) = 0;
     U16(info + 8) = 0;
     put_time(info + 0xA, st.st_mtime);
@@ -310,5 +353,113 @@ int32_t bu_delete(int32_t drive, uint32_t name)
         return -1;
     last_error = path_of(name, p, sizeof p) && unlink(p) == 0 ? BUD_ERR_OK : BUD_ERR_FILE_NOT_FOUND;
     post(drive, 13, last_error);
+    return 0;
+}
+
+
+/* buGetDiskFree(drive, kind): the free blocks (kind 1: the free blocks in one piece from the card's start, the same number
+   here: a folder has no gaps) */
+int32_t bu_disk_free(int32_t drive, int32_t kind) __asm__("buGetDiskFree");
+int32_t bu_disk_free(int32_t drive, int32_t kind)
+{
+    (void)kind;
+    if (!ours(drive))
+        return BUD_ERR_NO_DISK;
+    int free_blocks = USER_BLOCKS - used_blocks();
+    return free_blocks < 0 ? 0 : free_blocks;
+}
+
+/* buFindFirstFile(drive, name), buFindNextFile(drive, name): the card's files one at a time, the name's 12 bytes and a 0
+   written to name; BUD_ERR_FILE_NOT_FOUND after the last */
+int32_t bu_find_first(int32_t drive, uint32_t name) __asm__("buFindFirstFile");
+int32_t bu_find_next(int32_t drive, uint32_t name) __asm__("buFindNextFile");
+int32_t bu_find_next(int32_t drive, uint32_t name)
+{
+    if (!ours(drive))
+        return BUD_ERR_NO_DISK;
+    if (!nth_file(find_at, (char *)(uintptr_t)name))
+        return BUD_ERR_FILE_NOT_FOUND;
+    find_at++;
+    return BUD_ERR_OK;
+}
+int32_t bu_find_first(int32_t drive, uint32_t name)
+{
+    find_at = 0;
+    return bu_find_next(drive, name);
+}
+
+/* buFindExecFile(drive, name): the name of the card's executable file */
+int32_t bu_find_exec(int32_t drive, uint32_t name) __asm__("buFindExecFile");
+int32_t bu_find_exec(int32_t drive, uint32_t name)
+{
+    char x[13] = {0};
+    if (!ours(drive))
+        return BUD_ERR_NO_DISK;
+    if (!exec_name(x) || file_bytes((uint32_t)(uintptr_t)x) < 0)
+        return BUD_ERR_FILE_NOT_FOUND;
+    memcpy((void *)(uintptr_t)name, x, 13);
+    return BUD_ERR_OK;
+}
+
+/* buSaveExecFile(drive, name, buffer, blocks, time, flags): a save that also makes the file the card's executable one
+   (operation 13) */
+int32_t bu_save_exec(int32_t drive, uint32_t name, uint32_t buf, int32_t blocks, uint32_t tm, int32_t flags) __asm__("buSaveExecFile");
+int32_t bu_save_exec(int32_t drive, uint32_t name, uint32_t buf, int32_t blocks, uint32_t tm, int32_t flags)
+{
+    char p[1100], tmp[1200];
+    (void)tm;
+    (void)flags;
+    if (!ours(drive))
+        return -1;
+    long had = file_bytes(name);
+    int have_blocks = had < 0 ? 0 : (int)((had + BLOCK - 1) / BLOCK);
+    if (!path_of(name, p, sizeof p))
+        last_error = BUD_ERR_GENERIC;
+    else if (blocks - have_blocks > USER_BLOCKS - used_blocks())
+        last_error = BUD_ERR_DISK_FULL;
+    else {
+        snprintf(tmp, sizeof tmp, "%s/.exec.tmp", dir);
+        FILE *f = fopen(tmp, "wb");
+        int ok = f && fwrite((const void *)(uintptr_t)buf, BLOCK, (size_t)blocks, f) == (size_t)blocks;
+        if (f && fclose(f) != 0)
+            ok = 0;
+        last_error = ok && rename(tmp, p) == 0 ? BUD_ERR_OK : BUD_ERR_GENERIC;
+        if (last_error == BUD_ERR_OK) {
+            snprintf(tmp, sizeof tmp, "%s/.exec", dir);
+            f = fopen(tmp, "wb");
+            if (f) {
+                fwrite((const void *)(uintptr_t)name, 1, strnlen((const char *)(uintptr_t)name, 12), f);
+                fclose(f);
+            }
+        }
+    }
+    LOG("save executable %.12s, %d blocks: %d\n", (const char *)(uintptr_t)name, blocks, last_error);
+    post(drive, 13, last_error);
+    return 0;
+}
+
+/* buSetFileAttr(drive, name, attribute, copy flag): the card's directory flags of a file, which a folder does not hold:
+   done when the file is there (operation 10) */
+int32_t bu_set_attr(int32_t drive, uint32_t name, int32_t attr, int32_t copy) __asm__("buSetFileAttr");
+int32_t bu_set_attr(int32_t drive, uint32_t name, int32_t attr, int32_t copy)
+{
+    (void)attr;
+    (void)copy;
+    if (!ours(drive))
+        return -1;
+    last_error = file_bytes(name) >= 0 ? BUD_ERR_OK : BUD_ERR_FILE_NOT_FOUND;
+    post(drive, 10, last_error);
+    return 0;
+}
+
+/* buDefragDisk(drive, work): a folder has nothing to move (operation 9) */
+int32_t bu_defrag(int32_t drive, uint32_t work) __asm__("buDefragDisk");
+int32_t bu_defrag(int32_t drive, uint32_t work)
+{
+    (void)work;
+    if (!ours(drive))
+        return -1;
+    last_error = BUD_ERR_OK;
+    post(drive, 9, last_error);
     return 0;
 }

@@ -236,7 +236,8 @@ def high_literals(t):
     """an absolute address above 2 GB (0x8C..., 0xFF...) written as a literal: x86-64 encodes it as a sign-extended 32-bit
     displacement, which reaches 0xFFFFFFFF8.......  Inside a function's body each such literal goes through port_k(), which
     keeps it in a register, zero-extended. Outside one (a data table) it stays: an initializer must be a constant; a macro's
-    body is wrapped, since it is used inside functions. A
+    body is wrapped, since it is used inside functions, on every line of it: the lines after a `\\` at the end are body too
+    (Jet Set Radio FUN_8c03a63c, native port: an address on a macro's second line stayed as it was and the port faulted). A
     hardware register's address stays a constant too: mmio_calls() needs it in the IR. `case` labels are left alone"""
     from sdk_place import definitions
     inside = [False] * (t.count('\n') + 1)
@@ -245,8 +246,10 @@ def high_literals(t):
             if k < len(inside):
                 inside[k] = True
     out = []
+    more = False                                            # the line before was a macro's and ended in a backslash
     for k, line in enumerate(t.split('\n')):
-        macro = re.match(r'\s*#\s*define\b', line)          # a macro's body ends up inside the functions that use it
+        macro = more or re.match(r'\s*#\s*define\b', line)  # a macro's body ends up inside the functions that use it
+        more = bool(macro) and line.rstrip().endswith('\\')
         if macro or (inside[k] and line[:1] in (' ', '\t') and not re.match(r'\s*case\b', line) and not re.match(r'\s*#', line)):
             line = HIGH.sub(lambda m: m.group(0) if is_mmio(int(m.group(1), 16)) else 'port_k(%s)' % m.group(1), line)
         out.append(line)
@@ -507,6 +510,25 @@ def host_names(exported):
     return set(exported) - ARG_LIST
 
 
+HOST_ONLY = {'setjmp', 'longjmp', '_setjmp', '_longjmp', 'sigsetjmp', 'siglongjmp'}   # they save the host's own registers
+
+
+def libc_names_of_game(definers, libc_names):
+    """({name: game_<name>}, {name: [sources]}) for the game's definitions named like a host C library function. The first
+    are the game's own (a heap set up by calling its own free on its region: glibc's free aborts on it): libc_names.py gives
+    them the name game_<name> in the repo at the port's setup, so the game's calls reach the game's routine and only the
+    runtime reaches glibc's. setjmp and longjmp are the host's in any game: the build keeps the game's definition local to
+    its object. A name the game calls and does not define still goes to glibc."""
+    renames, host_only = {}, {}
+    for n, ss in definers.items():
+        if n in libc_names and not n.startswith('FUN_'):
+            if n in HOST_ONLY:
+                host_only[n] = list(ss)
+            else:
+                renames[n] = 'game_' + n
+    return renames, host_only
+
+
 def host_libc():
     """the names the host's C library and maths library export"""
     names = set()
@@ -633,23 +655,18 @@ def main():
         lib_defs = [n for n in nm(obj_of(s))[0] if n in fns_all and any(a <= fns_all[n] < b for a, b in ranges)]
         if lib_defs:
             weaken.setdefault(s, []).extend(n for n in lib_defs if n not in weaken.get(s, []))
-    # a definition named like a host C library function (memcpy, strlen, sprintf...) stays local to its object: the
-    # host's code must reach glibc's, and the game's calls go there too (glibc takes the game's 32-bit pointers)
-    libc_names = host_libc()
-    localize = {}
-    for n, ss in definers.items():
-        if n in libc_names and not n.startswith('FUN_'):
-            for s in ss:
-                localize.setdefault(s, []).append(n)
-    for s, names in localize.items():
-        subprocess.run(['objcopy'] + ['--localize-symbol=' + n for n in names] + [obj_of(s)], check=True)
-        for n in names:
-            defined.discard(n)
+    # setjmp and longjmp save the host's own registers: they stay the host's, the game's definition kept local to its object.
+    # (A game function named like another host C library function was renamed game_<name> in the repo at the port's setup:
+    # libc_names.py)
+    _, host_only = libc_names_of_game(definers, host_libc())
+    for n, ss in host_only.items():
+        for s in ss:
+            subprocess.run(['objcopy', '--localize-symbol=' + n, obj_of(s)], check=True)
             if s in weaken and n in weaken[s]:
                 weaken[s].remove(n)
-    if localize:
-        print('host libc: %d definitions kept local (%s)' % (sum(map(len, localize.values())),
-                                                         ' '.join(sorted({n for v in localize.values() for n in v}))))
+        defined.discard(n)
+    if host_only:
+        print('host libc: %s kept the host\'s, the game\'s definition local' % ' '.join(sorted(host_only)))
     # the game's own main (0x8C010080) is renamed game_main: the host's main is runner.c's
     if 'main' in fns:
         for s in built:
