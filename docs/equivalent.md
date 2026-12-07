@@ -18040,8 +18040,9 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 24 of 24 instructions
 
 ### GetStopPosCenter (`0C025A28`, 218 bytes, `src/gen_aqt.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_aqt/GetStopPosCenter.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_aqt/GetStopPosCenter.json`
 - rescue: empty case, a null pointer given a block
+- second case: other inputs (0)
 - the cases run 108 of 109 instructions
 - not run: 0c025ade (1)
 
@@ -22853,18 +22854,21 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 93 of 93 instructions
 
 ### Put_Adv_FreePlay (`0C057EE2`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_FreePlay.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_FreePlay.json`
 - rescue: empty case
+- second case: other inputs (0)
 - the cases run 27 of 27 instructions
 
 ### Put_Adv_InsertCoin (`0C057F18`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_InsertCoin.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_InsertCoin.json`
 - rescue: empty case
+- second case: other inputs (0)
 - the cases run 27 of 27 instructions
 
 ### Put_Adv_InsertMoreCoin (`0C057FAC`, 54 bytes, `src/gen_atu.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_atu/Put_Adv_InsertMoreCoin.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_atu/Put_Adv_InsertMoreCoin.json`
 - rescue: empty case
+- second case: other inputs (0)
 - the cases run 27 of 27 instructions
 
 ### Put_Adv_Logo_Sprite (`0C057E9E`, 68 bytes, `src/gen_anc.c`)
@@ -23643,8 +23647,9 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 27 of 27 instructions
 
 ### Put_ProposalWalker (`0C05FB06`, 448 bytes, `src/gen_bs.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_bs/Put_ProposalWalker.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_bs/Put_ProposalWalker.json`
 - rescue: empty case, a null pointer given a block
+- second case: other inputs (0)
 - the cases run 114 of 178 instructions
 - not run: 0c05fb2a-0c05fb6e (35), 0c05fc30-0c05fc68 (29)
 
@@ -26039,7 +26044,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 128
 - case 123
 - case 72
-- the cases run 24 of 24 instructions
+- the cases run 0 of 24 instructions (nothing compared: no case showed a write, a call, a device access, a cache operation or a change of SR, and the C returns nothing)
 
 ### SEGA_LOGO_SetFog (`0C058F38`, 94 bytes, `src/game_p.c`)
 - equivalent on 1 development and 1 holdout cases, in `tests/game_p/SEGA_LOGO_SetFog.json`
@@ -30027,10 +30032,26 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 23 of 23 instructions
 
 ### TrailerInit (`0C047980`, 430 bytes, `src/gen_dm.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_dm/TrailerInit.json`
+- equivalent on 9 development and 9 holdout cases, in `tests/gen_dm/TrailerInit.json`
 - rescue: empty case
-- the cases run 23 of 167 instructions
-- not run: 0c0479a2-0c047a56 (91), 0c047ab8-0c047b20 (53)
+- hand 0: r5=1 a4+0x80=0 flag=-1 new=yes
+- hand 2: r5=1 a4+0x80=0 flag=0 new=yes
+- hand 4: r5=1 a4+0x80=2 flag=-1 new=yes
+- hand 6: r5=1 a4+0x80=2 flag=0 new=yes
+- hand 8: r5=3 a4+0x80=0 flag=-1 new=yes
+- hand 10: r5=3 a4+0x80=0 flag=0 new=yes
+- hand 12: r5=3 a4+0x80=2 flag=-1 new=yes
+- hand 14: r5=3 a4+0x80=2 flag=0 new=yes
+- second case: other inputs (0)
+- hand 1: r5=1 a4+0x80=0 flag=-1 new=no
+- hand 3: r5=1 a4+0x80=0 flag=0 new=no
+- hand 5: r5=1 a4+0x80=2 flag=-1 new=no
+- hand 7: r5=1 a4+0x80=2 flag=0 new=no
+- hand 9: r5=3 a4+0x80=0 flag=-1 new=no
+- hand 11: r5=3 a4+0x80=0 flag=0 new=no
+- hand 13: r5=3 a4+0x80=2 flag=-1 new=no
+- hand 15: r5=3 a4+0x80=2 flag=0 new=no
+- the cases run 167 of 167 instructions
 
 ### TrainCarInit (`0C047880`, 256 bytes, `src/gen_any.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_any/TrainCarInit.json`
@@ -35784,7 +35805,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 37 of 37 instructions
 
 ### cableCarDrive (`0C046FF8`, 784 bytes, `src/gen_lb.c`)
-- equivalent on 13 development and 12 holdout cases, in `tests/gen_lb/cableCarDrive.json`
+- equivalent on 67 development and 66 holdout cases, in `tests/gen_lb/cableCarDrive.json`
 - case 55
 - case 20
 - case 37
@@ -35798,6 +35819,60 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 128
 - case 137
 - case 150
+- hand 0: t0=120 d4=8 f38=0 r0=0 cc=0.1 frame=0
+- hand 2: t0=120 d4=8 f38=0 r0=0 cc=0.5 frame=5
+- hand 4: t0=120 d4=8 f38=0 r0=2 cc=0.9 frame=128
+- hand 6: t0=120 d4=8 f38=0 r0=64 cc=0.1 frame=0
+- hand 8: t0=120 d4=8 f38=0 r0=64 cc=0.5 frame=5
+- hand 10: t0=120 d4=8 f38=1 r0=0 cc=0.9 frame=128
+- hand 12: t0=120 d4=8 f38=1 r0=2 cc=0.1 frame=0
+- hand 14: t0=120 d4=8 f38=1 r0=2 cc=0.5 frame=5
+- hand 16: t0=120 d4=8 f38=1 r0=64 cc=0.9 frame=128
+- hand 18: t0=120 d4=5 f38=0 r0=0 cc=0.1 frame=0
+- hand 20: t0=120 d4=5 f38=0 r0=0 cc=0.5 frame=5
+- hand 22: t0=120 d4=5 f38=0 r0=2 cc=0.9 frame=128
+- hand 24: t0=120 d4=5 f38=0 r0=64 cc=0.1 frame=0
+- hand 26: t0=120 d4=5 f38=0 r0=64 cc=0.5 frame=5
+- hand 28: t0=120 d4=5 f38=1 r0=0 cc=0.9 frame=128
+- hand 30: t0=120 d4=5 f38=1 r0=2 cc=0.1 frame=0
+- hand 32: t0=120 d4=5 f38=1 r0=2 cc=0.5 frame=5
+- hand 34: t0=120 d4=5 f38=1 r0=64 cc=0.9 frame=128
+- hand 36: t0=120 d4=1 f38=0 r0=0 cc=0.1 frame=0
+- hand 38: t0=120 d4=1 f38=0 r0=0 cc=0.5 frame=5
+- hand 40: t0=120 d4=1 f38=0 r0=2 cc=0.9 frame=128
+- hand 42: t0=120 d4=1 f38=0 r0=64 cc=0.1 frame=0
+- hand 44: t0=120 d4=1 f38=0 r0=64 cc=0.5 frame=5
+- hand 46: t0=120 d4=1 f38=1 r0=0 cc=0.9 frame=128
+- hand 48: t0=120 d4=1 f38=1 r0=2 cc=0.1 frame=0
+- hand 50: t0=120 d4=1 f38=1 r0=2 cc=0.5 frame=5
+- hand 52: t0=120 d4=1 f38=1 r0=64 cc=0.9 frame=128
+- hand 54: t0=121 d4=8 f38=0 r0=0 cc=0.1 frame=0
+- hand 56: t0=121 d4=8 f38=0 r0=0 cc=0.5 frame=5
+- hand 58: t0=121 d4=8 f38=0 r0=2 cc=0.9 frame=128
+- hand 60: t0=121 d4=8 f38=0 r0=64 cc=0.1 frame=0
+- hand 62: t0=121 d4=8 f38=0 r0=64 cc=0.5 frame=5
+- hand 64: t0=121 d4=8 f38=1 r0=0 cc=0.9 frame=128
+- hand 66: t0=121 d4=8 f38=1 r0=2 cc=0.1 frame=0
+- hand 68: t0=121 d4=8 f38=1 r0=2 cc=0.5 frame=5
+- hand 70: t0=121 d4=8 f38=1 r0=64 cc=0.9 frame=128
+- hand 72: t0=121 d4=5 f38=0 r0=0 cc=0.1 frame=0
+- hand 74: t0=121 d4=5 f38=0 r0=0 cc=0.5 frame=5
+- hand 76: t0=121 d4=5 f38=0 r0=2 cc=0.9 frame=128
+- hand 78: t0=121 d4=5 f38=0 r0=64 cc=0.1 frame=0
+- hand 80: t0=121 d4=5 f38=0 r0=64 cc=0.5 frame=5
+- hand 82: t0=121 d4=5 f38=1 r0=0 cc=0.9 frame=128
+- hand 84: t0=121 d4=5 f38=1 r0=2 cc=0.1 frame=0
+- hand 86: t0=121 d4=5 f38=1 r0=2 cc=0.5 frame=5
+- hand 88: t0=121 d4=5 f38=1 r0=64 cc=0.9 frame=128
+- hand 90: t0=121 d4=1 f38=0 r0=0 cc=0.1 frame=0
+- hand 92: t0=121 d4=1 f38=0 r0=0 cc=0.5 frame=5
+- hand 94: t0=121 d4=1 f38=0 r0=2 cc=0.9 frame=128
+- hand 96: t0=121 d4=1 f38=0 r0=64 cc=0.1 frame=0
+- hand 98: t0=121 d4=1 f38=0 r0=64 cc=0.5 frame=5
+- hand 100: t0=121 d4=1 f38=1 r0=0 cc=0.9 frame=128
+- hand 102: t0=121 d4=1 f38=1 r0=2 cc=0.1 frame=0
+- hand 104: t0=121 d4=1 f38=1 r0=2 cc=0.5 frame=5
+- hand 106: t0=121 d4=1 f38=1 r0=64 cc=0.9 frame=128
 - case 15
 - case 31
 - case 38
@@ -35810,11 +35885,65 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 125
 - case 130
 - case 140
-- the cases run 189 of 355 instructions
-- not run: 0c0470b2-0c0470ba (5), 0c0470cc-0c047140 (59), 0c047168-0c0471a0 (29), 0c0471ee-0c0471f0 (2), 0c0471f6-0c047202 (7), 0c04724c-0c0472ca (64)
+- hand 1: t0=120 d4=8 f38=0 r0=0 cc=0.9 frame=128
+- hand 3: t0=120 d4=8 f38=0 r0=2 cc=0.1 frame=0
+- hand 5: t0=120 d4=8 f38=0 r0=2 cc=0.5 frame=5
+- hand 7: t0=120 d4=8 f38=0 r0=64 cc=0.9 frame=128
+- hand 9: t0=120 d4=8 f38=1 r0=0 cc=0.1 frame=0
+- hand 11: t0=120 d4=8 f38=1 r0=0 cc=0.5 frame=5
+- hand 13: t0=120 d4=8 f38=1 r0=2 cc=0.9 frame=128
+- hand 15: t0=120 d4=8 f38=1 r0=64 cc=0.1 frame=0
+- hand 17: t0=120 d4=8 f38=1 r0=64 cc=0.5 frame=5
+- hand 19: t0=120 d4=5 f38=0 r0=0 cc=0.9 frame=128
+- hand 21: t0=120 d4=5 f38=0 r0=2 cc=0.1 frame=0
+- hand 23: t0=120 d4=5 f38=0 r0=2 cc=0.5 frame=5
+- hand 25: t0=120 d4=5 f38=0 r0=64 cc=0.9 frame=128
+- hand 27: t0=120 d4=5 f38=1 r0=0 cc=0.1 frame=0
+- hand 29: t0=120 d4=5 f38=1 r0=0 cc=0.5 frame=5
+- hand 31: t0=120 d4=5 f38=1 r0=2 cc=0.9 frame=128
+- hand 33: t0=120 d4=5 f38=1 r0=64 cc=0.1 frame=0
+- hand 35: t0=120 d4=5 f38=1 r0=64 cc=0.5 frame=5
+- hand 37: t0=120 d4=1 f38=0 r0=0 cc=0.9 frame=128
+- hand 39: t0=120 d4=1 f38=0 r0=2 cc=0.1 frame=0
+- hand 41: t0=120 d4=1 f38=0 r0=2 cc=0.5 frame=5
+- hand 43: t0=120 d4=1 f38=0 r0=64 cc=0.9 frame=128
+- hand 45: t0=120 d4=1 f38=1 r0=0 cc=0.1 frame=0
+- hand 47: t0=120 d4=1 f38=1 r0=0 cc=0.5 frame=5
+- hand 49: t0=120 d4=1 f38=1 r0=2 cc=0.9 frame=128
+- hand 51: t0=120 d4=1 f38=1 r0=64 cc=0.1 frame=0
+- hand 53: t0=120 d4=1 f38=1 r0=64 cc=0.5 frame=5
+- hand 55: t0=121 d4=8 f38=0 r0=0 cc=0.9 frame=128
+- hand 57: t0=121 d4=8 f38=0 r0=2 cc=0.1 frame=0
+- hand 59: t0=121 d4=8 f38=0 r0=2 cc=0.5 frame=5
+- hand 61: t0=121 d4=8 f38=0 r0=64 cc=0.9 frame=128
+- hand 63: t0=121 d4=8 f38=1 r0=0 cc=0.1 frame=0
+- hand 65: t0=121 d4=8 f38=1 r0=0 cc=0.5 frame=5
+- hand 67: t0=121 d4=8 f38=1 r0=2 cc=0.9 frame=128
+- hand 69: t0=121 d4=8 f38=1 r0=64 cc=0.1 frame=0
+- hand 71: t0=121 d4=8 f38=1 r0=64 cc=0.5 frame=5
+- hand 73: t0=121 d4=5 f38=0 r0=0 cc=0.9 frame=128
+- hand 75: t0=121 d4=5 f38=0 r0=2 cc=0.1 frame=0
+- hand 77: t0=121 d4=5 f38=0 r0=2 cc=0.5 frame=5
+- hand 79: t0=121 d4=5 f38=0 r0=64 cc=0.9 frame=128
+- hand 81: t0=121 d4=5 f38=1 r0=0 cc=0.1 frame=0
+- hand 83: t0=121 d4=5 f38=1 r0=0 cc=0.5 frame=5
+- hand 85: t0=121 d4=5 f38=1 r0=2 cc=0.9 frame=128
+- hand 87: t0=121 d4=5 f38=1 r0=64 cc=0.1 frame=0
+- hand 89: t0=121 d4=5 f38=1 r0=64 cc=0.5 frame=5
+- hand 91: t0=121 d4=1 f38=0 r0=0 cc=0.9 frame=128
+- hand 93: t0=121 d4=1 f38=0 r0=2 cc=0.1 frame=0
+- hand 95: t0=121 d4=1 f38=0 r0=2 cc=0.5 frame=5
+- hand 97: t0=121 d4=1 f38=0 r0=64 cc=0.9 frame=128
+- hand 99: t0=121 d4=1 f38=1 r0=0 cc=0.1 frame=0
+- hand 101: t0=121 d4=1 f38=1 r0=0 cc=0.5 frame=5
+- hand 103: t0=121 d4=1 f38=1 r0=2 cc=0.9 frame=128
+- hand 105: t0=121 d4=1 f38=1 r0=64 cc=0.1 frame=0
+- hand 107: t0=121 d4=1 f38=1 r0=64 cc=0.5 frame=5
+- the cases run 349 of 355 instructions
+- not run: 0c047202 (1), 0c047286 (1), 0c0472c4-0c0472ca (4)
 
 ### cableCarExec (`0C0483E0`, 672 bytes, `src/gen_bt.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_bt/cableCarExec.json`
+- equivalent on 19 development and 18 holdout cases, in `tests/gen_bt/cableCarExec.json`
 - case 12
 - case 80
 - case 17
@@ -35833,6 +35962,7 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 40
 - case 42
 - case 45
+- hand: line running (player state 1), on the ground path; forward speed comes from nlCalcVector's result
 - case 109
 - case 92
 - case 156
@@ -35851,10 +35981,11 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 124
 - case 122
 - case 158
-- the cases run 25 of 290 instructions
+- the cases run 237 of 293 instructions
+- not run: 0c048476-0c048478 (2), 0c048490-0c0484a2 (10), 0c0484d2-0c048510 (32), 0c048568-0c04857c (11), 0c04858e (1)
 
 ### cableControlExec (`0C047C84`, 1602 bytes, `src/gen_atz.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_atz/cableControlExec.json`
+- equivalent on 74 development and 74 holdout cases, in `tests/gen_atz/cableControlExec.json`
 - case 1
 - case 4
 - case 2
@@ -35873,6 +36004,62 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 16
 - case 17
 - case 18
+- hand 0: idx 0 states 0,0 eq r0=0
+- hand 2: idx 0 states 0,0 ne r0=0
+- hand 4: idx 0 states 0,1 eq r0=0
+- hand 6: idx 0 states 0,1 ne r0=0
+- hand 8: idx 0 states 1,1 eq r0=0
+- hand 10: idx 0 states 1,1 ne r0=0
+- hand 12: idx 0 states 1,2 eq r0=0
+- hand 14: idx 0 states 1,2 ne r0=0
+- hand 16: idx 0 states 2,2 eq r0=0
+- hand 18: idx 0 states 2,2 ne r0=0
+- hand 20: idx 0 states 2,3 eq r0=0
+- hand 22: idx 0 states 2,3 ne r0=0
+- hand 24: idx 0 states 3,3 eq r0=0
+- hand 26: idx 0 states 3,3 ne r0=0
+- hand 28: idx 0 states 3,4 eq r0=0
+- hand 30: idx 0 states 3,4 ne r0=0
+- hand 32: idx 0 states 4,4 eq r0=0
+- hand 34: idx 0 states 4,4 ne r0=0
+- hand 36: idx 0 states 4,5 eq r0=0
+- hand 38: idx 0 states 4,5 ne r0=0
+- hand 40: idx 0 states 5,5 eq r0=0
+- hand 42: idx 0 states 5,5 ne r0=0
+- hand 44: idx 0 states 5,6 eq r0=0
+- hand 46: idx 0 states 5,6 ne r0=0
+- hand 48: idx 0 states 6,6 eq r0=0
+- hand 50: idx 0 states 6,6 ne r0=0
+- hand 52: idx 0 states 6,0 eq r0=0
+- hand 54: idx 0 states 6,0 ne r0=0
+- hand 56: idx 5 states 0,0 eq r0=0
+- hand 58: idx 5 states 0,0 ne r0=0
+- hand 60: idx 5 states 0,1 eq r0=0
+- hand 62: idx 5 states 0,1 ne r0=0
+- hand 64: idx 5 states 1,1 eq r0=0
+- hand 66: idx 5 states 1,1 ne r0=0
+- hand 68: idx 5 states 1,2 eq r0=0
+- hand 70: idx 5 states 1,2 ne r0=0
+- hand 72: idx 5 states 2,2 eq r0=0
+- hand 74: idx 5 states 2,2 ne r0=0
+- hand 76: idx 5 states 2,3 eq r0=0
+- hand 78: idx 5 states 2,3 ne r0=0
+- hand 80: idx 5 states 3,3 eq r0=0
+- hand 82: idx 5 states 3,3 ne r0=0
+- hand 84: idx 5 states 3,4 eq r0=0
+- hand 86: idx 5 states 3,4 ne r0=0
+- hand 88: idx 5 states 4,4 eq r0=0
+- hand 90: idx 5 states 4,4 ne r0=0
+- hand 92: idx 5 states 4,5 eq r0=0
+- hand 94: idx 5 states 4,5 ne r0=0
+- hand 96: idx 5 states 5,5 eq r0=0
+- hand 98: idx 5 states 5,5 ne r0=0
+- hand 100: idx 5 states 5,6 eq r0=0
+- hand 102: idx 5 states 5,6 ne r0=0
+- hand 104: idx 5 states 6,6 eq r0=0
+- hand 106: idx 5 states 6,6 ne r0=0
+- hand 108: idx 5 states 6,0 eq r0=0
+- hand 110: idx 5 states 6,0 ne r0=0
 - case 82
 - case 78
 - case 40
@@ -35891,8 +36078,65 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 102
 - case 37
 - case 48
-- the cases run 40 of 713 instructions
-- not run: 0c047cbc-0c047cbe (2), 0c047cf0-0c047e3c (167), 0c047e5c-0c047f7c (145), 0c047f98-0c048088 (121), 0c0480bc-0c0481a0 (115), 0c0481b8-0c0482ac (123)
+- hand 1: idx 0 states 0,0 eq r0=5
+- hand 3: idx 0 states 0,0 ne r0=5
+- hand 5: idx 0 states 0,1 eq r0=5
+- hand 7: idx 0 states 0,1 ne r0=5
+- hand 9: idx 0 states 1,1 eq r0=5
+- hand 11: idx 0 states 1,1 ne r0=5
+- hand 13: idx 0 states 1,2 eq r0=5
+- hand 15: idx 0 states 1,2 ne r0=5
+- hand 17: idx 0 states 2,2 eq r0=5
+- hand 19: idx 0 states 2,2 ne r0=5
+- hand 21: idx 0 states 2,3 eq r0=5
+- hand 23: idx 0 states 2,3 ne r0=5
+- hand 25: idx 0 states 3,3 eq r0=5
+- hand 27: idx 0 states 3,3 ne r0=5
+- hand 29: idx 0 states 3,4 eq r0=5
+- hand 31: idx 0 states 3,4 ne r0=5
+- hand 33: idx 0 states 4,4 eq r0=5
+- hand 35: idx 0 states 4,4 ne r0=5
+- hand 37: idx 0 states 4,5 eq r0=5
+- hand 39: idx 0 states 4,5 ne r0=5
+- hand 41: idx 0 states 5,5 eq r0=5
+- hand 43: idx 0 states 5,5 ne r0=5
+- hand 45: idx 0 states 5,6 eq r0=5
+- hand 47: idx 0 states 5,6 ne r0=5
+- hand 49: idx 0 states 6,6 eq r0=5
+- hand 51: idx 0 states 6,6 ne r0=5
+- hand 53: idx 0 states 6,0 eq r0=5
+- hand 55: idx 0 states 6,0 ne r0=5
+- hand 57: idx 5 states 0,0 eq r0=5
+- hand 59: idx 5 states 0,0 ne r0=5
+- hand 61: idx 5 states 0,1 eq r0=5
+- hand 63: idx 5 states 0,1 ne r0=5
+- hand 65: idx 5 states 1,1 eq r0=5
+- hand 67: idx 5 states 1,1 ne r0=5
+- hand 69: idx 5 states 1,2 eq r0=5
+- hand 71: idx 5 states 1,2 ne r0=5
+- hand 73: idx 5 states 2,2 eq r0=5
+- hand 75: idx 5 states 2,2 ne r0=5
+- hand 77: idx 5 states 2,3 eq r0=5
+- hand 79: idx 5 states 2,3 ne r0=5
+- hand 81: idx 5 states 3,3 eq r0=5
+- hand 83: idx 5 states 3,3 ne r0=5
+- hand 85: idx 5 states 3,4 eq r0=5
+- hand 87: idx 5 states 3,4 ne r0=5
+- hand 89: idx 5 states 4,4 eq r0=5
+- hand 91: idx 5 states 4,4 ne r0=5
+- hand 93: idx 5 states 4,5 eq r0=5
+- hand 95: idx 5 states 4,5 ne r0=5
+- hand 97: idx 5 states 5,5 eq r0=5
+- hand 99: idx 5 states 5,5 ne r0=5
+- hand 101: idx 5 states 5,6 eq r0=5
+- hand 103: idx 5 states 5,6 ne r0=5
+- hand 105: idx 5 states 6,6 eq r0=5
+- hand 107: idx 5 states 6,6 ne r0=5
+- hand 109: idx 5 states 6,0 eq r0=5
+- hand 111: idx 5 states 6,0 ne r0=5
+- the cases run 662 of 713 instructions
+- not run: 0c047d36-0c047d38 (2), 0c047e24-0c047e26 (2), 0c047f68-0c047f7c (11), 0c048182-0c048192 (9), 0c048212-0c048238 (20), 0c04825a-0c048266 (7)
+- 8 cases compared without the values the original took from frame words it never set
 
 ### calcCheck (`0C045A2E`, 236 bytes, `src/gen_tx.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_tx/calcCheck.json`
@@ -39713,46 +39957,6 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 143
 - case 88
 - the cases run 93 of 93 instructions
-
-### fcvCalcPosition (`0C0678A4`, 188 bytes, `src/gen_afg.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_afg/fcvCalcPosition.json`
-- case 29
-- case 1
-- case 0
-- case 2
-- case 3
-- case 4
-- case 5
-- case 6
-- case 7
-- case 8
-- case 9
-- case 10
-- case 11
-- case 12
-- case 13
-- case 14
-- case 15
-- case 16
-- case 151
-- case 101
-- case 123
-- case 42
-- case 117
-- case 120
-- case 64
-- case 52
-- case 153
-- case 122
-- case 121
-- case 39
-- case 46
-- case 60
-- case 137
-- case 83
-- case 62
-- case 142
-- the cases run 94 of 94 instructions
 
 ### fcvHermite (`0C067B30`, 94 bytes, `src/gen_adf.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_adf/fcvHermite.json`
@@ -45550,8 +45754,9 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 24 of 24 instructions
 
 ### gdc_CoursePointChk (`0C02EF24`, 262 bytes, `src/gen_ax.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_ax/gdc_CoursePointChk.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_ax/gdc_CoursePointChk.json`
 - rescue: empty case
+- second case: other inputs (0)
 - the cases run 77 of 131 instructions
 - not run: 0c02ef50-0c02ef54 (3), 0c02ef5e-0c02ef62 (3), 0c02ef90-0c02efbe (24), 0c02efd8-0c02f006 (24)
 
@@ -83335,7 +83540,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 58
 - case 130
 - case 100
-- the cases run 70 of 872 instructions
+- the cases run 70 of 919 instructions
+- not run: 0c06fdc2-0c06fdc4 (2), 0c06fdca-0c06fdcc (2), 0c06fdda-0c06fdf4 (14), 0c06fe40-0c06fea2 (50), 0c06fed8-0c06ffc0 (117), 0c070010-0c0700fc (119), 0c070140-0c0701c6 (68), 0c070204-0c0702d4 (105) and 4 more
 
 ### psgFrameState5 (`0C0706DC`, 386 bytes, `src/gen_iz.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_iz/psgFrameState5.json`
@@ -84085,8 +84291,9 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 295 of 298 instructions
 
 ### putPlayerCarByView (`0C0200E4`, 772 bytes, `src/gen_bk.c`)
-- equivalent on 1 development and 0 holdout cases, in `tests/gen_bk/putPlayerCarByView.json`
+- equivalent on 1 development and 1 holdout cases, in `tests/gen_bk/putPlayerCarByView.json`
 - rescue: empty case
+- second case: other inputs (0)
 - the cases run 233 of 318 instructions
 - not run: 0c020122-0c020178 (44), 0c020194-0c0201c8 (27), 0c020266-0c02026c (4), 0c02028a-0c02028e (3), 0c0202a4-0c0202a8 (3), 0c0202d4-0c0202da (4)
 
@@ -84211,11 +84418,156 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - the cases run 116 of 127 instructions
 
 ### putTrainModel (`0C044576`, 848 bytes, `src/gen_bk.c`)
-- equivalent on 2 development and 0 holdout cases, in `tests/gen_bk/putTrainModel.json`
+- equivalent on 74 development and 73 holdout cases, in `tests/gen_bk/putTrainModel.json`
 - rescue: empty case
 - directed: flips 0C0445A8 (taken)
-- the cases run 307 of 367 instructions
-- not run: 0c0445d2-0c044616 (35), 0c0446fc-0c0446fe (2), 0c044768-0c044782 (14), 0c0447da-0c0447de (3), 0c0447fc-0c044800 (3), 0c04483a-0c04483e (3)
+- hand 0: t0=19 g=0 p64=56 a80=13B d4=100 a5=0 fr=1.0
+- hand 2: t0=19 g=0 p64=56 a80=13B d4=100 a5=0 fr=0.0
+- hand 4: t0=19 g=0 p64=56 a80=13B d4=100 a5=1 fr=-1.0
+- hand 6: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 8: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 10: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 12: t0=19 g=0 p64=56 a80=5 d4=300 a5=0 fr=1.0
+- hand 14: t0=19 g=0 p64=56 a80=5 d4=300 a5=0 fr=0.0
+- hand 16: t0=19 g=0 p64=56 a80=5 d4=300 a5=1 fr=-1.0
+- hand 18: t0=19 g=0 p64=3 a80=13B d4=100 a5=0 fr=1.0
+- hand 20: t0=19 g=0 p64=3 a80=13B d4=100 a5=0 fr=0.0
+- hand 22: t0=19 g=0 p64=3 a80=13B d4=100 a5=1 fr=-1.0
+- hand 24: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 26: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 28: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 30: t0=19 g=0 p64=3 a80=5 d4=300 a5=0 fr=1.0
+- hand 32: t0=19 g=0 p64=3 a80=5 d4=300 a5=0 fr=0.0
+- hand 34: t0=19 g=0 p64=3 a80=5 d4=300 a5=1 fr=-1.0
+- hand 36: t0=19 g=1 p64=56 a80=13B d4=100 a5=0 fr=1.0
+- hand 38: t0=19 g=1 p64=56 a80=13B d4=100 a5=0 fr=0.0
+- hand 40: t0=19 g=1 p64=56 a80=13B d4=100 a5=1 fr=-1.0
+- hand 42: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 44: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 46: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 48: t0=19 g=1 p64=56 a80=5 d4=300 a5=0 fr=1.0
+- hand 50: t0=19 g=1 p64=56 a80=5 d4=300 a5=0 fr=0.0
+- hand 52: t0=19 g=1 p64=56 a80=5 d4=300 a5=1 fr=-1.0
+- hand 54: t0=19 g=1 p64=3 a80=13B d4=100 a5=0 fr=1.0
+- hand 56: t0=19 g=1 p64=3 a80=13B d4=100 a5=0 fr=0.0
+- hand 58: t0=19 g=1 p64=3 a80=13B d4=100 a5=1 fr=-1.0
+- hand 60: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 62: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 64: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 66: t0=19 g=1 p64=3 a80=5 d4=300 a5=0 fr=1.0
+- hand 68: t0=19 g=1 p64=3 a80=5 d4=300 a5=0 fr=0.0
+- hand 70: t0=19 g=1 p64=3 a80=5 d4=300 a5=1 fr=-1.0
+- hand 72: t0=7 g=0 p64=56 a80=13B d4=100 a5=0 fr=1.0
+- hand 74: t0=7 g=0 p64=56 a80=13B d4=100 a5=0 fr=0.0
+- hand 76: t0=7 g=0 p64=56 a80=13B d4=100 a5=1 fr=-1.0
+- hand 78: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 80: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 82: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 84: t0=7 g=0 p64=56 a80=5 d4=300 a5=0 fr=1.0
+- hand 86: t0=7 g=0 p64=56 a80=5 d4=300 a5=0 fr=0.0
+- hand 88: t0=7 g=0 p64=56 a80=5 d4=300 a5=1 fr=-1.0
+- hand 90: t0=7 g=0 p64=3 a80=13B d4=100 a5=0 fr=1.0
+- hand 92: t0=7 g=0 p64=3 a80=13B d4=100 a5=0 fr=0.0
+- hand 94: t0=7 g=0 p64=3 a80=13B d4=100 a5=1 fr=-1.0
+- hand 96: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 98: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 100: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 102: t0=7 g=0 p64=3 a80=5 d4=300 a5=0 fr=1.0
+- hand 104: t0=7 g=0 p64=3 a80=5 d4=300 a5=0 fr=0.0
+- hand 106: t0=7 g=0 p64=3 a80=5 d4=300 a5=1 fr=-1.0
+- hand 108: t0=7 g=1 p64=56 a80=13B d4=100 a5=0 fr=1.0
+- hand 110: t0=7 g=1 p64=56 a80=13B d4=100 a5=0 fr=0.0
+- hand 112: t0=7 g=1 p64=56 a80=13B d4=100 a5=1 fr=-1.0
+- hand 114: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 116: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 118: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 120: t0=7 g=1 p64=56 a80=5 d4=300 a5=0 fr=1.0
+- hand 122: t0=7 g=1 p64=56 a80=5 d4=300 a5=0 fr=0.0
+- hand 124: t0=7 g=1 p64=56 a80=5 d4=300 a5=1 fr=-1.0
+- hand 126: t0=7 g=1 p64=3 a80=13B d4=100 a5=0 fr=1.0
+- hand 128: t0=7 g=1 p64=3 a80=13B d4=100 a5=0 fr=0.0
+- hand 130: t0=7 g=1 p64=3 a80=13B d4=100 a5=1 fr=-1.0
+- hand 132: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=1.0
+- hand 134: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=0.0
+- hand 136: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=-1.0
+- hand 138: t0=7 g=1 p64=3 a80=5 d4=300 a5=0 fr=1.0
+- hand 140: t0=7 g=1 p64=3 a80=5 d4=300 a5=0 fr=0.0
+- hand 142: t0=7 g=1 p64=3 a80=5 d4=300 a5=1 fr=-1.0
+- second case: other inputs (0)
+- hand 1: t0=19 g=0 p64=56 a80=13B d4=100 a5=0 fr=-1.0
+- hand 3: t0=19 g=0 p64=56 a80=13B d4=100 a5=1 fr=1.0
+- hand 5: t0=19 g=0 p64=56 a80=13B d4=100 a5=1 fr=0.0
+- hand 7: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 9: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 11: t0=19 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 13: t0=19 g=0 p64=56 a80=5 d4=300 a5=0 fr=-1.0
+- hand 15: t0=19 g=0 p64=56 a80=5 d4=300 a5=1 fr=1.0
+- hand 17: t0=19 g=0 p64=56 a80=5 d4=300 a5=1 fr=0.0
+- hand 19: t0=19 g=0 p64=3 a80=13B d4=100 a5=0 fr=-1.0
+- hand 21: t0=19 g=0 p64=3 a80=13B d4=100 a5=1 fr=1.0
+- hand 23: t0=19 g=0 p64=3 a80=13B d4=100 a5=1 fr=0.0
+- hand 25: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 27: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 29: t0=19 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 31: t0=19 g=0 p64=3 a80=5 d4=300 a5=0 fr=-1.0
+- hand 33: t0=19 g=0 p64=3 a80=5 d4=300 a5=1 fr=1.0
+- hand 35: t0=19 g=0 p64=3 a80=5 d4=300 a5=1 fr=0.0
+- hand 37: t0=19 g=1 p64=56 a80=13B d4=100 a5=0 fr=-1.0
+- hand 39: t0=19 g=1 p64=56 a80=13B d4=100 a5=1 fr=1.0
+- hand 41: t0=19 g=1 p64=56 a80=13B d4=100 a5=1 fr=0.0
+- hand 43: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 45: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 47: t0=19 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 49: t0=19 g=1 p64=56 a80=5 d4=300 a5=0 fr=-1.0
+- hand 51: t0=19 g=1 p64=56 a80=5 d4=300 a5=1 fr=1.0
+- hand 53: t0=19 g=1 p64=56 a80=5 d4=300 a5=1 fr=0.0
+- hand 55: t0=19 g=1 p64=3 a80=13B d4=100 a5=0 fr=-1.0
+- hand 57: t0=19 g=1 p64=3 a80=13B d4=100 a5=1 fr=1.0
+- hand 59: t0=19 g=1 p64=3 a80=13B d4=100 a5=1 fr=0.0
+- hand 61: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 63: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 65: t0=19 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 67: t0=19 g=1 p64=3 a80=5 d4=300 a5=0 fr=-1.0
+- hand 69: t0=19 g=1 p64=3 a80=5 d4=300 a5=1 fr=1.0
+- hand 71: t0=19 g=1 p64=3 a80=5 d4=300 a5=1 fr=0.0
+- hand 73: t0=7 g=0 p64=56 a80=13B d4=100 a5=0 fr=-1.0
+- hand 75: t0=7 g=0 p64=56 a80=13B d4=100 a5=1 fr=1.0
+- hand 77: t0=7 g=0 p64=56 a80=13B d4=100 a5=1 fr=0.0
+- hand 79: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 81: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 83: t0=7 g=0 p64=56 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 85: t0=7 g=0 p64=56 a80=5 d4=300 a5=0 fr=-1.0
+- hand 87: t0=7 g=0 p64=56 a80=5 d4=300 a5=1 fr=1.0
+- hand 89: t0=7 g=0 p64=56 a80=5 d4=300 a5=1 fr=0.0
+- hand 91: t0=7 g=0 p64=3 a80=13B d4=100 a5=0 fr=-1.0
+- hand 93: t0=7 g=0 p64=3 a80=13B d4=100 a5=1 fr=1.0
+- hand 95: t0=7 g=0 p64=3 a80=13B d4=100 a5=1 fr=0.0
+- hand 97: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 99: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 101: t0=7 g=0 p64=3 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 103: t0=7 g=0 p64=3 a80=5 d4=300 a5=0 fr=-1.0
+- hand 105: t0=7 g=0 p64=3 a80=5 d4=300 a5=1 fr=1.0
+- hand 107: t0=7 g=0 p64=3 a80=5 d4=300 a5=1 fr=0.0
+- hand 109: t0=7 g=1 p64=56 a80=13B d4=100 a5=0 fr=-1.0
+- hand 111: t0=7 g=1 p64=56 a80=13B d4=100 a5=1 fr=1.0
+- hand 113: t0=7 g=1 p64=56 a80=13B d4=100 a5=1 fr=0.0
+- hand 115: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 117: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 119: t0=7 g=1 p64=56 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 121: t0=7 g=1 p64=56 a80=5 d4=300 a5=0 fr=-1.0
+- hand 123: t0=7 g=1 p64=56 a80=5 d4=300 a5=1 fr=1.0
+- hand 125: t0=7 g=1 p64=56 a80=5 d4=300 a5=1 fr=0.0
+- hand 127: t0=7 g=1 p64=3 a80=13B d4=100 a5=0 fr=-1.0
+- hand 129: t0=7 g=1 p64=3 a80=13B d4=100 a5=1 fr=1.0
+- hand 131: t0=7 g=1 p64=3 a80=13B d4=100 a5=1 fr=0.0
+- hand 133: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=0 fr=-1.0
+- hand 135: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=1.0
+- hand 137: t0=7 g=1 p64=3 a80=13C d4=1C3 a5=1 fr=0.0
+- hand 139: t0=7 g=1 p64=3 a80=5 d4=300 a5=0 fr=-1.0
+- hand 141: t0=7 g=1 p64=3 a80=5 d4=300 a5=1 fr=1.0
+- hand 143: t0=7 g=1 p64=3 a80=5 d4=300 a5=1 fr=0.0
+- the cases run 342 of 367 instructions
+- not run: 0c0446fc-0c0446fe (2), 0c044768-0c044782 (14), 0c0447da-0c0447de (3), 0c0447fc-0c044800 (3), 0c04483a-0c04483e (3)
 
 ### rankingCalcDigitRoll (`0C0534EC`, 114 bytes, `src/gen_lv.c`)
 - equivalent on 18 development and 18 holdout cases, in `tests/gen_lv/rankingCalcDigitRoll.json`

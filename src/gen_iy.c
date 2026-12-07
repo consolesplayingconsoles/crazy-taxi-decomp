@@ -2,137 +2,165 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int abs(int);
-
 int courseStatusGet(int a4, int a5, int a6, int a7);
 
 int courseStatusGet(int a4, int a5, int a6, int a7)
 {
-    int stk[5];
-    register int t17;
-    register int t65;
-    register int t16;
-    register int t19;
-    register int t66;
-    register int t5;
-    register int t15;
-    register int t64;
-    register int t18;
-    register int t1;
-    register int t3;
-    register int t25;
-    register int t32;
-    register int t36;
-    register int t72;
-    register int t79;
-    register int t14;
-    register int t34;
-    register int t81;
+    int t0;
+    int t2;
+    int t20;
+    int t26;
+    int t29;
+    int t32;
+    int t35;
+    int t41;
+    int t42;
+    int t47;
+    int t52;
+    int t58;
+    int t61;
+    int t64;
+    int t67;
+    int t72;
+    int stk[14];
 
-    *(unsigned int *)(((int)stk + 0)) = a5;
-    *(unsigned int *)(((int)stk + 16)) = a7;
-    *(unsigned int *)(((int)stk + 8)) = 0x0;
-    t1 = *(int *)((((a4 << 2) << 1) + 0xC2A3A40));
-    t3 = abs((*(int *)(((int)stk + 16))));
-    *(unsigned int *)(((int)stk + 4)) = t3;
-    *(unsigned int *)(((int)stk + 12)) = ((int)t3 >> 5);
-    t5 = *(int *)0xC2A6690;
-    if ((int)(*(int *)(((int)stk + 16))) >= 0) {
-        t14 = *(int *)(((*(int *)((((((a4 << 1) + a4) << 2) + t5) + 0x4))) + 0x0));
-        if ((int)(*(int *)(((int)stk + 4))) >= 0) {
-            t15 = 0x0;
-            t16 = t14;
-            t17 = a4;
-            t18 = a6;
-            t19 = t1;
-            for (;;) {
-                if (((*(int *)((t19 + (((int)(*(int *)(((int)stk + 0))) >> 5) << 2)))) & ((int)0x1 << (int)((*(int *)(((int)stk + 0))) & 0x1F))) != 0) {
-                    t25 = t15;
-                    if (t15 != 0) {
-                        t25 = (((int)(t15 - 1) << (int)(-(*(int *)(((int)stk + 12))))) + 0x1);
-                    }
-                    *(unsigned int *)(((int)stk + 8)) = ((*(int *)(((int)stk + 8))) | ((int)0x1 << (int)t25));
-                }
-                t32 = *(int *)(((int)stk + 0));
-                *(unsigned int *)(((int)stk + 0)) = (t32 + 0x1);
-                if ((int)(t32 + 0x1) >= (int)t16) {
-                    t34 = ((t17 << 1) + t17);
-                    t36 = t17;
-                    t17 = t18;
-                    t17 = (t17 << 1);
-                    t17 = (t17 + ((*(int *)((((t34 << 2) + t5) + 0x8))) + 0x4));
-                    t17 = (*(short *)((t17 + 0x0)));
-                    t17 = (unsigned short)t17;
-                    if (t17 == 0) {
-                        t18 = (t18 + 0x1);
-                        t17 = t18;
-                        t17 = (t17 & 0x1);
-                        t17 = (t17 << 1);
-                        t17 = (t17 + ((*(int *)((((((t36 << 1) + t36) << 2) + t5) + 0x8))) + 0x4));
-                        t17 = (*(short *)((t17 + 0x0)));
-                        t17 = (unsigned short)t17;
-                    }
-                    t16 = t17;
-                    t16 = (t16 << 1);
-                    t16 = (t16 + t17);
-                    t19 = t17;
-                    t16 = (t16 << 2);
-                    t19 = (t19 << 2);
-                    t16 = (t16 + t5);
-                    t19 = (t19 << 1);
-                    t16 = (*(int *)((t16 + 0x4)));
-                    t16 = (*(int *)((t16 + 0x0)));
-                    *(unsigned int *)(((int)stk + 0)) = 0x0;
-                    t19 = (*(int *)((t19 + 0xC2A3A40)));
-                    if (t19 != 0) {
-                    } else {
-                        return (*(int *)(((int)stk + 8)));
-                    }
-                }
-                t15 = (t15 + 0x1);
-                if ((int)t15 > (int)(*(int *)(((int)stk + 4)))) {
-                    break;
-                }
-            }
-        }
-    } else {
-        if ((int)(*(int *)(((int)stk + 4))) >= 0) {
-            t64 = 0x0;
-            t65 = a4;
-            t66 = t1;
-            for (;;) {
-                if (((*(int *)((t66 + (((int)(*(int *)(((int)stk + 0))) >> 5) << 2)))) & ((int)0x1 << (int)((*(int *)(((int)stk + 0))) & 0x1F))) != 0) {
-                    t72 = t64;
-                    if (t64 != 0) {
-                        t72 = (((int)(t64 - 1) << (int)(-(*(int *)(((int)stk + 12))))) + 0x1);
-                    }
-                    *(unsigned int *)(((int)stk + 8)) = ((*(int *)(((int)stk + 8))) | ((int)0x1 << (int)t72));
-                }
-                t79 = *(int *)(((int)stk + 0));
-                *(unsigned int *)(((int)stk + 0)) = (t79 - 1);
-                if ((int)(t79 - 1) < 0) {
-                    t81 = t65;
-                    t65 = (t65 << 1);
-                    t65 = (t65 + t81);
-                    t65 = (t65 << 2);
-                    t65 = (t65 + t5);
-                    t65 = (*(int *)((t65 + 0x8)));
-                    t65 = (unsigned short)(*(short *)((t65 + 0x8)));
-                    t66 = t65;
-                    t66 = (t66 << 2);
-                    t66 = (t66 << 1);
-                    *(unsigned int *)(((int)stk + 0)) = ((*(int *)(((*(int *)((((((t65 << 1) + t65) << 2) + t5) + 0x4))) + 0x0))) - 1);
-                    t66 = (*(int *)((t66 + 0xC2A3A40)));
-                    if (t66 != 0) {
-                    } else {
-                        break;
-                    }
-                }
-                t64 = (t64 + 0x1);
-                if ((int)t64 > (int)(*(int *)(((int)stk + 4)))) {
-                    break;
-                }
-            }
-        }
-    }
-    return (*(int *)(((int)stk + 8)));
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R6;
+    int R7;
+    int R8;
+    int R9;
+    int R10;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    int T_;
+    int R1004;
+    int R1008;
+    int R1012;
+    int R1016;
+    int R1020;
+    R1004 = *(int *)((int)stk + 4);
+    R1008 = *(int *)((int)stk + 8);
+    R1012 = *(int *)((int)stk + 12);
+    R1016 = *(int *)((int)stk + 16);
+    R1020 = *(int *)((int)stk + 20);
+    R4 = a4;
+    R5 = a5;
+    R6 = a6;
+    R7 = a7;
+    L_C0421EC:;
+    R1004 = R5;
+    R1020 = R7;
+    R1012 = 0x0;
+    t0 = *(int *)((((R4 << 2) << 1) + 0xC2A3A40));
+    t2 = abs((R1020));
+    R1008 = t2;
+    R1016 = ((int)t2 >> 5);
+    R10 = (0x1);
+    R11 = (R4);
+    R12 = (0x0);
+    R13 = (R6);
+    R14 = (t0);
+    R8 = (0x1F);
+    R9 = ((*(int *)0xC2A6690));
+    if (((int)(R1020) < 0)) goto L_C0422FE;
+    goto L_C042230;
+    L_C042230:;
+    R6 = (R12);
+    R7 = ((*(int *)(((*(int *)((((((R11 << 1) + R11) << 2) + R9) + 0x4))) + 0x0))));
+    if (((int)(R1008) >= 0)) goto L_C04224C;
+    goto L_C042248;
+    L_C042248:;
+    goto L_C042382;
+    L_C042382:;
+    return (R1012);
+    L_C04224C:;
+    t20 = R1004;
+    if ((((*(int *)((R14 + (((int)(R1004) >> 5) << 2)))) & (((int)(t20 & R8) >= 0) ? (R10 << ((t20 & R8) & 31)) : ((-(int)(t20 & R8) & 31) ? ((int)R10 >> (-(int)(t20 & R8) & 31)) : ((int)R10 >> 31)))) == 0)) goto L_C042282;
+    goto L_C042266;
+    L_C042266:;
+    R4 = (R6);
+    if ((R6 == 0)) goto L_C042278;
+    goto L_C04226C;
+    L_C04226C:;
+    t26 = R1016;
+    R4 = (((((int)(-t26) >= 0) ? ((R6 - 1) << ((-t26) & 31)) : ((-(int)(-t26) & 31) ? ((int)(R6 - 1) >> (-(int)(-t26) & 31)) : ((int)(R6 - 1) >> 31))) + 0x1));
+    goto L_C042278;
+    L_C042278:;
+    R1012 = ((R1012) | (((int)R4 >= 0) ? (R10 << (R4 & 31)) : ((-(int)R4 & 31) ? ((int)R10 >> (-(int)R4 & 31)) : ((int)R10 >> 31))));
+    goto L_C042282;
+    L_C042282:;
+    t29 = R1004;
+    R1004 = (t29 + 0x1);
+    if (((int)(t29 + 0x1) < (int)R7)) goto L_C0422F2;
+    goto L_C04228C;
+    L_C04228C:;
+    t32 = *(short *)((((R13 << 1) + ((*(int *)((((((R11 << 1) + R11) << 2) + R9) + 0x8))) + 0x4)) + 0x0));
+    t35 = R11;
+    R11 = ((unsigned short)t32);
+    R4 = t35;
+    if (((unsigned short)t32 != 0)) goto L_C0422D2;
+    goto L_C0422B0;
+    L_C0422B0:;
+    R11 = ((unsigned short)(*(short *)((((((R13 + 0x1) & R10) << 1) + ((*(int *)((((((R4 << 1) + R4) << 2) + R9) + 0x8))) + 0x4)) + 0x0))));
+    R13 = ((R13 + 0x1));
+    goto L_C0422D2;
+    L_C0422D2:;
+    t41 = *(int *)(((*(int *)((((((R11 << 1) + R11) << 2) + R9) + 0x4))) + 0x0));
+    R1004 = R12;
+    t42 = *(int *)((((R11 << 2) << 1) + 0xC2A3A40));
+    R14 = (t42);
+    R7 = (t41);
+    if ((t42 == 0)) goto L_C042382;
+    goto L_C0422F2;
+    L_C0422F2:;
+    t47 = (int)(R6 + 0x1) <= (int)(R1008);
+    R6 = ((R6 + 0x1));
+    if (t47) goto L_C04224C;
+    goto L_C0422FA;
+    L_C0422FA:;
+    goto L_C042382;
+    L_C0422FE:;
+    R6 = (R12);
+    if (((int)(R1008) < 0)) goto L_C042382;
+    goto L_C042306;
+    L_C042306:;
+    t52 = R1004;
+    if ((((*(int *)((R14 + (((int)(R1004) >> 5) << 2)))) & (((int)(t52 & R8) >= 0) ? (R10 << ((t52 & R8) & 31)) : ((-(int)(t52 & R8) & 31) ? ((int)R10 >> (-(int)(t52 & R8) & 31)) : ((int)R10 >> 31)))) == 0)) goto L_C04233C;
+    goto L_C042320;
+    L_C042320:;
+    R4 = (R6);
+    if ((R6 == 0)) goto L_C042332;
+    goto L_C042326;
+    L_C042326:;
+    t58 = R1016;
+    R4 = (((((int)(-t58) >= 0) ? ((R6 - 1) << ((-t58) & 31)) : ((-(int)(-t58) & 31) ? ((int)(R6 - 1) >> (-(int)(-t58) & 31)) : ((int)(R6 - 1) >> 31))) + 0x1));
+    goto L_C042332;
+    L_C042332:;
+    R1012 = ((R1012) | (((int)R4 >= 0) ? (R10 << (R4 & 31)) : ((-(int)R4 & 31) ? ((int)R10 >> (-(int)R4 & 31)) : ((int)R10 >> 31))));
+    goto L_C04233C;
+    L_C04233C:;
+    t61 = R1004;
+    R1004 = (t61 - 1);
+    if (((int)(t61 - 1) >= 0)) goto L_C04237A;
+    goto L_C042346;
+    L_C042346:;
+    t64 = *(short *)(((*(int *)((((((R11 << 1) + R11) << 2) + R9) + 0x8))) + 0x8));
+    R1004 = ((*(int *)(((*(int *)(((((((unsigned short)t64 << 1) + (unsigned short)t64) << 2) + R9) + 0x4))) + 0x0))) - 1);
+    t67 = *(int *)(((((unsigned short)t64 << 2) << 1) + 0xC2A3A40));
+    R11 = ((unsigned short)t64);
+    R14 = (t67);
+    if ((t67 == 0)) goto L_C042382;
+    goto L_C04237A;
+    L_C04237A:;
+    t72 = (int)(R6 + 0x1) <= (int)(R1008);
+    R6 = ((R6 + 0x1));
+    if (t72) goto L_C042306;
+    goto L_C042382;
 }
