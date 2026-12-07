@@ -67,12 +67,12 @@ See [port/README.md](port/README.md#to-bring-up-a-game).
 
 <!-- progress -->
 ```
-TOTAL TEST COVERAGE           82.5%  the instructions the cases ran, of all instructions, over the 3189 functions that can be C; the 3149 functions that reached the check are measured, the others count 0
-FUNCTIONS LEFT  (100.0% complete) 0  of the 3189 functions that can be C (4 with no C form are counted apart)
-BYTES LEFT      (100.0% complete) 0  of 529528 bytes of code that can be C
+TOTAL TEST COVERAGE           83.0%  the instructions the cases ran, of all instructions, over the 3189 functions that can be C; the 3148 functions that reached the check are measured, the others count 0
+FUNCTIONS LEFT  (100.0% complete) 1  of the 3189 functions that can be C (4 with no C form are counted apart)
+BYTES LEFT    (100.0% complete) 188  of 529528 bytes of code that can be C
 FUNCTIONS                            
   unnamed                         2  functions still called FUN_... (2 of 3411)
-  Not written C                   0  0 bytes
+  Not written C                   1  188 bytes
   Written C with errors           0  0 bytes
   Not drawn                       0  0 bytes
   Drawn with errors               0  0 bytes

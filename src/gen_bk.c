@@ -1,98 +1,9 @@
-/* Straight-line functions with calls and guards (batch gen_bk): generated from the code and checked by tests. Calls are
+/* Straight-line functions with calls and guards (batch gen_aee): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_short { short v; };
-struct o0_uint { unsigned int v; };
-struct o10_float { char p[0x10]; float v; };
-struct o104_float { char p[0x104]; float v; };
-struct o108_short { char p[0x108]; short v; };
-struct o10A_short { char p[0x10A]; short v; };
-struct o10C_short { char p[0x10C]; short v; };
-struct o11C_float { char p[0x11C]; float v; };
-struct o12C_float { char p[0x12C]; float v; };
-struct o14_float { char p[0x14]; float v; };
-struct o168_float { char p[0x168]; float v; };
-struct o16C_float { char p[0x16C]; float v; };
-struct o18_float { char p[0x18]; float v; };
-struct o18_int { char p[0x18]; int v; };
-struct o1C_float { char p[0x1C]; float v; };
-struct o2_short { char p[0x2]; short v; };
-struct o20_uint { char p[0x20]; unsigned int v; };
-struct o24_uint { char p[0x24]; unsigned int v; };
-struct o2C_float { char p[0x2C]; float v; };
-struct o30_float { char p[0x30]; float v; };
-struct o30_int { char p[0x30]; int v; };
-struct o4_float { char p[0x4]; float v; };
-struct o4_int { char p[0x4]; int v; };
-struct o4_short { char p[0x4]; short v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o54_int { char p[0x54]; int v; };
-struct o58_int { char p[0x58]; int v; };
-struct o58_uint { char p[0x58]; unsigned int v; };
-struct o60_int { char p[0x60]; int v; };
-struct o64_int { char p[0x64]; int v; };
-struct o6C_int { char p[0x6C]; int v; };
-struct o74_int { char p[0x74]; int v; };
-struct o78_int { char p[0x78]; int v; };
-struct o8_float { char p[0x8]; float v; };
-struct o8_int { char p[0x8]; int v; };
-struct o80_int { char p[0x80]; int v; };
-struct o80_short { char p[0x80]; short v; };
-struct o80_uint { char p[0x80]; unsigned int v; };
-struct o82_short { char p[0x82]; short v; };
-struct o82_ushort { char p[0x82]; unsigned short v; };
-struct o84_short { char p[0x84]; short v; };
-struct o86_short { char p[0x86]; short v; };
-struct o88_int { char p[0x88]; int v; };
-struct o88_short { char p[0x88]; short v; };
-struct o88_uint { char p[0x88]; unsigned int v; };
-struct o8C_float { char p[0x8C]; float v; };
-struct o94_float { char p[0x94]; float v; };
-struct oA4_short { char p[0xA4]; short v; };
-struct oA6_short { char p[0xA6]; short v; };
-struct oA8_short { char p[0xA8]; short v; };
-struct oAA_short { char p[0xAA]; short v; };
-struct oAC_short { char p[0xAC]; short v; };
-struct oAE_short { char p[0xAE]; short v; };
-struct oB0_short { char p[0xB0]; short v; };
-struct oC_float { char p[0xC]; float v; };
-struct oC0_int { char p[0xC0]; int v; };
-struct oC0_uint { char p[0xC0]; unsigned int v; };
-struct oC4_float { char p[0xC4]; float v; };
-struct oC8_float { char p[0xC8]; float v; };
-struct oCC_float { char p[0xCC]; float v; };
-struct oD0_float { char p[0xD0]; float v; };
-struct oD4_int { char p[0xD4]; int v; };
-struct oD4_uint { char p[0xD4]; unsigned int v; };
-struct oD80_int { char p[0xD80]; int v; };
-struct oE0_float { char p[0xE0]; float v; };
-struct oE4_float { char p[0xE4]; float v; };
-struct oE8_float { char p[0xE8]; float v; };
-struct oF8_float { char p[0xF8]; float v; };
-struct oFC_float { char p[0xFC]; float v; };
-int CheckColliWallBox(int, int, int, float);
-int GetNowLanguage(int);
-int GetRotVec(int);
-int PutMVObj(int);
-int PutVM_Message(int, int, int, float, float);
-int Sound_Request(int, int);
-int abs(int);
-int convergeRotLimit(int, int, float, float);
-int courseStatusEntry(int, int);
-int courseStatusGet(int, int, int, int);
-extern int getNearLineIndex();
-int getSteering(int, int);
-int getYXZrot(int);
-int memcmp(int, int, int);
-int memmove(int, int, int);
-int menuCursor(int, int, int);
-int nlAddVector(int, int);
-extern int nlArcTan2();
 int nlCalcPoint(int, int);
 int nlCalcVector(int, int);
-int nlGetMatrix(int);
 float nlInnerProduct(int, int);
-float nlLength(int, int);
 int nlObjPutMvClosedVolumeUseViewMatrix(int);
 int nlObjPutUseViewMatrix(int);
 int nlObjPutUseViewMatrixTrnsl(int, float);
@@ -106,270 +17,479 @@ int nlRotateAY(int);
 int nlRotateAZ(int);
 int nlScale(float, float, float);
 int nlSetScaleFactor(float);
-int nlSetTranslate(int);
 int nlSubVector3op(int, int, int);
 int nlTranslate(float, float, float);
 int nlTranslateV(int);
-int nlUnitMatrix(void);
 int nlUnitVector(int);
-int putLevelCTFontAssist(int, int, int, int, int);
-int windowEnterStep(int);
-int windowOpenStep(int);
-float cableControlExec(int a4, float f4, float f5);
-float ExecColliObj(int a4, int a5, int a6, int a7);
-int putTrainModel(int a4, int a5);
-int cableCarDrive(int a4);
-int putPlayerCarByView(int a4);
-int windowNameConfirm(void);
+void putTrainModel(int a4, int a5, int a6, int a7, float f4, float f5, float f6);
+struct o104_float { char p[0x104]; float v; };
+struct o108_short { char p[0x108]; short v; };
+struct o10A_short { char p[0x10A]; short v; };
+struct o10C_short { char p[0x10C]; short v; };
+struct o4_float { char p[0x4]; float v; };
+struct o58_int { char p[0x58]; int v; };
+struct o60_int { char p[0x60]; int v; };
+struct o64_int { char p[0x64]; int v; };
+struct o78_int { char p[0x78]; int v; };
+struct o8_float { char p[0x8]; float v; };
+struct o80_int { char p[0x80]; int v; };
+struct o8C_float { char p[0x8C]; float v; };
+struct o94_float { char p[0x94]; float v; };
+struct oAA_short { char p[0xAA]; short v; };
+struct oAC_short { char p[0xAC]; short v; };
+struct oAE_short { char p[0xAE]; short v; };
+struct oC0_int { char p[0xC0]; int v; };
+struct oD4_int { char p[0xD4]; int v; };
+struct oF8_float { char p[0xF8]; float v; };
+struct oFC_float { char p[0xFC]; float v; };
 
-int putTrainModel(int a4, int a5)
+
+void putTrainModel(int a4, int a5, int a6, int a7, float f4, float f5, float f6)
 {
-    int stk[10];
-    register int t0;
-    register float u99;
-    register int t38;
-    int t3;
-    register int t40;
-    register float t74;
-    register float u90;
-    register float u91;
-    register float u87;
-    register float u88;
-    register int t34;
-    register float u82;
-    register int t2;
-    register float u75;
-    register float t86;
-    register int t169;
-    register float u76;
-    register int t85;
-    register float u116;
-    register float u117;
+    int t0;
+    int t7;
+    int t8;
     int t24;
-    register int t1;
-    register int t23;
-    register int t32;
+    int t28;
+    int t46;
+    int t58;
+    float t89;
+    float u95;
+    int t99;
+    float t100;
+    float u101;
+    float u102;
+    int t114;
+    int t129;
+    int stk[23];
 
-    *(unsigned int *)(((int)stk + 0)) = a5;
-    t0 = (((struct o78_int *)(a4))->v);
-    t169 = t0;
-    if ((t0 != 19) || (t1 = *(int *)0xC2A9D60, t1 != 0)) {
-        t2 = *(int *)0xC2A1B30;
-        *(unsigned int *)(((int)stk + 4)) = t2;
-        t3 = (((struct o64_int *)(t2))->v);
-        t38 = 0;
-        if ((t3 != 56) && (t3 != 65)) {
-            t38 = 1;
-        } else {
-            if ((((((struct o80_int *)(a4))->v)) == 0x13B) && ((t23 = (((struct oD4_int *)(a4))->v), (int)t23 > (int)0xFA) && (t24 = (((struct oD4_int *)(a4))->v), (int)t24 < (int)0x190))) {
-                t34 = 0xD4;
-            } else {
-                if ((((((struct o80_int *)(a4))->v)) != 0x13C) || ((t32 = (((struct oD4_int *)(a4))->v), (int)t32 <= (int)0x1C2) || (t34 = (((struct oD4_int *)(a4))->v), (int)t34 >= (int)0x258))) {
-                    t38 = 1;
-                }
-            }
-        }
-        if (t38) {
-            nlPushMatrix(0x0);
-            t40 = *(int *)(((int)stk + 0));
-            if ((*(int *)((((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x8) + (t40 << 2)) + 0x0))) != 0) {
-                nlPushUnitMatrix();
-                nlTranslate(((((struct o8C_float *)(a4))->v)), ((((struct o104_float *)(a4))->v)), ((((struct o94_float *)(a4))->v)));
-                nlRotateAY((unsigned short)((((struct o10A_short *)(a4))->v)));
-                nlRotateAX((unsigned short)((((struct o108_short *)(a4))->v)));
-                nlRotateAZ((unsigned short)((((struct o10C_short *)(a4))->v)));
-                nlObjPutMvClosedVolumeUseViewMatrix((*(int *)((((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x8) + (t40 << 2)) + 0x0))));
-                nlPopMatrix(0x1);
-            }
-            nlTranslate(0.0f, (((((struct oF8_float *)(a4))->v)) + ((((struct oFC_float *)(a4))->v))), 0.0f);
-            nlRotateAX((unsigned short)((((struct oAA_short *)(a4))->v)));
-            nlRotateAZ((unsigned short)((((struct oAE_short *)(a4))->v)));
-            nlObjPutUseViewMatrix((*(int *)(((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + (t40 << 2)) + 0x0))));
-            if ((*(int *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x1C))) == 0) {
-            } else {
-                { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 0) + 0x1C)) = *(struct mv3 *)(((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70) + 0x18)); }
-                *(float *)(((int)stk + 28)) = 0.0f;
-                nlCalcPoint((((int)stk + 0) + 0x1C), (((int)stk + 0) + 0x1C));
-                nlSubVector3op((((int)stk + 0) + 0x10), 0xC179840, (((int)stk + 0) + 0x1C));
-                nlUnitVector((((int)stk + 0) + 0x10));
-                *(float *)(((int)stk + 32)) = 0.0f;
-                *(float *)(((int)stk + 28)) = 0.0f;
-                *(float *)(((int)stk + 36)) = 1.0f;
-                nlCalcVector((((int)stk + 0) + 0x1C), (((int)stk + 0) + 0x1C));
-                t74 = nlInnerProduct((((int)stk + 0) + 0x1C), (((int)stk + 0) + 0x10));
-                if (t74 > 0.0f) {
-                    u75 = (t74 * t74);
-                    u76 = (u75 * (1.0f + 1.0f));
-                    *(unsigned int *)(((int)stk + 0)) = (int)(u76 * 32768.0f);
-                    u82 = (u75 * (1.0f + 1.0f));
-                } else {
-                    *(unsigned int *)(((int)stk + 0)) = 0x0;
-                    u82 = 0.0f;
-                }
-                t85 = nlRand();
-                u90 = 1.0f;
-                u91 = u82;
-                if ((t85 & 7) == 0) {
-                    t86 = nlRandom();
-                    u87 = 0.799999952f;
-                    u87 = u87 + t86 * 0.199999988f;
-                    u88 = 0.5f;
-                    u88 = u88 + t86 * 0.5f;
-                    u90 = u88;
-                    u91 = (u82 * u87);
-                }
-                u99 = u91;
-                if ((*(int *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x3C))) == 0) {
-                    u99 = (u91 * 1.5f);
-                }
-                nlPushMatrix(0x0);
-                nlTranslateV(((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70) + 0x18));
-                nlRotateAZ((*(int *)(((int)stk + 0))));
-                nlScale(u99, u99, u99);
-                if (u99 > 1.0f) {
-                    nlSetScaleFactor(u99);
-                }
-                nlObjPutUseViewMatrixTrnsl((*(int *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x1C))), u90);
-                nlPopMatrix(0x1);
-                if ((*(int *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x3C))) != 0) {
-                    nlPushMatrix(0x0);
-                    u116 = (((struct o18_float *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70)))->v);
-                    u117 = (((struct o4_float *)(((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70) + 0x18)))->v);
-                    nlTranslate((-u116), u117, ((((struct o8_float *)(((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70) + 0x18)))->v)));
-                    nlRotateAZ((*(int *)(((int)stk + 0))));
-                    nlScale(u99, u99, u99);
-                    if (u99 > 1.0f) {
-                        nlSetScaleFactor(u99);
-                    }
-                    nlObjPutUseViewMatrixTrnsl((*(int *)((((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x3C))), u90);
-                    nlPopMatrix(0x1);
-                }
-            }
-            if (((((struct o58_int *)(((short)((short)t0 * (short)0xA8) + 0xC0A2628)))->v)) != 0) {
-                *(unsigned int *)(((int)stk + 0)) = (((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x70);
-                nlPushMatrix(0x0);
-                nlTranslateV((*(int *)(((int)stk + 0))));
-                nlRotateAY(((((struct oC0_int *)(a4))->v)));
-                nlObjPutUseViewMatrix(((((struct o58_int *)(((short)((short)t0 * (short)0xA8) + 0xC0A2628)))->v)));
-                nlPopMatrix(0x1);
-            }
-            if (((((struct o60_int *)(((short)((short)t0 * (short)0xA8) + 0xC0A2628)))->v)) != 0) {
-                *(unsigned int *)(((int)stk + 0)) = (((short)((short)t0 * (short)0xA8) + 0xC0A2628) + 0x7C);
-                nlPushMatrix(0x0);
-                nlTranslateV((*(int *)(((int)stk + 0))));
-                nlRotateAY((unsigned short)((((struct oAC_short *)(a4))->v)));
-                nlObjPutUseViewMatrix(((((struct o60_int *)(((short)((short)t0 * (short)0xA8) + 0xC0A2628)))->v)));
-                nlPopMatrix(0x1);
-            }
-            return (nlPopMatrix(0x1));
-        } else {
-            return t34;
-        }
-    }
-    return t169;
-}
-
-int putPlayerCarByView(int a4)
-{
-    register int t1;
-    register int t0;
-    register int t3;
-    register int t4;
-    register int t2;
-    register float u0;
-    register int t20;
-    register int t5;
-    register int t6;
-    register int t7;
-    register int t8;
-    register int t9;
-    register int t10;
-    register int t11;
-    register int t12;
-    register int t13;
-    register int t14;
-    register int t15;
-    register int t16;
-    register int t17;
-    register int t18;
-    register int t19;
-    register float u1;
-
-    t20 = 0x0;
-    if ((((((struct o8_int *)0xC179858)->v)) == 0) && ((t0 = (((struct o2_short *)0xC179858)->v), t1 = (((struct o86_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), (int)(unsigned short)(t0 - t1) > (int)0x6800) && ((t2 = (((struct o86_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), t3 = (((struct o2_short *)0xC179858)->v), (int)(unsigned short)(t3 - t2) < (int)0x9800) && (((t4 = (((struct o0_short *)0xC179858)->v), t5 = (((struct o84_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), (int)(unsigned short)(t4 - t5) < (int)0x380) || (t6 = (((struct o84_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), t7 = (((struct o0_short *)0xC179858)->v), (int)(unsigned short)(t7 - t6) > (int)0xD000)) && ((t8 = (((struct o4_short *)0xC179858)->v), t9 = (((struct o88_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), (int)(unsigned short)(t8 - t9) < (int)0x1800) || (t10 = (((struct o88_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), t11 = (((struct o4_short *)0xC179858)->v), (int)(unsigned short)(t11 - t10) > (int)0xE800)))))) {
-        t20 = 0x1;
-    }
-    t0 = 0x0;
-    if ((((((struct o8_int *)0xC179858)->v)) == 0) && ((t12 = (((struct o2_short *)0xC179858)->v), t13 = (((struct o86_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), (int)(unsigned short)(t12 - t13) > (int)0x6800) && ((t14 = (((struct o86_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), t15 = (((struct o2_short *)0xC179858)->v), (int)(unsigned short)(t15 - t14) < (int)0x9800) && ((t16 = (((struct o4_short *)0xC179858)->v), t17 = (((struct o88_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), (int)(unsigned short)(t16 - t17) < (int)0x2000) || (t18 = (((struct o88_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v), t19 = (((struct o4_short *)0xC179858)->v), (int)(unsigned short)(t19 - t18) > (int)0xE000))))) {
-        t0 = 0x1;
-    }
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R6;
+    int R7;
+    int R8;
+    int R9;
+    int R10;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    float F0;
+    float F1;
+    float F2;
+    float F3;
+    float F4;
+    float F5;
+    float F6;
+    float F13;
+    float F14;
+    float F15;
+    int T_;
+    int R1004;
+    int R1008;
+    R1004 = *(int *)((int)stk + 4);
+    R1008 = *(int *)((int)stk + 8);
+    R4 = a4;
+    R5 = a5;
+    R6 = a6;
+    R7 = a7;
+    F4 = f4;
+    F5 = f5;
+    F6 = f6;
+    L_C044576:;
+    R1004 = R5;
+    t0 = (((struct o78_int *)(R4))->v);
+    R0 = (t0);
+    R13 = (((short)((short)t0 * (short)0xA8) + 0xC0A2628));
+    R14 = (R4);
+    if ((t0 != 19)) goto L_C0445B8;
+    goto L_C0445AC;
+    L_C0445AC:;
+    if (((*(int *)0xC2A9D60) != 0)) goto L_C0445B8;
+    goto L_C0445B4;
+    L_C0445B4:;
+    goto L_C0448AA;
+    L_C0448AA:;
+    return;
+    L_C0445B8:;
+    t7 = *(int *)0xC2A1B30;
+    R1008 = t7;
+    t8 = (((struct o64_int *)(t7))->v);
+    R4 = (t8);
+    if ((t8 == 56)) goto L_C0445D2;
+    goto L_C0445CA;
+    L_C0445CA:;
+    if ((R4 != 65)) goto L_C044618;
+    goto L_C0445D2;
+    L_C0445D2:;
+    if ((((((struct o80_int *)(R14))->v)) != 0x13B)) goto L_C0445F8;
+    goto L_C0445DC;
+    L_C0445DC:;
+    if (((int)((((struct oD4_int *)(R14))->v)) <= (int)0xFA)) goto L_C0445F8;
+    goto L_C0445EA;
+    L_C0445EA:;
+    R0 = (0xD4);
+    if (((int)((((struct oD4_int *)(R14))->v)) >= (int)0x190)) goto L_C0445F8;
+    goto L_C0445F4;
+    L_C0445F4:;
+    goto L_C0448AA;
+    L_C0445F8:;
+    if ((((((struct o80_int *)(R14))->v)) != 0x13C)) goto L_C044618;
+    goto L_C044602;
+    L_C044602:;
+    R0 = (0xD4);
+    if (((int)((((struct oD4_int *)(R14))->v)) <= (int)0x1C2)) goto L_C044618;
+    goto L_C04460C;
+    L_C04460C:;
+    t24 = *(int *)((R14 + R0));
+    R0 = (t24);
+    if (((int)t24 >= (int)0x258)) goto L_C044618;
+    goto L_C044614;
+    L_C044614:;
+    goto L_C0448AA;
+    L_C044618:;
     nlPushMatrix(0x0);
-    nlSetTranslate((((short)((short)a4 * (short)0x3BC) + 0xC1790CC) + 0x78));
-    nlRotateAY((unsigned short)((((struct o86_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)));
-    nlRotateAX((unsigned short)((((struct o84_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)));
-    nlRotateAZ((unsigned short)((((struct o88_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)));
-    nlPushMatrix(0x0);
-    nlRotateAX((unsigned short)((((struct oAC_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)));
-    nlRotateAZ((unsigned short)((((struct oB0_short *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)));
-    nlTranslate(0.0f, -2.29999995f, 0.0f);
-    nlGetMatrix((0xB4 + ((short)((short)a4 * (short)0x3BC) + 0xC1790CC)));
-    if (t20 == 1) {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x34)));
-    } else {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x10)));
-    }
-    nlObjPutUseViewMatrix(t1);
-    if (((((struct o11C_float *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) == 0.0f) {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x14)));
-    } else {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x18)));
-    }
-    nlObjPutUseViewMatrix(t1);
-    if (((((struct o58_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) == 0) {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x20)));
-    } else {
-        t1 = (*(int *)((((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x1C)));
-    }
-    nlObjPutUseViewMatrix(t1);
-    PutMVObj((*(int *)0xC179488));
-    GetRotVec((((short)((short)a4 * (short)0x3BC) + 0xC1790CC) + 0x30));
+    t28 = R1004;
+    R10 = (0xC078250);
+    R11 = ((t28 << 2));
+    R12 = (0xC078200);
+    R8 = (0xC078690);
+    R9 = (0xC0785D0);
+    if (((*(int *)((((R13 + 0x8) + (t28 << 2)) + 0x0))) == 0)) goto L_C044674;
+    goto L_C044634;
+    L_C044634:;
+    nlPushUnitMatrix();
+    nlTranslate(((((struct o8C_float *)(R14))->v)), ((((struct o104_float *)(R14))->v)), ((((struct o94_float *)(R14))->v)));
+    nlRotateAY((unsigned short)((((struct o10A_short *)(R14))->v)));
+    nlRotateAX((unsigned short)((((struct o108_short *)(R14))->v)));
+    t46 = ((int (*)(int))(nlRotateAZ))((unsigned short)((((struct o10C_short *)(R14))->v)));
+    nlObjPutMvClosedVolumeUseViewMatrix((*(int *)((((R13 + 0x8) + R11) + 0x0))));
     nlPopMatrix(0x1);
-    t1 = (((struct o6C_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v);
-    if (t0 == 1) {
-        t0 = (((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v)) + 0x24);
-    } else {
-        t0 = ((((struct o74_int *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v));
-    }
-    t2 = t0;
-    t0 = t1;
-    t1 = 0x0;
-    t3 = (0x1A0 + ((short)((short)a4 * (short)0x3BC) + 0xC1790CC));
-    for (;;) {
-        if ((int)t1 < (int)0x2) {
-            u0 = (((struct o168_float *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v);
-            t4 = (((((struct o82_short *)(t3))->v)) + (int)(u0 * 18.2041664f));
-        } else {
-            u0 = (((struct o16C_float *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v);
-            t4 = (((((struct o82_short *)(t3))->v)) + (int)(u0 * 18.2041664f));
-        }
-        (((struct o82_ushort *)(t3))->v) = t4;
-        nlPushMatrix(0x0);
-        u0 = (((struct o12C_float *)(((short)((short)a4 * (short)0x3BC) + 0xC1790CC)))->v);
-        u1 = (u0 - ((((struct o30_float *)(t3))->v)));
-        nlTranslate((*(float *)((t0 + 0x0))), (u1 + -0.699999988f), ((((struct o8_float *)(t0))->v)));
-        nlRotateAY((unsigned short)((((struct o80_short *)(t3))->v)));
-        nlCalcPoint(((signed char)(((t1 << 1) + t1) << 2) + 0xC08A8A4), (t3 + 0x5C));
-        nlRotateAX((unsigned short)((((struct o82_short *)(t3))->v)));
-        t4 = *(int *)((t2 + 0x0));
-        t2 = (t2 + 0x4);
-        nlObjPutUseViewMatrix(t4);
-        nlPopMatrix(0x1);
-        t1 = (t1 + 0x1);
-        t3 = (t3 + 0x84);
-        t0 = (t0 + 0xC);
-        if ((int)t1 >= (int)0x4) {
-            break;
-        }
-    }
-    return nlPopMatrix(0x1);
+    goto L_C044674;
+    L_C044674:;
+    nlTranslate(0.0f, (((((struct oF8_float *)(R14))->v)) + ((((struct oFC_float *)(R14))->v))), 0.0f);
+    nlRotateAX((unsigned short)((((struct oAA_short *)(R14))->v)));
+    R4 = ((unsigned short)((((struct oAE_short *)(R14))->v)));
+    F15 = (0.0f);
+    goto L_C0446E8;
+    L_C0446E8:;
+    t58 = ((int (*)(int, float, float))(nlRotateAZ))(R4, F4, F5);
+    nlObjPutUseViewMatrix((*(int *)(((R13 + R11) + 0x0))));
+    if (((*(int *)((R13 + 0x1C))) != 0)) goto L_C044700;
+    goto L_C0446FC;
+    L_C0446FC:;
+    goto L_C04484C;
+    L_C04484C:;
+    if ((((((struct o58_int *)(R13))->v)) == 0)) goto L_C04487A;
+    goto L_C044856;
+    L_C044856:;
+    R1004 = (R13 + 0x70);
+    nlPushMatrix(0x0);
+    nlTranslateV((R1004));
+    nlRotateAY(((((struct oC0_int *)(R14))->v)));
+    nlObjPutUseViewMatrix(((((struct o58_int *)(R13))->v)));
+    nlPopMatrix(0x1);
+    goto L_C04487A;
+    L_C04487A:;
+    if ((((((struct o60_int *)(R13))->v)) == 0)) goto L_C0448A6;
+    goto L_C044882;
+    L_C044882:;
+    R1004 = (R13 + 0x7C);
+    nlPushMatrix(0x0);
+    nlTranslateV((R1004));
+    nlRotateAY((unsigned short)((((struct oAC_short *)(R14))->v)));
+    nlObjPutUseViewMatrix(((((struct o60_int *)(R13))->v)));
+    nlPopMatrix(0x1);
+    goto L_C0448A6;
+    L_C0448A6:;
+    R0 = ((nlPopMatrix(0x1)));
+    goto L_C0448AA;
+    L_C044700:;
+    { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 4) + 0x1C)) = *(struct mv3 *)(((R13 + 0x70) + 0x18)); }
+    *(float *)(((int)stk + 32)) = F15;
+    nlCalcPoint((((int)stk + 4) + 0x1C), (((int)stk + 4) + 0x1C));
+    nlSubVector3op((((int)stk + 4) + 0x10), 0xC179840, (((int)stk + 4) + 0x1C));
+    nlUnitVector((((int)stk + 4) + 0x10));
+    *(float *)(((int)stk + 36)) = F15;
+    *(float *)(((int)stk + 32)) = F15;
+    *(float *)(((int)stk + 40)) = 1.0f;
+    nlCalcVector((((int)stk + 4) + 0x1C), (((int)stk + 4) + 0x1C));
+    t89 = nlInnerProduct((((int)stk + 4) + 0x1C), (((int)stk + 4) + 0x10));
+    R11 = (((R13 + 0x70) + 0x18));
+    F13 = (1.0f);
+    F14 = (1.0f);
+    F4 = (t89);
+    if ((!(t89 > 0.0f))) goto L_C0447A8;
+    goto L_C044768;
+    L_C044768:;
+    u95 = (F4 * F4);
+    R1004 = (int)(((u95 * (1.0f + 1.0f))) * 32768.0f);
+    F15 = ((u95 * (1.0f + 1.0f)));
+    goto L_C0447AC;
+    L_C0447AC:;
+    t99 = ((nlRand()) & 7) != 0;
+    if (t99) goto L_C0447D2;
+    goto L_C0447B6;
+    L_C0447B6:;
+    t100 = nlRandom();
+    u101 = 0.799999952f;
+    u101 = u101 + t100 * 0.199999988f;
+    u102 = 0.5f;
+    u102 = u102 + t100 * 0.5f;
+    F13 = (u102);
+    F15 = ((F15 * u101));
+    F4 = (t100);
+    F5 = (0.5f);
+    goto L_C0447D2;
+    L_C0447D2:;
+    R4 = (0x0);
+    if (((*(int *)((R13 + 0x3C))) != 0)) goto L_C0447E0;
+    goto L_C0447DA;
+    L_C0447DA:;
+    F15 = ((F15 * 1.5f));
+    goto L_C0447E0;
+    L_C0447E0:;
+    nlPushMatrix(R4);
+    nlTranslateV(R11);
+    t114 = ((int (*)(int))(nlRotateAZ))((R1004));
+    nlScale(F15, F15, F15);
+    if ((!(F15 > F14))) goto L_C044802;
+    goto L_C0447FC;
+    L_C0447FC:;
+    nlSetScaleFactor(F15);
+    goto L_C044802;
+    L_C044802:;
+    nlObjPutUseViewMatrixTrnsl((*(int *)((R13 + 0x1C))), F13);
+    nlPopMatrix(0x1);
+    if (((*(int *)((R13 + 0x3C))) == 0)) goto L_C04484C;
+    goto L_C044814;
+    L_C044814:;
+    nlPushMatrix(0x0);
+    nlTranslate((-(*(float *)((R11 + 0x0)))), ((((struct o4_float *)(R11))->v)), ((((struct o8_float *)(R11))->v)));
+    t129 = ((int (*)(int))(nlRotateAZ))((R1004));
+    nlScale(F15, F15, F15);
+    if ((!(F15 > F14))) goto L_C044840;
+    goto L_C04483A;
+    L_C04483A:;
+    nlSetScaleFactor(F15);
+    goto L_C044840;
+    L_C044840:;
+    nlObjPutUseViewMatrixTrnsl((*(int *)((R13 + 0x3C))), F13);
+    nlPopMatrix(0x1);
+    goto L_C04484C;
+    L_C0447A8:;
+    R1004 = 0x0;
+    goto L_C0447AC;
 }
+
+/* Straight-line functions with calls and guards (batch gen_it): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+int GetRotVec(int);
+int PutMVObj(int);
+int nlGetMatrix(int);
+int nlSetTranslate(int);
+int putPlayerCarByView(int a4, int a5, float f4, float f5, float f6);
+struct o11C_float { char p[0x11C]; float v; };
+struct o12C_float { char p[0x12C]; float v; };
+struct o168_float { char p[0x168]; float v; };
+struct o16C_float { char p[0x16C]; float v; };
+struct o30_float { char p[0x30]; float v; };
+struct o6C_int { char p[0x6C]; int v; };
+struct o74_int { char p[0x74]; int v; };
+struct o80_short { char p[0x80]; short v; };
+struct o82_short { char p[0x82]; short v; };
+struct o84_short { char p[0x84]; short v; };
+struct o86_short { char p[0x86]; short v; };
+struct o88_short { char p[0x88]; short v; };
+struct oB0_short { char p[0xB0]; short v; };
+struct o0_short { short v; };
+struct o2_short { char p[0x2]; short v; };
+struct o4_short { char p[0x4]; short v; };
+struct o8_int { char p[0x8]; int v; };
+
+
+
+int putPlayerCarByView(int a4, int a5, float f4, float f5, float f6)
+{
+    int t110;
+    int stk[12];
+
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R8;
+    int R9;
+    int R10;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    float F2;
+    float F3;
+    float F4;
+    float F5;
+    float F6;
+    float F14;
+    float F15;
+    int T_;
+    R4 = a4;
+    R5 = a5;
+    F4 = f4;
+    F5 = f5;
+    F6 = f6;
+    L_C0200E4:;
+    R14 = (((short)((short)R4 * (short)0x3BC) + 0xC1790CC));
+    R4 = (0x1);
+    R5 = (0xC179860);
+    if ((((((struct o8_int *)0xC179858)->v)) != 0)) goto L_C02017A;
+    goto L_C020110;
+    L_C020110:;
+    R0 = (0x86);
+    if (((int)(unsigned short)(((((struct o2_short *)0xC179858)->v)) - ((((struct o86_short *)(R14))->v))) <= (int)0x6800)) goto L_C02017A;
+    goto L_C020122;
+    L_C020122:;
+    if (((int)(unsigned short)(((((struct o2_short *)0xC179858)->v)) - (*(short *)((R14 + R0)))) >= (int)0x9800)) goto L_C02017A;
+    goto L_C020132;
+    L_C020132:;
+    R0 = (0x84);
+    if (((int)(unsigned short)(((((struct o0_short *)0xC179858)->v)) - ((((struct o84_short *)(R14))->v))) < (int)0x380)) goto L_C020154;
+    goto L_C020144;
+    L_C020144:;
+    if (((int)(unsigned short)(((((struct o0_short *)0xC179858)->v)) - (*(short *)((R14 + R0)))) <= (int)0xD000)) goto L_C02017A;
+    goto L_C020154;
+    L_C020154:;
+    R0 = (0x88);
+    if (((int)(unsigned short)(((((struct o4_short *)0xC179858)->v)) - ((((struct o88_short *)(R14))->v))) < (int)0x1800)) goto L_C020176;
+    goto L_C020166;
+    L_C020166:;
+    if (((int)(unsigned short)(((((struct o4_short *)0xC179858)->v)) - (*(short *)((R14 + R0)))) <= (int)0xE800)) goto L_C02017A;
+    goto L_C020176;
+    L_C020176:;
+    R13 = (R4);
+    goto L_C02017C;
+    L_C02017C:;
+    if (((*(int *)((R5 + 0x0))) != 0)) goto L_C020200;
+    goto L_C020182;
+    L_C020182:;
+    R0 = (0x86);
+    if (((int)(unsigned short)(((((struct o2_short *)0xC179858)->v)) - ((((struct o86_short *)(R14))->v))) <= (int)0x6800)) goto L_C020200;
+    goto L_C020194;
+    L_C020194:;
+    if (((int)(unsigned short)(((((struct o2_short *)0xC179858)->v)) - (*(short *)((R14 + R0)))) >= (int)0x9800)) goto L_C020200;
+    goto L_C0201A4;
+    L_C0201A4:;
+    R0 = (0x88);
+    if (((int)(unsigned short)(((((struct o4_short *)0xC179858)->v)) - ((((struct o88_short *)(R14))->v))) < (int)0x2000)) goto L_C0201C6;
+    goto L_C0201B6;
+    L_C0201B6:;
+    if (((int)(unsigned short)(((((struct o4_short *)0xC179858)->v)) - (*(short *)((R14 + R0)))) <= (int)0xE000)) goto L_C020200;
+    goto L_C0201C6;
+    L_C0201C6:;
+    R11 = (R4);
+    goto L_C020202;
+    L_C020202:;
+    nlPushMatrix(0x0);
+    nlSetTranslate((R14 + 0x78));
+    nlRotateAY((unsigned short)((((struct o86_short *)(R14))->v)));
+    nlRotateAX((unsigned short)((((struct o84_short *)(R14))->v)));
+    nlRotateAZ((unsigned short)((((struct o88_short *)(R14))->v)));
+    nlPushMatrix(0x0);
+    nlRotateAX((unsigned short)((((struct oAC_short *)(R14))->v)));
+    nlRotateAZ((unsigned short)((((struct oB0_short *)(R14))->v)));
+    nlTranslate(0.0f, -2.29999995f, 0.0f);
+    nlGetMatrix((0xB4 + R14));
+    R12 = (0xC07AD00);
+    R8 = (0xC078420);
+    if ((R13 != 1)) goto L_C02026E;
+    goto L_C020266;
+    L_C020266:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x34))));
+    goto L_C020274;
+    L_C020274:;
+    nlObjPutUseViewMatrix(R4);
+    if ((((((struct o11C_float *)(R14))->v)) != 0.0f)) goto L_C02028A;
+    goto L_C020282;
+    L_C020282:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x14))));
+    goto L_C020290;
+    L_C020290:;
+    nlObjPutUseViewMatrix(R4);
+    if ((((((struct o58_int *)(R14))->v)) != 0)) goto L_C0202A4;
+    goto L_C02029C;
+    L_C02029C:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x20))));
+    goto L_C0202AA;
+    L_C0202AA:;
+    nlObjPutUseViewMatrix(R4);
+    PutMVObj((*(int *)0xC179488));
+    GetRotVec((R14 + 0x30));
+    nlPopMatrix(0x1);
+    R10 = (((((struct o6C_int *)(R14))->v)));
+    R13 = ((0x1A0 + R14));
+    if ((R11 != 1)) goto L_C0202DC;
+    goto L_C0202D4;
+    L_C0202D4:;
+    R9 = ((((((struct o74_int *)(R14))->v)) + 0x24));
+    goto L_C0202E0;
+    L_C0202E0:;
+    R11 = (0x0);
+    F14 = (-0.699999988f);
+    F15 = (18.2041664f);
+    goto L_C0202EA;
+    L_C0202EA:;
+    if (((int)R11 >= (int)0x2)) goto L_C020358;
+    goto L_C0202F0;
+    L_C0202F0:;
+    R0 = (0x82);
+    R1 = ((((((struct o82_short *)(R13))->v)) + (int)(((((struct o168_float *)(R14))->v)) * F15)));
+    goto L_C02036A;
+    L_C02036A:;
+    *(unsigned short *)((R13 + R0)) = R1;
+    nlPushMatrix(0x0);
+    nlTranslate((*(float *)((R10 + 0x0))), ((((((struct o12C_float *)(R14))->v)) - ((((struct o30_float *)(R13))->v))) + F14), ((((struct o8_float *)(R10))->v)));
+    nlRotateAY((unsigned short)((((struct o80_short *)(R13))->v)));
+    nlCalcPoint(((signed char)(((R11 << 1) + R11) << 2) + 0xC08A8A4), (R13 + 0x5C));
+    nlRotateAX((unsigned short)((((struct o82_short *)(R13))->v)));
+    nlObjPutUseViewMatrix((*(int *)((R9 + 0x0))));
+    nlPopMatrix(0x1);
+    t110 = (int)(R11 + 0x1) < (int)0x4;
+    R10 = ((R10 + 0xC));
+    R11 = ((R11 + 0x1));
+    R13 = ((R13 + 0x84));
+    R9 = ((R9 + 0x4));
+    if (t110) goto L_C0202EA;
+    goto L_C0203CC;
+    L_C0203CC:;
+    return nlPopMatrix(0x1);
+    L_C020358:;
+    R0 = (0x82);
+    R1 = ((((((struct o82_short *)(R13))->v)) + (int)(((((struct o16C_float *)(R14))->v)) * F15)));
+    goto L_C02036A;
+    L_C0202DC:;
+    R9 = (((((struct o74_int *)(R14))->v)));
+    goto L_C0202E0;
+    L_C0202A4:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x1C))));
+    goto L_C0202AA;
+    L_C02028A:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x18))));
+    goto L_C020290;
+    L_C02026E:;
+    R4 = ((*(int *)((((((struct o74_int *)(R14))->v)) + 0x10))));
+    goto L_C020274;
+    L_C020200:;
+    R11 = (0x0);
+    goto L_C020202;
+    L_C02017A:;
+    R13 = (0x0);
+    goto L_C02017C;
+}
+

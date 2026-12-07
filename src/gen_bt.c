@@ -50,9 +50,7 @@ int cableCarExec(int a4, int a5, int a6)
     int t27;
     float u10;
     int stk[10];
-    float R1024;
 
-    R1024 = *(float *)((int)stk + 20);
 
     t1 = (((struct o64_int *)((*(int *)0xC2A1B30)))->v);
     t86 = 0x64;
@@ -109,7 +107,7 @@ int cableCarExec(int a4, int a5, int a6)
             nlRotateAX((-(unsigned short)((((struct oA4_short *)(a4))->v))));
             nlRotateAY((-(unsigned short)((((struct oA6_short *)(a4))->v))));
             nlCalcVector((0x98 + a4), (((int)stk + 0) + 0xC));
-            (((struct oCC_float *)(a4))->v) = (R1024);
+            (((struct oCC_float *)(a4))->v) = (*(float *)((int)stk + 20));
             nlPopMatrix(0x1);
             carEntry(a4);
             { struct mv3 { int w[3]; }; *(struct mv3 *)((a4 + 0x14)) = *(struct mv3 *)((0x8C + a4)); }

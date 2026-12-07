@@ -1,164 +1,140 @@
-/* Straight-line functions with calls and guards (batch gen_co): generated from the code and checked by tests. Calls are
+/* Straight-line functions with calls and guards (batch gen_hq): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-struct o0_float { float v; };
-struct o0_int { int v; };
-struct o0_uint { unsigned int v; };
-struct o14_int { char p[0x14]; int v; };
-struct o14_uint { char p[0x14]; unsigned int v; };
-struct o1C_uint { char p[0x1C]; unsigned int v; };
-struct o24_float { char p[0x24]; float v; };
-struct o24_short { char p[0x24]; short v; };
-struct o28_int { char p[0x28]; int v; };
-struct o28_uint { char p[0x28]; unsigned int v; };
-struct o2A_short { char p[0x2A]; short v; };
-struct o30_float { char p[0x30]; float v; };
-struct o30_short { char p[0x30]; short v; };
-struct o34_float { char p[0x34]; float v; };
-struct o36_short { char p[0x36]; short v; };
-struct o3C_short { char p[0x3C]; short v; };
-struct o4_float { char p[0x4]; float v; };
-struct o4_int { char p[0x4]; int v; };
-struct o4_uint { char p[0x4]; unsigned int v; };
-struct o42_short { char p[0x42]; short v; };
-struct o48_short { char p[0x48]; short v; };
-struct o4E_short { char p[0x4E]; short v; };
-struct o54_short { char p[0x54]; short v; };
-struct o5A_short { char p[0x5A]; short v; };
-struct o8_float { char p[0x8]; float v; };
-struct o8_int { char p[0x8]; int v; };
-int CheckNameEntryPad(int, int, int, int, float, float, float);
-int GetAverageAngle(int, int, float);
-float fcvHermite(int, int, float);
-int fcvHermiteAngle(int, int, float);
-float getNearLineIndex(int, int, int, int, int, float);
-int nlAddVector(int, int);
+int CheckNameEntryPad(float, float);
 float nlFastSin(int);
-int nlGetAverageVector(int, int, int, float, float);
-int nlGetTranslate(int);
-float nlLength(int, int);
-int nlObjPutUseViewMatrix(int);
-int nlPopMatrix(int);
-int nlPushMatrix(int);
-int nlTranslate(float, float, float);
-int nlTranslateV(int);
 int pfAddNumber(int, int);
 int pfCleanString(void);
 int pfLocate(float, float);
 int pfPuts(int);
-int sklRotate(int);
-int SklIpPlay(int a4, int a5, int a6, int a7, int a8, int a9, float f4);
-int GetStopPosCenter(int a4, int a5, int a6);
-int fcvCalcAngle(int a4, int a5, int a6, float f4);
-float fcvCalcPosition(int a4, int a5, int a6, float f4);
-int ExecNameEntryScroll(int a4, int a5, int a6, int a7, float f4, float f5, float f6);
-float navi_GetRouteDataC(int a4, int a5, float f4);
+float ExecNameEntryScroll(float f4, float f5);
 
-int ExecNameEntryScroll(int a4, int a5, int a6, int a7, float f4, float f5, float f6)
+float ExecNameEntryScroll(float f4, float f5)
 {
-    register int t0;
-    register float u0;
-    register int t1;
-    register float u1;
+    int t1;
+    float u14;
+    float u15;
+    float t17;
+    float u18;
+    float u19;
+    int t25;
+    float u21;
 
-    CheckNameEntryPad(a4, a5, a6, a7, f4, f5, f6);
-    t0 = (((struct o14_int *)0xC2864B0)->v);
-    (((struct o14_uint *)0xC2864B0)->v) = (t0 - 1);
-    if ((int)(t0 - 1) <= 0) {
-        (((struct o14_uint *)0xC2864B0)->v) = 0x0;
-        (((struct o4_uint *)0xC2864B0)->v) = 0x0;
-        (((struct o0_uint *)0xC2864B0)->v) = 0x0;
+    CheckNameEntryPad(f4, f5);
+    t1 = *(int *)0xC2864C4;
+    *(unsigned int *)0xC2864C4 = (t1 - 1);
+    if ((int)(t1 - 1) <= 0) {
+        *(unsigned int *)0xC2864C4 = 0x0;
+        *(unsigned int *)0xC2864B4 = 0x0;
+        *(unsigned int *)0xC2864B0 = 0x0;
     }
-    pfLocate(((((struct o4_float *)0xC03A164)->v)), ((((struct o0_float *)0xC03A164)->v)));
+    pfLocate(5.6e+02f, 4.2e+02f);
     pfCleanString();
-    pfAddNumber(((int)((int)((((struct o14_int *)0xC2864B0)->v)) / (int)0x3C)), 0x0);
+    pfAddNumber(((int)((int)(*(int *)0xC2864C4) / (int)0x3C)), 0x0);
     pfPuts((*(int *)0xC08D678));
-    u0 = (((struct o24_float *)0xC03A164)->v);
-    u1 = (((struct o24_float *)0xC2864B0)->v);
-    (((struct o24_float *)0xC2864B0)->v) = (u1 * u0);
-    t0 = 0xC03A188;
-    if (1.0f > (u1 * u0)) {
-        u0 = (-((nlFastSin(((((((struct o28_int *)0xC2864B0)->v)) << 8) << 2))) * ((((struct o30_float *)0xC03A164)->v))));
-        (((struct o24_float *)0xC2864B0)->v) = (u0 + ((((struct o34_float *)0xC03A164)->v)));
-        t0 = 0xC03A198;
+    u14 = 0.9f;
+    u15 = *(float *)0xC2864D4;
+    *(float *)0xC2864D4 = (u15 * u14);
+    if (1.0f > (u15 * u14)) {
+        t17 = nlFastSin((((*(int *)0xC2864D8) << 8) << 2));
+        u18 = 0.5f;
+        u19 = 1.5f;
+        *(float *)0xC2864D4 = ((-(t17 * u18)) + u19);
+        u21 = ((-(t17 * u18)) + u19);
     }
-    t1 = (((struct o28_int *)0xC2864B0)->v);
-    (((struct o28_uint *)0xC2864B0)->v) = (t1 + 0x1);
-    if ((int)(t1 + 0x1) > (int)0x10) {
-        (((struct o28_uint *)0xC2864B0)->v) = 0x0;
-        (((struct o24_float *)0xC2864B0)->v) = 1.0f;
-        (((struct o1C_uint *)0xC2864B0)->v) = 0xC039E58;
-        (((struct o0_uint *)0xC2864B0)->v) = 0x0;
+    t25 = *(int *)0xC2864D8;
+    *(unsigned int *)0xC2864D8 = (t25 + 0x1);
+    if ((int)(t25 + 0x1) > (int)0x10) {
+        *(unsigned int *)0xC2864D8 = 0x0;
+        *(float *)0xC2864D4 = 1.0f;
+        *(unsigned int *)0xC2864CC = 0xC039E58;
+        *(unsigned int *)0xC2864B0 = 0x0;
     }
-    return t0;
+    return u21;
 }
 
-float navi_GetRouteDataC(int a4, int a5, float f4)
+/* Straight-line functions with calls and guards (batch gen_agn): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+float getNearLineIndex(int, int, int, int, int, float);
+float navi_GetRouteDataC(int a4, int a5, int a6, int a7, float f4);
+struct o0_uint { unsigned int v; };
+struct o4_uint { char p[0x4]; unsigned int v; };
+
+
+float navi_GetRouteDataC(int a4, int a5, int a6, int a7, float f4)
 {
-    int stk[2];
-    register int t7;
-    register int t1;
-    register int t2;
-    register int t3;
-    register int t4;
-    register int t5;
-    register int t6;
-    register float u9;
-    register float u10;
-    register float u8;
-    register int t22;
-    register int t23;
-    register int t24;
-    register int t25;
-    register int t26;
+    int t14;
+    float t21;
+    int stk[12];
 
-    { struct mv3 { int w[3]; }; *(struct mv3 *)(0xC1EE1EC) = *(struct mv3 *)(a4); }
-    t1 = 0xC1EE1EC;
-    t2 = 0xC2A6690;
-    t3 = 0xEF4;
-    t4 = a4;
-    t5 = a5;
-    t6 = ((*(int *)0xC2A6690) + 0xEF4);
-    t7 = 0x0;
-    u9 = f4;
-    u10 = 999999.875f;
-    for (;;) {
-        if (((a5 != 44) && (a5 != 55)) || (t7 != 7)) {
-            *(int *)((int)stk + 0) = a4;
-            t5 = (*(int *)((t6 + 0x0)));
-            t4 = 0x0;
-            u8 = (getNearLineIndex(t4, t5, (*(int *)(((*(int *)((t6 + 0x4))) + 0x0))), (((int)stk + 0) + 0x4), a4, u9));
-            u9 = u8;
-            if (u10 > u9) {
-                t1 = 0xC1EE1FC;
-                t2 = 0xC1EE1F8;
-                u10 = u9;
-                *(float *)0xC1EE200 = u10;
-                *(unsigned int *)((t2 + 0x0)) = t7;
-                t3 = (*(int *)(((int)stk + 4)));
-                *(unsigned int *)((t1 + 0x0)) = t3;
-                t22 = t1;
-                t23 = t2;
-                t24 = t3;
-            }
-        } else {
-            t7 = (t7 + 0x1);
-            t22 = t1;
-            t23 = t2;
-            t24 = t3;
-            t25 = t4;
-            t26 = t5;
-        }
-        t1 = t22;
-        t7 = (t7 + 0x1);
-        t2 = t23;
-        t3 = t24;
-        t4 = t25;
-        t5 = t26;
-        t6 = (t6 + 0xC);
-        if ((int)t7 > (int)0x8) {
-            break;
-        }
-    }
-    return u8;
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R6;
+    int R7;
+    int R8;
+    int R9;
+    int R10;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    float F0;
+    float F4;
+    float F15;
+    int T_;
+    R4 = a4;
+    R5 = a5;
+    R6 = a6;
+    R7 = a7;
+    F4 = f4;
+    L_C02B146:;
+    { struct mv3 { int w[3]; }; *(struct mv3 *)(0xC1EE1EC) = *(struct mv3 *)(R4); }
+    R10 = (R4);
+    R11 = (R5);
+    R12 = (0x8);
+    R13 = (((*(int *)0xC2A6690) + 0xEF4));
+    R14 = (0x0);
+    R8 = (0xC1EE200);
+    R9 = (0xC049CE6);
+    F15 = (999999.875f);
+    goto L_C02B17C;
+    L_C02B17C:;
+    if ((R11 == 44)) goto L_C02B18C;
+    goto L_C02B184;
+    L_C02B184:;
+    if ((R11 != 55)) goto L_C02B198;
+    goto L_C02B18C;
+    L_C02B18C:;
+    R0 = (R14);
+    if ((R14 != 7)) goto L_C02B198;
+    goto L_C02B194;
+    L_C02B194:;
+    R14 = ((R14 + 0x1));
+    goto L_C02B1BE;
+    L_C02B1BE:;
+    t14 = (int)(R14 + 0x1) <= (int)R12;
+    R13 = ((R13 + 0xC));
+    R14 = ((R14 + 0x1));
+    if (t14) goto L_C02B17C;
+    goto L_C02B1C6;
+    L_C02B1C6:;
+    return F0;
+    L_C02B198:;
+    t21 = getNearLineIndex(0x0, (*(int *)((R13 + 0x0))), (*(int *)(((*(int *)((R13 + 0x4))) + 0x0))), (((int)stk + 4) + 0x4), (R10), F4);
+    F0 = (t21);
+    F4 = (t21);
+    if ((!(F15 > t21))) goto L_C02B1BE;
+    goto L_C02B1B0;
+    L_C02B1B0:;
+    *(float *)((R8 + 0x0)) = F4;
+    (((struct o0_uint *)0xC1EE1F8)->v) = R14;
+    (((struct o4_uint *)0xC1EE1F8)->v) = (*(int *)(((int)stk + 8)));
+    F15 = (F4);
+    goto L_C02B1BE;
 }
+
