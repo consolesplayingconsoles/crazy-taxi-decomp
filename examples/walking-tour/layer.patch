@@ -306,10 +306,10 @@ index f9bad9f..9840716 100644
  
 diff --git a/src/game.h b/src/game.h
 new file mode 100644
-index 0000000..7badba2
+index 0000000..0263867
 --- /dev/null
 +++ b/src/game.h
-@@ -0,0 +1,173 @@
+@@ -0,0 +1,174 @@
 +/* Crazy Taxi (Europe) addresses the Walking Tour code uses. Names and layouts: crazy-taxi-decomp,
 +   docs/engine.md. World units are about 10 cm; angles are 16-bit (0x10000 = a full turn). */
 +
@@ -419,6 +419,7 @@ index 0000000..7badba2
 +void CheckSoftReset(void);
 +#define checkSoftReset  CheckSoftReset    /* CheckSoftReset: MainLoop's every frame, after getSwitch */
 +#define PAD_CAR_FLAGS   ((unsigned char *)0x0C1EE267)     /* TaxiSW[0] +0x1B, +0x1C: button flags exec_CarMain reads */
++#define PAD_HORN        (*(unsigned char *)0x0C1EE26E)    /* TaxiSW[0] +0x22: the horn button, pressed this frame (the driver's routines read it) */
 +#define PAD_STICK_X     (*(unsigned short *)0x0C1EE25C)   /* TaxiSW[0] +0x10: (x + 128) * 256 */
 +#define PAD_STICK_Y     (*(unsigned short *)0x0C1EE262)   /* TaxiSW[0] +0x16: (y + 128) * 256, up < 128 */
 +#define PAD_L           (*(unsigned char *)0x0C1EE266)    /* TaxiSW[0] +0x1A: left trigger, 0..255 */
@@ -1289,10 +1290,10 @@ index bd745d0..bfca699 100644
  }
 diff --git a/src/mod.c b/src/mod.c
 new file mode 100644
-index 0000000..ef9147a
+index 0000000..232c97a
 --- /dev/null
 +++ b/src/mod.c
-@@ -0,0 +1,754 @@
+@@ -0,0 +1,756 @@
 +/* Crazy Taxi Walking Tour code. All of the mod is one block in the executable's filler (0x0C014000,
 +   48 KB; build.sh, patch_exe.py) and its data at run time comes from its own heap (heap.c). Hooks
 +   reach it through the game's own pool words; two of them in the driving frame handler: modCamera instead of camUpdate (early in the frame, after the pad is
@@ -1536,6 +1537,7 @@ index 0000000..ef9147a
 +        BRK_ADC = 0.0f;
 +        PAD_CAR_FLAGS[0] = 0;
 +        PAD_CAR_FLAGS[1] = 0;
++        PAD_HORN = 0;
 +    }
 +    if (out) {
 +        STR_ADC = 0.0f;
@@ -1543,6 +1545,7 @@ index 0000000..ef9147a
 +        BRK_ADC = 0.0f;
 +        PAD_CAR_FLAGS[0] = 0;                           /* A and the other buttons stay off the taxi */
 +        PAD_CAR_FLAGS[1] = 0;
++        PAD_HORN = 0;
 +    }
 +}
 +
@@ -2553,10 +2556,10 @@ index 0000000..cf4dfea
 +
 diff --git a/src/traffic.c b/src/traffic.c
 new file mode 100644
-index 0000000..5c63d84
+index 0000000..9c750af
 --- /dev/null
 +++ b/src/traffic.c
-@@ -0,0 +1,637 @@
+@@ -0,0 +1,698 @@
 +/* Traffic for the driver on foot: cars stop them, Y takes one over, X hails a taxi.
 +
 +   The game has one drivable car, the player's. Taking a traffic car over gives the player's car
@@ -2593,6 +2596,15 @@ index 0000000..5c63d84
 +static int hailFresh = 0;                               /* hailed this frame: not on the car list until its executor runs */
 +static unsigned char *hailed = 0;                      /* the cab carHail parked, kept until taken */
 +static void keepHailed(void);
++static void propsTidy(void);
++/* The props a take-over parked (the car left behind, as a parked car of its type): each is ended once he is FAR from it, and the
++   oldest when there is no slot left. The game ends one itself once it is off screen; a slot is only ours while its record is still
++   a live parked car of that type at that place (the game reuses the records). */
++#define PROPS 8
++static unsigned char *prop[PROPS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
++static int propType[PROPS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
++static float propAt[PROPS][3] = { { 0.0f, 0.0f, 0.0f } };
++static int propNext = 0;                                /* the slot the next one takes: the oldest */
 +void touchBefore(void);
 +void carDrop(void);
 +void endCar(unsigned char *c);
@@ -2615,6 +2627,11 @@ index 0000000..5c63d84
 +/* A new run (init_CarMain sets the player car up afresh): nothing taken, nothing gone. */
 +void carsReset(void)
 +{
++    int i;
++
++    for (i = 0; i < PROPS; i++)                         /* the run's events are gone */
++        prop[i] = 0;
++    propNext = 0;
 +    look = -1;
 +    carGone = 0;
 +    carCount = 0;
@@ -2715,6 +2732,7 @@ index 0000000..5c63d84
 +    carCount = CAR_COUNT;
 +    entryCarPut(mode);
 +    flippedGone();
++    propsTidy();
 +    if (tramHolds())
 +        tramPlace();                                    /* on its rail, whatever the physics did */
 +    if (mode && look >= 0 && !carGone)
@@ -2813,6 +2831,8 @@ index 0000000..5c63d84
 +/* A traffic car ends, as its own executor would. */
 +void endCar(unsigned char *c)
 +{
++    if (CAR_TYPE(c) == 11)                              /* a truck: its trailer (the next event) ends with it, as pcarEnd has it */
++        *(int *)(*(unsigned char **)(c + 0x08) + 0x84) &= ~1;
 +    killColliObj(c + 0x14);
 +    nlCloseEvent(c);
 +    CAR_ENTRY_NUM--;
@@ -2996,6 +3016,50 @@ index 0000000..5c63d84
 +    tiresReset();
 +}
 +
++/* A prop's slot is emptied: ended if it is still ours, and taken off this frame's car list. */
++static void propEnd(int i)
++{
++    unsigned char *c = prop[i];
++    int j;
++
++    prop[i] = 0;
++    if (!c || !carLive(c) || CAR_TYPE(c) != propType[i] || vecDistance(CAR_POS(c), propAt[i]) > 5.0f)
++        return;                                         /* the game has ended it (and may have given its record to another) */
++    endCar(c);
++    for (j = 0; j < carCount && CAR_LIST[j] != c; j++)
++        ;
++    for (; j + 1 < carCount; j++)
++        CAR_LIST[j] = CAR_LIST[j + 1];
++    if (j < carCount)
++        carCount--;
++}
++
++/* A prop just parked is kept track of, in the oldest's slot. */
++static void propKeep(unsigned char *c, int type)
++{
++    if (!c)
++        return;
++    propEnd(propNext);
++    prop[propNext] = c;
++    propType[propNext] = type;
++    propAt[propNext][0] = CAR_POS(c)[0];
++    propAt[propNext][1] = CAR_POS(c)[1];
++    propAt[propNext][2] = CAR_POS(c)[2];
++    propNext = (propNext + 1) % PROPS;
++}
++
++/* Every frame: the props he has left FAR behind go. */
++static void propsTidy(void)
++{
++    float *me = out ? POS : TAXI_POS;
++    int i;
++
++    for (i = 0; i < PROPS; i++)
++        if (prop[i] && vecDistance(me, propAt[i]) > FAR)
++            propEnd(i);
++}
++
++
 +/* Y beside a traffic car: leave the player car as a parked prop, take the traffic car's look and
 +   place, and end the traffic car as its own executor would. Returns 1 if taken. */
 +int carTakeOver(void)
@@ -3008,7 +3072,7 @@ index 0000000..5c63d84
 +        setColliObj(TAXI, 0);                           /* as init_CarMain registers it */
 +        carGone = 0;
 +    } else if (look != TRAM_TYPE)                       /* a tram left behind just goes (no prop of its type) */
-+        parkingCarInit(look < 0 ? CAB : look, 0, 0, TAXI_POS, (int)TAXI_YAW - 0x10000);
++        propKeep((unsigned char *)parkingCarInit(look < 0 ? CAB : look, 0, 0, TAXI_POS, (int)TAXI_YAW - 0x10000), look < 0 ? CAB : look);
 +    lookLike(CAR_TYPE(c), CAR_COLOUR(c));
 +    moveTo(c);
 +    if (CAR_TYPE(c) == TRAM_TYPE)

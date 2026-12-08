@@ -3,6 +3,16 @@
 This repo rebuilds the game's `1ST_READ.BIN` byte for byte. Keep it that way: every change ends
 with `bash build.sh` printing `MATCH`.
 
+**Get the tools first.** If `tools/` is missing, download dc-decomp-kickoff's toolset at the version in `KICKOFF` before anything else:
+
+```
+git clone --branch "$(cat KICKOFF)" --depth 1 https://github.com/consolesplayingconsoles/dc-decomp-kickoff
+cp -R dc-decomp-kickoff/scripts/tools tools
+```
+
+You may edit a tool here. An edited tool differs from dc-decomp-kickoff's, so a later upgrade may bring conflicts to resolve. If a change is
+useful beyond this game, see [CONTRIBUTING.md](https://github.com/consolesplayingconsoles/dc-decomp-kickoff/blob/main/CONTRIBUTING.md).
+
 ## Before proposing a change
 
 **Read the [evidence log](https://github.com/consolesplayingconsoles/dc-decomp-kickoff/blob/main/docs/evidence.md) first.** Read it before
@@ -241,7 +251,7 @@ check each caller against the registers the original sets before the call.
 
 ## Runtime repairs (step 9) *(equivalent)*
 The disc from C stops, hangs or restarts. Find the function, and the step that caused it, before changing anything. Never write another
-capture script: add what is missing to [`flycast_gdb.py`](tools/9-runtime/flycast_gdb.py) (its docstring has every command), with a test.
+capture script: add what is missing to `tools/9-runtime/flycast_gdb.py` (its docstring has every command), with a test.
 
 ### After a tools update, or when a stop is traced to generated C
 Run `python3 tools/9-runtime/survey.py` (or with the function's name): generated C does not get a generator fix by itself. It changes
@@ -273,10 +283,10 @@ Facts that cost a day each:
 - Stack words are leftovers as much as they are callers: confirm a suspect with `hook` before reading its C.
 
 ### On the console, with the coder's cable
-A stop that only the console shows: use the serial debugger ([tools/9-runtime/README.md](tools/9-runtime/README.md) says what it is).
+A stop that only the console shows: use the serial debugger (`tools/9-runtime/README.md` says what it is).
 
 Once per game:
-- Give [PROMPT_serial_debug.md](tools/9-runtime/PROMPT_serial_debug.md) to an agent. It writes `tools/9-runtime/gen_dbg_patch.py`, the game's copy of [dbg_patch_template.py](tools/9-runtime/dbg_patch_template.py) with its `GAME` block filled (where in RAM the payload sits,
+- Give `tools/9-runtime/PROMPT_serial_debug.md` to an agent. It writes `tools/9-runtime/gen_dbg_patch.py`, the game's copy of `tools/9-runtime/dbg_patch_template.py` with its `GAME` block filled (where in RAM the payload sits,
   which two functions it is polled from) and checks the build calls the patcher. Until then `SERIAL_DEBUG=1` stops the build and says what is
   empty.
 

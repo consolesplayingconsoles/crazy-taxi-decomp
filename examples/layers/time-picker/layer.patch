@@ -98,28 +98,6 @@ index 4638be9..5b70bf8 100644
      }
      t33 = (((struct o0_int *)0xC1EE210)->v);
      t111 = t33;
-diff --git a/src/gen_ik.c b/src/gen_ik.c
-index f0c13fd..f4b9fb2 100644
---- a/src/gen_ik.c
-+++ b/src/gen_ik.c
-@@ -15,6 +15,7 @@ int hudDrawJudgement(void);
- int hudDrawJudgement2(void);
- int hudDrawPassRanking(void);
- int hudDrawTime(void);
-+extern int timeNoLimit;                                   /* time-picker layer */
- int pfColor(int, int, int, int);
- int pfSetFont(int);
- int pfSetZ(float);
-@@ -48,7 +49,8 @@ int hudDraw(float f4)
-         if (((t4 & 0x10000000) != 0x10000000) && (t6 = *(int *)0xC1EE20C, t6 != 2)) {
-             Put_Pass_Time();
-         }
--        hudDrawTime();
-+        if (!timeNoLimit)                                   /* time-picker layer */
-+            hudDrawTime();
-     } else {
-         t52 = 0x80;
-     }
 diff --git a/src/gen_ob.c b/src/gen_ob.c
 index c123c60..57cda68 100644
 --- a/src/gen_ob.c
