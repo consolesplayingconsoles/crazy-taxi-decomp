@@ -2556,10 +2556,10 @@ index 0000000..cf4dfea
 +
 diff --git a/src/traffic.c b/src/traffic.c
 new file mode 100644
-index 0000000..9c750af
+index 0000000..0630de5
 --- /dev/null
 +++ b/src/traffic.c
-@@ -0,0 +1,698 @@
+@@ -0,0 +1,734 @@
 +/* Traffic for the driver on foot: cars stop them, Y takes one over, X hails a taxi.
 +
 +   The game has one drivable car, the player's. Taking a traffic car over gives the player's car
@@ -2609,6 +2609,9 @@ index 0000000..9c750af
 +void carDrop(void);
 +void endCar(unsigned char *c);
 +static void *lookBody = 0;                              /* a taken car's body (carTbl +0x00) */
++static unsigned char *lookEntry = 0;                    /* its carTbl entry: the wheel models and their axles */
++static float spin = 0.0f;                               /* its wheels' turn (putCarModel's +0xB8) */
++void nlRotateRX(float);
 +static int noBody[8] = { 2, 2, 0, 0, 0, 0, 0, 0 };     /* a model that draws nothing: type 2 (neither mesh kind
 +                                                           objPut draws), flag 2 (no light set-up) */
 +void carsAroundYou(void);
@@ -2757,6 +2760,37 @@ index 0000000..9c750af
 +        keepHailed();
 +}
 +
++/* A taken car's wheels, as putCarModel draws a traffic car's: each axle's model (+0x58, +0x60, +0x68) at its centre (+0x70, +0x7C,
++   +0x88) and its partner (+0x5C, +0x64, +0x6C) on the other side, turned as it rolls, from the body's origin without the body's
++   roll. At the cab's wheels (its suspension's height) a bigger car's sank: the bus's axles are 5.7 up, the cab's 3.2. */
++static void takenWheels(void)
++{
++    int i;
++
++    spin += 0.2f * *(float *)(TAXI + 0x15C);
++    if (!*(void **)(lookEntry + 0x60))                  /* as putCarModel: no rear axle's model, no wheels (the cable car) */
++        return;
++    for (i = 0; i < 3; i++) {
++        void *m = *(void **)(lookEntry + 0x58 + i * 8), *pair = *(void **)(lookEntry + 0x5C + i * 8);
++        float *a = (float *)(lookEntry + 0x70 + i * 12);
++
++        if (!m)
++            continue;
++        mtxPush(0);
++        mtxTranslateXYZ(a[0], a[1] - TAKEN_BODY_DROP, a[2]);
++        nlRotateRX(spin);
++        objPut(m);
++        mtxPop(1);
++        if (!pair)
++            continue;
++        mtxPush(0);
++        mtxTranslateXYZ(-a[0], a[1] - TAKEN_BODY_DROP, a[2]);
++        nlRotateRX(spin);
++        objPut(pair);
++        mtxPop(1);
++    }
++}
++
 +/* A taken car's body, where putPlayerCar would put it (its place, heading, tilt and body roll, 1.2
 +   down), drawn after the traffic: the player car is drawn in a lighting state that ignores the
 +   fade colour, so a traffic car's colour (putCarModel's SetFadeColorBaseMulti) only shows here. */
@@ -2776,6 +2810,7 @@ index 0000000..9c750af
 +    objPut(lookBody);
 +    resetFadeColor();
 +    mtxPop(1);
++    takenWheels();
 +    mtxPop(1);
 +}
 +
@@ -2902,7 +2937,9 @@ index 0000000..9c750af
 +        b = boxOf(t);
 +        toCar(CAR_POS(c), CAR_YAW(c), POS, l);
 +        reach = t == TRAM_TYPE ? TRAM_REACH : TAKE_REACH;
-+        if (l[0] > -(b[0] + reach) && l[0] < b[0] + reach && l[2] < b[2] + reach && l[2] > b[3] - reach) {
++        if (t == TRAM_TYPE ? (l[0] > -(b[0] + reach) && l[0] < b[0] + reach && l[2] < b[2] + reach && l[2] > b[3] - reach)
++                           : ((l[0] - b[0] - BODY) * (l[0] - b[0] - BODY) + l[2] * l[2] < DOOR_REACH * DOOR_REACH)) {
++            /* a car at its door only, where he steps out of his own (carDoorSide): from the front it crashed the game */
 +            best = c;
 +            bestD = d;
 +        }
@@ -2928,10 +2965,9 @@ index 0000000..9c750af
 +        camFit(-1);
 +        return;
 +    }
-+    models[0] = models[1] = *(void **)(e + 0x58);       /* front wheels */
-+    models[2] = models[3] = *(void **)(e + 0x60) ? *(void **)(e + 0x60) : models[0];
-+    if (t == TRAM_TYPE)                                 /* the cable car has no wheel models: none drawn */
-+        models[0] = models[1] = models[2] = models[3] = noBody;
++    models[0] = models[1] = models[2] = models[3] = noBody;    /* the wheels: drawn with the body (takenWheels); the cable car has
++                                                           no wheel models (none drawn) */
++    lookEntry = e;
 +    lookBody = *(void **)e;                             /* the body: drawn with the traffic (modCarsPut), */
 +    for (i = 4; i < 16; i++)                            /* where the colour tint applies */
 +        models[i] = noBody;
