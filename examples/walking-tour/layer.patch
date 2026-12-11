@@ -1290,10 +1290,10 @@ index bd745d0..bfca699 100644
  }
 diff --git a/src/mod.c b/src/mod.c
 new file mode 100644
-index 0000000..232c97a
+index 0000000..41817e8
 --- /dev/null
 +++ b/src/mod.c
-@@ -0,0 +1,756 @@
+@@ -0,0 +1,793 @@
 +/* Crazy Taxi Walking Tour code. All of the mod is one block in the executable's filler (0x0C014000,
 +   48 KB; build.sh, patch_exe.py) and its data at run time comes from its own heap (heap.c). Hooks
 +   reach it through the game's own pool words; two of them in the driving frame handler: modCamera instead of camUpdate (early in the frame, after the pad is
@@ -1337,6 +1337,8 @@ index 0000000..232c97a
 +static void pedsPush(float *p);
 +static void standPush(void);
 +static void drawDriver(void);
++static void groundTilt(int level);
++static float groundAt(float *p);
 +static void dive(void);
 +static void drawFare(void);
 +static void followCam(void);
@@ -1869,6 +1871,7 @@ index 0000000..232c97a
 +    mtxTranslate(POS);
 +    mtxTranslateXYZ(0.0f, jumpY, 0.0f);
 +    mtxRotY(yaw);
++    groundTilt(jumpY != 0.0f);                          /* his feet on the slope */
 +    if (gait == 1 && walkFrame > WALK_LAST - SEAM) {   /* ease into the stride's first pose */
 +        humanDrawMix(WALK, (int)walkFrame, WALK, (int)(walkFrame - (WALK_LAST - WALK_FIRST)),
 +                     (walkFrame - (WALK_LAST - SEAM)) / SEAM, e->character, 1);
@@ -1933,6 +1936,40 @@ index 0000000..232c97a
 +    probe[2] = p[2];
 +    g = getCollision2D(probe, 5.0f);
 +    return ((int *)g)[7] != -1 ? g[1] : -1.0e9f;
++}
++
++/* He stands along the ground: pitched to the slope under his two feet, eased; level when told
++   to be (in the air). Called with his heading's axes current (front -x, up +y); the turn is given as where +x and +y go. */
++#define FEET_SPAN       8.0f                            /* the ground this far apart, ahead of him and behind: his feet in a stride */
++#define FEET_TILT_MOST  0x2000                          /* no steeper than 45 degrees */
++#define FEET_TILT_EASE  0.2f                            /* share of the way to the ground's slope a frame */
++static void groundTilt(int level)
++{
++    static float pitchAt = 0.0f;
++    float f[3], o[3] = { 0.0f, 0.0f, 0.0f }, l[3] = { -1.0f, 0.0f, 0.0f }, a[3], b[3], hA, hB, pitch = 0.0f, x[3], y[3];
++
++    if (!level) {
++        fromCar(o, yaw, l, f);
++        a[0] = POS[0] + f[0] * FEET_SPAN * 0.5f;
++        a[2] = POS[2] + f[2] * FEET_SPAN * 0.5f;
++        b[0] = POS[0] - f[0] * FEET_SPAN * 0.5f;
++        b[2] = POS[2] - f[2] * FEET_SPAN * 0.5f;
++        a[1] = b[1] = POS[1];
++        hA = groundAt(a);
++        hB = groundAt(b);
++        if (hA > -1.0e8f && hB > -1.0e8f)
++            pitch = (float)(short)arcTan2(hA - hB, FEET_SPAN);
++        if (pitch > (float)FEET_TILT_MOST)
++            pitch = (float)FEET_TILT_MOST;
++        if (pitch < -(float)FEET_TILT_MOST)
++            pitch = -(float)FEET_TILT_MOST;
++    }
++    pitchAt += (pitch - pitchAt) * FEET_TILT_EASE;
++    x[0] = y[1] = nlCos((int)pitchAt);                  /* his front (-x) up by it */
++    y[0] = nlSin((int)pitchAt);
++    x[1] = -y[0];
++    x[2] = y[2] = 0.0f;
++    vsklRotate(x, y);
 +}
 +
 +/* Looking around: the stick turns his heading and tilts the view (LOOK_TURN, LOOK_TILT); he faces it. */
