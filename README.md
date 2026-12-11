@@ -6,6 +6,8 @@
 
 **A complete decompilation of the Dreamcast Crazy Taxi**. It builds and plays. No issues are known, please report any.
 
+Its sibling is the [Crazy Taxi (NAOMI) decomp](https://github.com/consolesplayingconsoles/crazy-taxi-naomi-decomp), the arcade game, started from this one.
+
 It rebuilds the game's executable byte for byte.
 A function is **done** when its C behaves like the original's code: `tools/sim/equiv.py` runs both on test cases and compares
 every register and memory write the original makes. The C is not the original's bytes. The game is built from it with the
