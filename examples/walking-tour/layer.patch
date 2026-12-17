@@ -1,17 +1,302 @@
 diff --git a/mod-sources.txt b/mod-sources.txt
 new file mode 100644
-index 0000000..95f0221
+index 0000000..7a3cdd9
 --- /dev/null
 +++ b/mod-sources.txt
-@@ -0,0 +1,8 @@
+@@ -0,0 +1,17 @@
 +# New code built into the game block with the C (tools/8-build/cbuild.py, mod_sources): Walking Tour's own files.
-+mod.c
-+touch.c
-+traffic.c
++hooks.c
++walk.c
++door.c
++view.c
++draw.c
++cars.c
++take.c
++hail.c
++people.c
++flyers.c
 +tram.c
++train.c
++walking.h
 +game.h
 +config/*.h
 +quick.h
+diff --git a/src/cars.c b/src/cars.c
+new file mode 100644
+index 0000000..7b33de4
+--- /dev/null
++++ b/src/cars.c
+@@ -0,0 +1,270 @@
++/* Crazy Taxi Walking Tour. The cars around him: their boxes, pushing him out of them, flipped ones, the reset. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++int carCount = 0;                                       /* this frame's cars, kept before entryCarPut empties the list */
++int look = -1;                                          /* the player car's look: -1 your cab, else a type */
++void **ownModels = 0;
++float *ownWheels = 0;                                   /* the cab's wheel positions (init_CarMain's table) */
++float *seat = 0, seatZ;                                 /* the entry a taken car moved, and its own z */
++float restH = REST_HEIGHT;                       /* the player car's height above the ground at rest (carRestSample) */
++unsigned char *hailed = 0;                             /* the cab carHail parked, kept until taken */
++int propNext = 0;                                       /* the slot the next one takes: the oldest */
++/* A car type's box (half-width, height, front, back): the cable cars have none of their own. */
++static float cableBox[4] = { CABLE_HALF_WIDTH, CABLE_HEIGHT, CABLE_HALF_LENGTH, -CABLE_HALF_LENGTH };
++static float trainBox[4] = { TRAIN_HALF_WIDTH, TRAIN_HEIGHT, 0.0f, 0.0f };   /* nor the trains: their axles' reach plus a margin, as carsPush has it */
++
++/* A new run (init_CarMain sets the player car up afresh): nothing taken, nothing gone. */
++void carsReset(void)
++{
++    int i;
++
++    for (i = 0; i < PROPS; i++)                         /* the run's events are gone */
++        prop[i] = 0;
++    propNext = 0;
++    look = -1;
++    carGone = 0;
++    carCount = 0;
++    ownModels = 0;
++    ownWheels = 0;
++    lookColour = -1;
++    hailed = 0;
++    if (seat)                                           /* the table outlives a run too */
++        *seat = seatZ;
++    seat = 0;
++    camFit(-1);                                         /* the literals outlive a run: the cab's again */
++}
++
++/* Stepping out: the car's height above the ground at the door, when it is at rest. A car taken over
++   is put at that height above the traffic car's place (on the ground), so it does not drop onto its
++   springs. */
++void carRestSample(float ground)
++{
++    float v[3] = { 0.0f, 0.0f, 0.0f }, h = TAXI_POS[1] - ground;
++
++    if (look == TRAM_TYPE || trainLead(look))           /* a tram's or train's height above its rail is not a car's rest height */
++        return;
++
++    if (vecDistance((float *)(TAXI + 0xFC), v) < 0.3f && h > 0.5f && h < 10.0f)
++        restH = h;
++}
++
++float *boxOf(int t)
++{
++    if (trainLead(t)) {
++        trainBox[2] = *(float *)(CAR_TBL + t * 0xA8 + 0x78) + TRAIN_MARGIN;
++        trainBox[3] = -trainBox[2];
++        return trainBox;
++    }
++    if (t == TRAM_TYPE)
++        return cableBox;
++    if (t < 0 || t >= CAB)                              /* the cab, yours or a parked one: the player car's (kind 0) */
++        return CAR_BOXES;
++    return &CAR_BOXES[*(int *)(CAR_TBL + t * 0xA8 + 0xA0) * 4];   /* the table goes by collision kind (carTbl +0xA0), not by type:
++                                                           by type, the parked taxi (14) had the train carriage's, 160 long */
++}
++
++/* How far the driver's door is from the player car's centre line: the cab's, or outside a
++   taken car's box. */
++float carDoorSide(void)
++{
++    return look < 0 ? CAB_DOOR_SIDE : boxOf(look)[0] + BODY;
++}
++
++/* On foot, in the road: entryCarPut has just rebuilt the course occupancy grid from the cars;
++   your point on the course of every car near you is added, so cars coming along it stop for you
++   as for a car (and, stopped near the player, honk: pcarDrive). */
++static void standInTheRoad(void)
++{
++    int done[8];
++    int n = 0, i, j, course, point;
++
++    for (i = 0; i < carCount && n < 8; i++) {
++        unsigned char *c = CAR_LIST[i];
++
++        if (vecDistance(POS, CAR_POS(c)) > ROAD_NEAR)
++            continue;
++        course = CAR_COURSE(c);
++        for (j = 0; j < n && done[j] != course; j++)
++            ;
++        if (j < n)
++            continue;
++        done[n++] = course;
++        point = CAR_POINT(c);
++        if (getNearCoursePoint(0, course, &point, POS) < ROAD_WIDTH)
++            courseStatusEntry(course, point);
++    }
++}
++
++/* A flipped traffic car (on its side or roof: carBalanceRoll's flag and body roll) far from you goes: it would block its
++   road for good, and the cars behind it jam and honk. The list is closed up around it. */
++static void flippedGone(void)
++{
++    float *me = out ? POS : TAXI_POS;
++    int i, j, t;
++
++    for (i = 0; i < carCount; i++) {
++        unsigned char *c = CAR_LIST[i];
++
++        t = CAR_TYPE(c);
++        if (t < 0 || t > CAB || c == hailed)
++            continue;
++        if (!CAR_FLIPPED(c))
++            continue;
++        if (vecDistance(me, CAR_POS(c)) <= FLIP_GONE)
++            continue;
++        endCar(c);
++        for (j = i; j + 1 < carCount; j++)
++            CAR_LIST[j] = CAR_LIST[j + 1];
++        carCount--;
++        i--;
++    }
++}
++
++/* entryCarPut's call in the driving frame: the list is complete here, and empty after it. On foot,
++   the point traffic is placed around (playerEV, rebuilt from the player car at the end of
++   trafficControl) becomes yours before trafficControl reads it. */
++void modCarsPut(int mode)
++{
++    int hid;
++
++    carCount = CAR_COUNT;
++    hid = mode ? hailedHide() : 0;                      /* the hailed taxi: not the parked taxi's body (one cabbie's, whoever */
++    entryCarPut(mode);                                  /* drives), your own cab's */
++    if (hid)
++        hailedDraw();
++    flippedGone();
++    propsTidy();
++    if (tramHolds())
++        tramPlace();                                    /* on its rail, whatever the physics did */
++    trainPlace();                                       /* at the train you drive (train.c) */
++    if (mode && look >= 0 && !carGone)
++        takenBody();
++    if (out) {                                          /* trafficControl, next: cars come around you */
++        carsAroundYou();
++        standInTheRoad();
++    }
++}
++
++/* gameStateDrive's trafficControl call: on foot, the point traffic lives around is the walker's
++   again as soon as trafficControl has rebuilt it ahead of the player car. nlExecuteEvent runs next,
++   and its executors (calcCheck) remove every car farther than CarControlArea + 30 from that point:
++   away from the car left behind, that was every car that had just come around you. */
++void modTraffic(int mode)
++{
++    touchBefore();
++    trafficControl(mode);
++    if (out)
++        carsAroundYou();
++    if (hailed)
++        keepHailed();
++}
++
++/* The point traffic lives around becomes the walker's. */
++void carsAroundYou(void)
++{
++    PLAYER_EV_AT[0] = POS[0];
++    PLAYER_EV_AT[1] = POS[1];
++    PLAYER_EV_AT[2] = POS[2];
++}
++
++/* A traffic car ends, as its own executor would. */
++void endCar(unsigned char *c)
++{
++    if (CAR_TYPE(c) == 11)                              /* a truck: its trailer (the next event) ends with it, as pcarEnd has it */
++        *(int *)(*(unsigned char **)(c + 0x08) + 0x84) &= ~1;
++    killColliObj(c + 0x14);
++    nlCloseEvent(c);
++    CAR_ENTRY_NUM--;
++}
++
++/* A point in a car's own axes (front is +z), and back. A turn by yaw is nlRotateAY's:
++   x' = x cos + z sin, z' = z cos - x sin. */
++void toCar(float *at, int yaw, float *p, float *local)
++{
++    float s = nlSin(yaw), c = nlCos(yaw), dx = p[0] - at[0], dz = p[2] - at[2];
++
++    local[0] = dx * c - dz * s;
++    local[1] = p[1] - at[1];
++    local[2] = dz * c + dx * s;
++}
++
++void fromCar(float *at, int yaw, float *local, float *p)
++{
++    float s = nlSin(yaw), c = nlCos(yaw), x = local[0], z = local[2];
++
++    p[0] = at[0] + x * c + z * s;
++    p[1] = at[1] + local[1];
++    p[2] = at[2] + z * c - x * s;
++}
++
++/* Whether car c's event is still on the event list. The list carCount counts is taken in
++   modCarsPut, before nlExecuteEvent: a car whose executor ended it there (pcarEnd) is still on
++   it when modFrame runs, and closing it again (endCar) freed its block twice. */
++int carLive(unsigned char *c)
++{
++    unsigned char *e;
++
++    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08))
++        if (e == c)
++            return 1;
++    return 0;
++}
++
++/* Pushes a point on foot out of a car's box (half-width, height, front, back; front is +z). */
++static void pushOut(float *p, float *at, int yaw, float hw, float height, float front, float back)
++{
++    float l[3], dx, y = p[1];
++
++    toCar(at, yaw, p, l);
++    hw += BODY;
++    front += BODY;
++    back -= BODY;
++    if (l[1] > height || l[0] <= -hw || l[0] >= hw || l[2] >= front || l[2] <= back)
++        return;
++    dx = hw - (l[0] < 0.0f ? -l[0] : l[0]);
++    if (dx <= front - l[2] && dx <= l[2] - back)
++        l[0] = (l[0] < 0.0f ? -hw : hw);                /* out of the nearest side */
++    else if (front - l[2] < l[2] - back)
++        l[2] = front;
++    else
++        l[2] = back;
++    fromCar(at, yaw, l, p);
++    p[1] = y;
++}
++
++/* Pushes a point on foot out of every car's box: its type's ColliObjBoxSimpleTbl entry, a cable
++   car's size for type 15, or for trains (types 16-19) their axles' reach plus a margin; and out of
++   the player car left standing (the cab's box, or the taken car's). */
++void carsPush(float *p)
++{
++    float *b;
++    int i, t;
++
++    for (i = 0; i < carCount; i++) {
++        unsigned char *c = CAR_LIST[i];
++
++        t = CAR_TYPE(c);
++        if (t < 0 || t > 19 || vecDistance(p, CAR_POS(c)) > NEAR * 2.0f)
++            continue;
++        if (t == 15)                                    /* the cable cars: no box of their own */
++            pushOut(p, CAR_POS(c), CAR_YAW(c), CABLE_HALF_WIDTH, CABLE_HEIGHT, CABLE_HALF_LENGTH, -CABLE_HALF_LENGTH);
++        else if (t <= CAB) {
++            b = boxOf(t);
++            pushOut(p, CAR_POS(c), CAR_YAW(c), b[0], b[1], b[2], b[3]);
++        } else {
++            float front = *(float *)(CAR_TBL + t * 0xA8 + 0x78) + TRAIN_MARGIN;
++
++            pushOut(p, CAR_POS(c), CAR_YAW(c), TRAIN_HALF_WIDTH, TRAIN_HEIGHT, front, -front);
++        }
++    }
++    if (!carGone) {
++        b = boxOf(look < 0 ? CAB : look);
++        pushOut(p, TAXI_POS, TAXI_YAW, b[0], b[1], b[2], b[3]);
++    }
++}
 diff --git a/src/checkpiece_b.c b/src/checkpiece_b.c
 index 0f6363e..a2599a8 100644
 --- a/src/checkpiece_b.c
@@ -78,15 +363,18 @@ index 0000000..1f67114
 +#define DEBUG_PRESS_EVERY 20            /* frames between those presses */
 diff --git a/src/config/drive.h b/src/config/drive.h
 new file mode 100644
-index 0000000..f1a5985
+index 0000000..f9d587d
 --- /dev/null
 +++ b/src/config/drive.h
-@@ -0,0 +1,38 @@
+@@ -0,0 +1,46 @@
 +/* Walking Tour settings: driving and the cars you take. See README.md here for how they are split. */
 +
 +/* Getting out and in */
 +#define BOARD_WAIT      60              /* frames in a car before a fare may board */
 +#define DOOR_REACH      10.0f           /* about 1 m from the driver's door to step in */
++#define GLIDE_CLEAR     6.0f            /* getting in, the camera glides to the chase view unless its way there comes this */
++#define GLIDE_STEPS     16              /* close to the car's body (checked at this many points), or starts further from */
++#define GLIDE_FAR       200.0f          /* the car than this: then it cuts */
 +#define CAB_DOOR_SIDE   15.0f           /* the cab's door from its centre line (a taken car: its box + BODY) */
 +#define DOOR_DROP_MAX   20.0f           /* steps out only onto ground this far below the door at most */
 +#define WALK_LOAD_RADIUS 1800.0f        /* the city loads this far around him (the moving taxi's radius) */
@@ -103,6 +391,11 @@ index 0000000..f1a5985
 +#define FLIP_GONE       400.0f          /* about 40 m: a flipped traffic car this far from you is removed (it blocked the road for good) */
 +#define LAST_TYPE       10              /* types up to here can be taken (not the convoy) */
 +#define HAIL_DIST       70.0f           /* a hailed taxi pulls up this far in front of him */
++#define HAIL_STEP       25.0f           /* where a vehicle stands already, it pulls up this much further out, */
++#define HAIL_TRIES      6               /* tried this many times: then none comes */
++#define TAKE_SPEED      RUN_STRIDE      /* a car he can catch at a run (config/foot.h; traffic cruises at 2 to 4 units a frame) can be got
++                                           into, a faster one not: taken at speed, the player car stood still in moving traffic and was thrown */
++#define TAKE_CLEAR      3.0f            /* a car this close to the one taken goes; a hailed cab pulls up this clear of every other */
 +#define HAIL_KEEP       500.0f          /* about 50 m: a taxi this close already stays where it is */
 +#define TAKEN_BODY_DROP 1.2f            /* a taken car's body, this far down (as putPlayerCar's) */
 +#define CABLE_HALF_WIDTH 13.0f          /* the cable cars' box (they have none of their own) */
@@ -122,10 +415,10 @@ index 0000000..f1a5985
 +#define CAM_DOWN_MAX    20.0f           /* at most this much down */
 diff --git a/src/config/foot.h b/src/config/foot.h
 new file mode 100644
-index 0000000..b31ceb4
+index 0000000..b7c8e85
 --- /dev/null
 +++ b/src/config/foot.h
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,89 @@
 +/* Walking Tour settings: on foot. See README.md here for how they are split. */
 +
 +/* Controls on foot (PAD_* in game.h). Driving is the game's own. */
@@ -139,8 +432,10 @@ index 0000000..b31ceb4
 +#define STICK_DEAD      16              /* stick travel (of 128) ignored around the centre */
 +
 +/* Timing on foot */
-+#define INTRO           300             /* frames after a run starts before BTN_ENTER works (no signal
-+                                           for the intro's end yet: a timer, and Ready-Go gone) */
++#define INTRO           300             /* frames after a run starts before BTN_ENTER works (the opening's camera is still
++                                           travelling when the game lets the car go) */
++#define FREE_WAIT       60              /* frames after the game lets go of the car (the opening, a fare getting in or out:
++                                           TAXI_HOLD) before BTN_ENTER lets him out */
 +#define HAIL_TIME       60              /* frames the hand stays up */
 +
 +/* Walking and running: a customer jog (set off, jog, halt: 121 frames); the game has no walk:
@@ -203,6 +498,9 @@ index 0000000..b31ceb4
 +#define LOOK_HEIGHT     20.0f           /* this high */
 +#define LOOK_SIDE       6.0f            /* and this far to his right */
 +#define LOOK_AHEAD      30.0f           /* it looks at a point this far along the view */
++#define EYE_CLEAR       4.0f            /* a vehicle's body between his head and the eye: the eye stays this far out of it, */
++#define EYE_MIN         10.0f           /* in front of it, and never closer to his head than this */
++#define EYE_CARS        150.0f          /* (vehicles this near him are checked) */
 +#define LOOK_STEP       4.0f            /* a wall between his head and the eye: probed in steps this long, */
 +#define LOOK_WALL       3.0f            /* the eye kept this far out of it (it comes in, in front of the wall) */
 +
@@ -210,12 +508,25 @@ index 0000000..b31ceb4
 +#define FARE_BEHIND     14.0f           /* jogs this far behind him */
 +#define FARE_CATCH      0.12f           /* closing this share of the gap a frame */
 +#define PICKUP_RAISE    3.0f            /* a passenger standing in the pickup's bed, raised to show */
+diff --git a/src/config/train.h b/src/config/train.h
+new file mode 100644
+index 0000000..cf2d8b2
+--- /dev/null
++++ b/src/config/train.h
+@@ -0,0 +1,7 @@
++/* Walking Tour settings: driving a train (the Original city's). See README.md here for how they are split. */
++
++#define TRAIN_LEAD_A    16              /* the lead cars' types (trainControlInit): the carriages behind them are */
++#define TRAIN_LEAD_B    19              /* the next types up and cannot be taken */
++#define TRAIN_REACH     30.0f           /* how close to a lead car's side to board it */
++#define TRAIN_GAS       1.0f            /* gas (R, fully pressed): this share of the most trainCarDrive ever gives (twice +0xD0) */
++#define TRAIN_BRAKE     1.0f            /* brake (L, fully pressed): this share of its full stop's brake (+0xD0) */
 diff --git a/src/config/tram.h b/src/config/tram.h
 new file mode 100644
-index 0000000..4624b75
+index 0000000..ab48d6a
 --- /dev/null
 +++ b/src/config/tram.h
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,44 @@
 +/* Walking Tour settings: riding a tram (cable car). See README.md here for how they are split. */
 +
 +#define TRAM_TYPE       15              /* the cable cars' car type */
@@ -236,6 +547,10 @@ index 0000000..4624b75
 +#define TRAM_PITCH_EASE 4               /* the tilt follows the rail's slope by 1/this a frame */
 +#define TRAM_GAP        110.0f          /* stays this far from the centre of another tram ahead on its rail (a tram is about 90 long) */
 +#define TRAM_GATE       10              /* waits this many points before the turntable until it is turned to your rail */
++
++#define TABLE_RADIUS    83.0f           /* the turntable's radius (its model's): the tram stays whole on it at its far end, and the stick
++                                           turns it while the whole tram (2 x CABLE_HALF_LENGTH) is on it */
++#define TABLE_NEAR      8               /* a rail's first and last points this many: where its table is looked for */
 +
 +/* The turntable by hand (tram.c): at the end of a rail, stopped on the table, the stick swirled turns it. */
 +#define TABLE_DEAD      28              /* the stick (-128..127) counts as moved from this far out, */
@@ -304,12 +619,367 @@ index f9bad9f..9840716 100644
  #define SUBWAY_CAMERA   (*(int *)0x0C2A9D60)
  #define AREA_LIST       (*(unsigned char **)0x0C2A6EC4)
  
+diff --git a/src/door.c b/src/door.c
+new file mode 100644
+index 0000000..ad4c7d1
+--- /dev/null
++++ b/src/door.c
+@@ -0,0 +1,81 @@
++/* Crazy Taxi Walking Tour. Getting out of the car and back in. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++static int savedMode = 0, savedSub = 0;                 /* camera to restore on the way back */
++
++void doorPoint(float *door)
++{
++    float side[3];
++
++    side[0] = carDoorSide();
++    side[1] = side[2] = 0.0f;
++    fromCar(TAXI_POS, TAXI_YAW, side, door);
++}
++
++void stepOut(void)
++{
++    float door[3], *ground;
++
++    doorPoint(door);
++    ground = getCollision2D(door, 5.0f);                /* Psg_SetPosPtr's own look-up, which moves him */
++    if (((int *)ground)[7] == -1 || door[1] - ground[1] > DOOR_DROP_MAX)   /* only to ground near below: no */
++        return;                                         /* getting out in the air (or over water) */
++    psgSetPosPtr(ped, door);
++    looking = 0;                                        /* L held through the door: looking starts afresh */
++    carRestSample(POS[1]);
++    yaw = TAXI_YAW;
++    savedMode = VR_MODE;
++    savedSub = CAM_SUBMODE;
++    VR_MODE = 9;
++    CAM_SUBMODE = 1;
++    gait = 0;
++    jumpY = 0.0f;
++    jumpV = 0.0f;
++    tumble = 0;
++    tumbleV[0] = ((float *)(TAXI + 0xFC))[0];           /* the car's velocity: diving out of a fast one */
++    tumbleV[1] = ((float *)(TAXI + 0xFC))[2];
++    if (trainLead(look))                                /* a train left behind is the game's again (train.c) */
++        trainLeave();
++    if (look == TRAM_TYPE) {                            /* a tram left behind stops dead on its rail */
++        int i;
++
++        for (i = 0; i < 3; i++)
++            ((float *)(TAXI + 0xFC))[i] = ((float *)(TAXI + 0x108))[i] = 0.0f;
++        *(float *)(TAXI + 0x15C) = 0.0f;
++    }
++    tumble = 1;                                         /* out by the door, at any speed: Crazy Taxi's Jump Left */
++    outKey = JUMP_OUT_FIRST;
++    tumbleV[0] *= DIVE_SLIDE;
++    tumbleV[1] *= DIVE_SLIDE;
++    {
++        float d[3];
++
++        d[0] = door[0] - TAXI_POS[0];                   /* the jump goes from the cab to its door: the */
++        d[2] = door[2] - TAXI_POS[2];                   /* clip travels along his facing (local -x) */
++        if (d[0] != 0.0f || d[2] != 0.0f)
++            yaw = (short)arcTan2(d[2], -d[0]);
++    }
++    out = 1;
++}
++
++void stepIn(void)
++{
++    float eye[3], at[3];
++    int i;
++
++    for (i = 0; i < 3; i++) {                           /* the on-foot camera, as it is now */
++        eye[i] = CAM_EYE[i];
++        at[i] = CAM_EYE[3 + i];
++    }
++    VR_MODE = savedMode;
++    CAM_SUBMODE = savedSub;
++    camSnapToCar(0);                                    /* the game's own reset of the chase camera, which starts the eye */
++    chaseFrom(eye, at);                                 /* and the look-at at the car's middle: not there (view.c) */
++    out = 0;
++}
+diff --git a/src/draw.c b/src/draw.c
+new file mode 100644
+index 0000000..6dc5784
+--- /dev/null
++++ b/src/draw.c
+@@ -0,0 +1,128 @@
++/* Crazy Taxi Walking Tour. What is drawn: the driver, the fare walking with him, the gear box. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++static void drawFare(void);
++
++float walkFrame = 0.0f;
++static float fare[3];                                   /* where the fare walking with him is */
++
++#define PICKUP 6                                        /* P_Picup: the pickup truck's type */
++int tramGearDrive(void);
++
++/* The D/R gear box (bottom right): Put_GearBox, the tail jump of the HUD's elements 0x10 and 0x20
++   (Put_Default2_Sprite, Put_Default_Sprite; their two pool words). Not on foot: there is no gear to show. */
++void Put_GearBox(void);
++#define gearBoxDraw     Put_GearBox
++void modGearDraw(void)
++{
++    int *g = *(int **)0x0C2A8C60;                       /* the game's gear (zero: reverse), which the box reads */
++    int saved;
++
++    if (out)
++        return;
++    if (!g || !tramRiding()) {
++        gearBoxDraw();
++        return;
++    }
++    saved = *g;                                         /* in a tram the box shows the tram's gear */
++    *g = tramGearDrive();
++    gearBoxDraw();
++    *g = saved;
++}
++
++/* Drv_Put's and drvJolt's draws of the seated driver (the action pose, and the jolting driving pose): not
++   while he is outside, nor in a taken car (seated for the open cab, his head came through its roof). */
++void modDriverDraw(void *buffer, int character)
++{
++    if (!out && look < 0)
++        fcvPlayBuffer(buffer, character);
++}
++
++/* psgFrameState2's (getting in), psgFrameState3's and psgJolt's (seated, riding) draws of a
++   passenger: not in a taken car either (through its roof too). */
++void modPassengerDraw(void *buffer, int character)
++{
++    if (out)                                            /* on foot the fare walks with him (drawDriver) */
++        return;
++    if (look == PICKUP)                                 /* the pickup's open bed: kept (a passenger standing */
++        mtxTranslateXYZ(0.0f, PICKUP_RAISE, 0.0f);      /* in the back), a bit higher to show above its sides */
++    else if (look >= 0)
++        return;
++    fcvPlayBuffer(buffer, character);
++}
++
++/* The chosen driver: walking, running or halting (the jog clip, played in place: mode 1, as
++   moving customers do; walk() moves them) or standing (a customer waiting idle, facing the same
++   way). */
++void drawDriver(void)
++{
++    int d = DRIVER;
++    DriverEntry *e;
++
++    if (d < 0 || d > 3)
++        return;
++    e = &DRIVERS[d];
++    mtxPush(0);
++    mtxTranslate(POS);
++    mtxTranslateXYZ(0.0f, jumpY, 0.0f);
++    mtxRotY(yaw);
++    groundTilt(jumpY != 0.0f);                          /* his feet on the slope */
++    if (gait == 1 && walkFrame > WALK_LAST - SEAM) {   /* ease into the stride's first pose */
++        humanDrawMix(WALK, (int)walkFrame, WALK, (int)(walkFrame - (WALK_LAST - WALK_FIRST)),
++                     (walkFrame - (WALK_LAST - SEAM)) / SEAM, e->character, 1);
++    } else if (jumpY > 0.0f && !gait) {                /* jumped from standing: running in the air */
++        airFrame += AIR_RATE;
++        if (airFrame >= WALK_LAST)
++            airFrame -= WALK_LAST - WALK_FIRST;
++        humanDraw(WALK, e->character, (int)airFrame, 1);
++    } else if (gait) {
++        if (gait == 2)                                  /* the halt turns him to the standing pose's */
++            mtxRotY((int)(STAND_TURN * (walkFrame - WALK_LAST) / (HALT_LAST - WALK_LAST)));   /* facing: undone */
++        humanDraw(WALK, e->character, (int)walkFrame, 1);
++    } else if (tumble) {
++        humanDraw(JUMP_OUT, e->character, (int)outKey, 1);   /* the jump out of the car */
++    } else if (hail) {
++        mtxRotY(STAND_TURN);
++        humanDraw(HAIL, e->character, hail < HAIL->frames ? hail : HAIL->frames - 1, 0);
++    } else {
++        mtxRotY(STAND_TURN);
++        humanDraw(WALK, e->character, 0, 1);            /* standing, before setting off (= where halts end) */
++    }
++    mtxPop(1);
++    drawFare();
++}
++
++/* A fare riding with him, on foot: jogs along FARE_BEHIND behind him, in their own character, his
++   gait (the seated passenger is hidden: modPassengerDraw). */
++static void drawFare(void)
++{
++    unsigned char *t = ridingTask();
++    float f[3], to[3], *g;
++
++    if (!t) {
++        fare[0] = POS[0];                               /* none: the next starts where he is */
++        fare[1] = POS[1];
++        fare[2] = POS[2];
++        return;
++    }
++    facing(yaw, f);
++    to[0] = POS[0] - f[0] * FARE_BEHIND;
++    to[2] = POS[2] - f[2] * FARE_BEHIND;
++    fare[0] += (to[0] - fare[0]) * FARE_CATCH;
++    fare[2] += (to[2] - fare[2]) * FARE_CATCH;
++    fare[1] = POS[1];
++    g = getCollision2D(fare, 5.0f);
++    if (((int *)g)[7] != -1)
++        fare[1] = g[1];
++    mtxPush(0);
++    mtxTranslate(fare);
++    mtxRotY(yaw);
++    humanDraw(WALK, *(int *)(t + 0x1C), gait ? (int)walkFrame : 0, 1);
++    mtxPop(1);
++}
+diff --git a/src/flyers.c b/src/flyers.c
+new file mode 100644
+index 0000000..25a82b6
+--- /dev/null
++++ b/src/flyers.c
+@@ -0,0 +1,128 @@
++/* Crazy Taxi Walking Tour. People sent flying. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++float flyers[FLYER_MAX * FLY] = { 0 };                 /* FLYER_MAX x { person, vx, vy, vz, ground y } */
++/* Customers (a tagPASSENGER at their task + 0x1C, position at +4) fly the same way, moved before
++   their task runs (touchBefore): it draws them where they are. FLYER_MAX x { task, vx, vy, vz }. */
++static float custFlyers[FLYER_MAX * 4] = { 0 };
++
++void flyersReset(void)
++{
++    int i;
++
++    for (i = 0; i < FLYER_MAX * FLY; i++)
++        ((int *)FLYERS)[i] = 0;
++    for (i = 0; i < FLYER_MAX * 4; i++)
++        ((int *)custFlyers)[i] = 0;
++}
++
++/* Each flying customer: still a customer task in the list (else dropped), moved, falling, bouncing
++   until settled; then they wait where they landed. */
++void custFly(void)
++{
++    int i;
++
++    for (i = 0; i < FLYER_MAX; i++) {
++        float *f = &custFlyers[i * 4], *at, *g;
++        unsigned char *t = ((unsigned char **)f)[0], *e;
++
++        if (!t)
++            continue;
++        for (e = EVENT_HEAD; e && e != t; e = *(unsigned char **)(e + 0x08))
++            ;
++        if (!e || *(unsigned int *)(e + 0x0C) != CUSTOMER_TASK) {
++            ((int *)f)[0] = 0;
++            continue;
++        }
++        at = (float *)(t + 0x1C + 4);
++        at[0] += f[1];
++        at[1] += f[2];
++        at[2] += f[3];
++        f[2] -= FLY_GRAVITY;
++        g = getCollision2D(at, 16.5f);
++        if (((int *)g)[7] == -1) {                      /* off the ground: dropped where it is */
++            ((int *)f)[0] = 0;
++            continue;
++        }
++        if (at[1] <= g[1] && f[2] < 0.0f) {
++            at[1] = g[1];
++            f[1] *= FLY_SKID;
++            f[3] *= FLY_SKID;
++            f[2] = -f[2] * FLY_BOUNCE;
++            if (f[2] < FLY_SETTLE)
++                ((int *)f)[0] = 0;
++        }
++    }
++}
++
++int flying(unsigned char *q)
++{
++    int i;
++
++    for (i = 0; i < FLYER_MAX; i++)
++        if (((unsigned char **)FLYERS)[i * FLY] == q)
++            return 1;
++    return 0;
++}
++
++void launch(unsigned char *q, float dx, float dz, float d)
++{
++    float *f = 0;
++    int i;
++
++    for (i = 0; i < FLYER_MAX; i++)
++        if (((int *)FLYERS)[i * FLY] == 0) {
++            f = &FLYERS[i * FLY];
++            break;
++        }
++    if (!f)
++        return;
++    ((unsigned char **)f)[0] = q;
++    f[1] = dx / d * d * FLY_PUSH;                          /* along the push, at about the car's speed */
++    f[2] = d * FLY_UP + FLY_LIFT;                          /* and up */
++    f[3] = dz / d * d * FLY_PUSH;
++    f[4] = ((float *)(q + 0x0C))[1];                   /* the ground they stood on: the tilt's zero (a lookup
++                                                           in flight can find a ledge at their own height) */
++}
++
++/* Each flyer: moved by its velocity, falling, bouncing off the ground until it has settled. */
++void fly(void)
++{
++    int i;
++
++    for (i = 0; i < FLYER_MAX; i++) {
++        float *f = &FLYERS[i * FLY], *at, *g;
++        unsigned char *q = ((unsigned char **)f)[0];
++
++        if (!q)
++            continue;
++        if (*(int *)(q + 0x50) != 1) {                  /* gone or running: no longer ours */
++            ((int *)f)[0] = 0;
++            continue;
++        }
++        at = (float *)(q + 0x0C);
++        at[0] += f[1];
++        at[1] += f[2];
++        at[2] += f[3];
++        f[2] -= FLY_GRAVITY;
++        g = getCollision2D(at, 16.5f);
++        if (((int *)g)[7] == -1) {                      /* off the ground: dropped where it is */
++            ((int *)f)[0] = 0;
++            continue;
++        }
++        if (at[1] <= g[1] && f[2] < 0.0f) {
++            at[1] = g[1];
++            f[1] *= FLY_SKID;
++            f[3] *= FLY_SKID;
++            f[2] = -f[2] * FLY_BOUNCE;
++            if (f[2] < FLY_SETTLE)                          /* settled: standing again */
++                ((int *)f)[0] = 0;
++        }
++    }
++}
 diff --git a/src/game.h b/src/game.h
 new file mode 100644
-index 0000000..0263867
+index 0000000..a4d0abd
 --- /dev/null
 +++ b/src/game.h
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,177 @@
 +/* Crazy Taxi (Europe) addresses the Walking Tour code uses. Names and layouts: crazy-taxi-decomp,
 +   docs/engine.md. World units are about 10 cm; angles are 16-bit (0x10000 = a full turn). */
 +
@@ -362,8 +1032,8 @@ index 0000000..0263867
 +int nlObjPutLoadTexture(void *, void *);  /* (model, texture info): loads its
 +                                                           textures, writes their addresses in; 0 = done */
 +float nlCos(int);    /* nlCos(NLangle) */
-+void fromCar(float *at, int yaw, float *local, float *p);   /* at + local turned by yaw (traffic.c) */
-+void carsPush(float *p);                             /* traffic.c: out of every car's box */
++void fromCar(float *at, int yaw, float *local, float *p);   /* at + local turned by yaw (cars.c) */
++void carsPush(float *p);                             /* cars.c: out of every car's box */  
 +void Sound_Request(int, int);
 +#define soundRequest    Sound_Request   /* Sound_Request(sound, channel): queued, sound = */
 +                                                    /* SE << 16 | port << 8 | 0xA9 (play an SE) */
@@ -401,6 +1071,8 @@ index 0000000..0263867
 +#define getCollision2D  GetCollision2D   /* GetCollision2D: the ground under a point (x y z; +0x1C = -1: none) */
 +
 +#define TAXI            ((unsigned char *)0x0C1790CC)
++#define TAXI_HOLD       (*(int *)(TAXI + 0x54))     /* the car's go state (exec_CarMain): 0 held by the game, a fare getting in or out
++                                                       (the accelerator counts for a hundredth); 1 let go, 2 driving */
 +#define TAXI_POS        ((float *)(TAXI + 0x78))
 +#define TAXI_YAW        (*(unsigned short *)(TAXI + 0x86))
 +#define DRIVER          (*(int *)0x0C179488)        /* chosen driver, 0-3 */
@@ -457,6 +1129,7 @@ index 0000000..0263867
 +#define CAR_BOXES       ((float *)0x0C0ED68C)       /* ColliObjBoxSimpleTbl: half-width, height, front, back */
 +#define CAR_TYPE(c)     (*(short *)((c) + 0x78))
 +#define CAR_POS(c)      ((float *)((c) + 0x8C))
++#define CAR_MOVE(c)     ((float *)((c) + 0x98))     /* its movement this frame, x y z */
 +#define CAR_PITCH(c)    (*(short *)((c) + 0xA4))   /* rotation x */
 +#define CAR_ROLL(c)     (*(short *)((c) + 0xA8))   /* rotation z */
 +#define CAR_BODY_ROLL(c) (*(unsigned short *)((c) + 0xAE))   /* the body's roll on top of the road's tilt (putCarModel draws it) */
@@ -1078,6 +1751,26 @@ index 856430c..39354ab 100644
      t2 = *(int *)0xC179488;
      if ((((*(int *)0xC1EE20C) == 2) && (t3 = *(int *)0xC1EE214, t3 == 11)) || (t4 = *(int *)0xC1EE214, t4 == 14)) {
          if ((*(int *)0xC1EE214) == 11) {
+diff --git a/src/gen_ip.c b/src/gen_ip.c
+index 0dc715c..1e2b0fb 100644
+--- a/src/gen_ip.c
++++ b/src/gen_ip.c
+@@ -26,6 +26,7 @@ int nlScaleVector(int, int, float);
+ int nlSubVector3op(int, int, int);
+ int technicalCheck(int, int, int);
+ int trainCarDrive(int, int, int, int);
++void modTrainDrive(int);
+ int trainCarExec(int a4, int a5, int a6);
+ struct o100_float { char p[0x100]; float v; };
+ struct o104_float { char p[0x104]; float v; };
+@@ -142,6 +143,7 @@ int trainCarExec(int a4, int a5, int a6)
+         }
+     }
+     trainCarDrive(a4, t42, t43, t44);
++    modTrainDrive(a4);                                  /* mod: the train you drive takes R and L (train.c) */
+     { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 8) + 0x1C)) = *(struct mv3 *)((0x98 + a4)); }
+     u72 = t3;
+     if ((((((struct o84_int *)(a4))->v)) & 8) != 0) {
 diff --git a/src/gen_ji.c b/src/gen_ji.c
 index 903b6ce..4064b02 100644
 --- a/src/gen_ji.c
@@ -1288,13 +1981,158 @@ index bd745d0..bfca699 100644
      }
      return t62;
  }
-diff --git a/src/mod.c b/src/mod.c
+diff --git a/src/hail.c b/src/hail.c
 new file mode 100644
-index 0000000..41817e8
+index 0000000..3f2f28b
 --- /dev/null
-+++ b/src/mod.c
-@@ -0,0 +1,793 @@
-+/* Crazy Taxi Walking Tour code. All of the mod is one block in the executable's filler (0x0C014000,
++++ b/src/hail.c
+@@ -0,0 +1,138 @@
++/* Crazy Taxi Walking Tour. Hailing a cab. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++static int hailFresh = 0;                               /* hailed this frame: not on the car list until its executor runs */
++
++/* The hail's end: a parked taxi pulls up in front of the driver, unless one is already near
++   (HAIL_KEEP): the cab he left (his own look) or the last one hailed. */
++void carHail(void)
++{
++    float at[3], eye[3], way[3], len;
++    int i;
++
++    if (look < 0 && !carGone && vecDistance(POS, TAXI_POS) < HAIL_KEEP)
++        return;
++    if (hailed && vecDistance(POS, CAR_POS(hailed)) < HAIL_KEEP)
++        return;
++    eye[0] = CAM_EYE[0];                                /* in front = away from the camera, on the ground plane */
++    eye[1] = POS[1];
++    eye[2] = CAM_EYE[2];
++    len = vecDistance(POS, eye);
++    if (len < 1.0f)                                     /* camera straight above: no direction to go by */
++        return;
++    nlSubVector3op(way, POS, eye);                     /* eye is on his ground plane: at too */
++    nlScaleVector(way, way, 1.0f / len);
++    for (i = 0; i < HAIL_TRIES; i++) {                  /* where no vehicle stands: a cab put inside another car made the car */
++        at[0] = POS[0] + way[0] * (HAIL_DIST + HAIL_STEP * (float)i);    /* taken there start inside that one's body */
++        at[1] = POS[1];
++        at[2] = POS[2] + way[2] * (HAIL_DIST + HAIL_STEP * (float)i);
++        if (!bodyAt(at, (yaw + 0x4000) & 0xFFFF, boxOf(CAB), hailed))    /* (the last one hailed goes: it is not in the way) */
++            break;
++    }
++    if (i == HAIL_TRIES)
++        return;
++    if (hailed) {                                       /* the last one hailed goes: only the new cab stands there */
++        endCar(hailed);
++        hailed = 0;
++        carCount = 0;                                   /* the list holds a closed car now */
++    }
++    hailed = parkingCarInit(CAB, 0, 0, at, ((yaw + 0x4000) & 0xFFFF) - 0x10000);
++    if (hailed) {                                       /* parkingCarExec ends a car with no spawn record */
++        hailFresh = 1;
++        CAR_FLAGS(hailed) |= CAR_ON_SCREEN;             /* while off screen: it is not drawn yet */
++        if (look < 0)                                   /* the cab you left goes, as a far car does */
++            carDrop();
++    }
++}
++
++/* After trafficControl, before the executors: the hailed cab stays while it is on this frame's car
++   list (alive), whether on screen or not, until it is taken. */
++void keepHailed(void)
++{
++    int i;
++
++    for (i = 0; i < carCount && CAR_LIST[i] != hailed; i++)
++        ;
++    if (hailFresh || i < carCount)
++        CAR_FLAGS(hailed) |= CAR_ON_SCREEN;
++    else
++        hailed = 0;
++    hailFresh = 0;
++}
++
++/* Before entryCarPut: the hailed taxi goes to the end of this frame's car list and the game's count stops short of it, so
++   the game does not draw it (carCount still counts it). Returns 1 if it was on the list. */
++int hailedHide(void)
++{
++    int i, n = CAR_COUNT;
++
++    if (!hailed)
++        return 0;
++    for (i = 0; i < n && CAR_LIST[i] != hailed; i++)
++        ;
++    if (i == n)
++        return 0;
++    CAR_LIST[i] = CAR_LIST[n - 1];
++    CAR_LIST[n - 1] = hailed;
++    CAR_COUNT = n - 1;
++    return 1;
++}
++
++/* After it: the hailed taxi drawn as your own cab, by the game's own routine for the player car (the cabbie's models, the
++   wheels, the open roof), which reads the car's place and tilt from the player car's record: lent the taxi's for the call.
++   Ahead of the camera only (the game's traffic draw has its own test; the player car's has none). */
++void hailedDraw(void)
++{
++    float pos[3], mtx[16], *g, *w = TAXI_WHEELS, *eye = CAM_EYE, d[3], f[3];
++    unsigned short pitch = *(unsigned short *)(TAXI + 0x84), yawWas = TAXI_YAW, roll = *(unsigned short *)(TAXI + 0x88);
++    unsigned short bodyX = *(unsigned short *)(TAXI + 0xAC), bodyZ = *(unsigned short *)(TAXI + 0xB0);
++    void **m = TAXI_MODELS;
++    int i;
++
++    for (i = 0; i < 3; i++) {
++        d[i] = CAR_POS(hailed)[i] - eye[i];
++        f[i] = eye[3 + i] - eye[i];
++    }
++    if (d[0] * f[0] + d[1] * f[1] + d[2] * f[2] < 0.0f && vecDistance(CAR_POS(hailed), eye) > HAIL_DIST)
++        return;
++    for (i = 0; i < 3; i++)
++        pos[i] = TAXI_POS[i];
++    for (i = 0; i < 16; i++)
++        mtx[i] = ((float *)(TAXI + 0xB4))[i];
++    for (i = 0; i < 3; i++)
++        TAXI_POS[i] = CAR_POS(hailed)[i];
++    g = getCollision2D(TAXI_POS, 5.0f);                 /* on the ground under it, at the cab's rest height (as moveTo) */
++    if (((int *)g)[7] != -1)
++        TAXI_POS[1] = g[1];
++    TAXI_POS[1] += restH;
++    *(unsigned short *)(TAXI + 0x84) = CAR_PITCH(hailed);
++    TAXI_YAW = CAR_YAW(hailed);
++    *(unsigned short *)(TAXI + 0x88) = CAR_ROLL(hailed);
++    *(unsigned short *)(TAXI + 0xAC) = 0;
++    *(unsigned short *)(TAXI + 0xB0) = 0;
++    if (ownModels)                                      /* (a taken car's look is on the player car now) */
++        TAXI_MODELS = ownModels;
++    if (ownWheels)
++        TAXI_WHEELS = ownWheels;
++    if (DRIVER < 4)
++        putCab(0);
++    else
++        putPlayerCar(0);
++    TAXI_MODELS = m;
++    TAXI_WHEELS = w;
++    for (i = 0; i < 3; i++)
++        TAXI_POS[i] = pos[i];
++    for (i = 0; i < 16; i++)
++        ((float *)(TAXI + 0xB4))[i] = mtx[i];
++    *(unsigned short *)(TAXI + 0x84) = pitch;
++    TAXI_YAW = yawWas;
++    *(unsigned short *)(TAXI + 0x88) = roll;
++    *(unsigned short *)(TAXI + 0xAC) = bodyX;
++    *(unsigned short *)(TAXI + 0xB0) = bodyZ;
++}
+diff --git a/src/hooks.c b/src/hooks.c
+new file mode 100644
+index 0000000..3ed16b6
+--- /dev/null
++++ b/src/hooks.c
+@@ -0,0 +1,201 @@
++/* Crazy Taxi Walking Tour. What the game calls: the frame's end, every frame, a run's start, the options screen, the course's
++   load. All of the mod is one block in the executable's filler (0x0C014000,
 +   48 KB; build.sh, patch_exe.py) and its data at run time comes from its own heap (heap.c). Hooks
 +   reach it through the game's own pool words; two of them in the driving frame handler: modCamera instead of camUpdate (early in the frame, after the pad is
 +   read and before the taxi moves) and modFrame instead of hudDraw (at the end, after the scene).
@@ -1302,7 +2140,7 @@ index 0000000..41817e8
 +   Y: your driver steps out beside the cab door: the cab driver is hidden, the taxi stays put and
 +   the camera follows the one outside. The stick points where they go on screen (R: run, A: jump).
 +   Y again, standing at the driver's door (the cab's left side): back in. Y beside a traffic car:
-+   take it over; X: hail a taxi (traffic.c).
++   take it over (take.c); X: hail a taxi (hail.c). What the files share is in walking.h.
 +
 +   Globals must be initialised: the blob has no zeroed (B) section. */
 +#include "game.h"
@@ -1311,69 +2149,40 @@ index 0000000..41817e8
 +#include "config/world.h"
 +#include "config/debug.h"
 +#include "config/tram.h"
-+
-+static void doorPoint(float *door);
-+static float groundDistance(float *a, float *b);
-+static void stepOut(void);
-+void stepIn(void);
-+int carTakeOver(void);
-+void carHail(void);
-+void camSlope(void);
-+void carsPush(float *p);
-+void carLeftBehind(void);
-+void carRestSample(float ground);
-+void carsReset(void);
-+void touchAfter(void);
-+unsigned char *ridingTask(void);
-+void touchBefore(void);
-+void flyersReset(void);
-+float carDoorSide(void);
-+int tramRiding(void);
-+int tramGearDrive(void);
-+void tramDrive(void);
-+extern int carGone;
-+extern int look;
-+static void walk(void);
-+static void pedsPush(float *p);
-+static void standPush(void);
-+static void drawDriver(void);
-+static void groundTilt(int level);
-+static float groundAt(float *p);
-+static void dive(void);
-+static void drawFare(void);
-+static void followCam(void);
-+static void lookSteer(void);
-+static void lookCam(void);
++#include "walking.h"
 +
 +int out = 0;                                            /* 1 while the driver stands outside */
 +int kyakuVr = 0;                                        /* the camera mode as kyakuTaskExec's circle test reads it (pool word
 +                                                           0x0C02544C): the real one, except 0 on foot with a fare riding, so
 +                                                           the drop-off zone is drawn (not the pickup's) */
-+static int savedMode = 0, savedSub = 0;                 /* camera to restore on the way back */
-+int yaw = 0;
-+static int hail = 0;                                    /* frames since X hailed (0: not hailing) */
-+static int looking = 0;                                 /* 1 while LOOKING on foot: the stick turns the view */
-+static int lookYaw = 0, lookPitch = 0;                  /* where it points: his heading, and up (+) or down */
++int hail = 0;                                           /* frames since X hailed (0: not hailing) */
++int looking = 0;                                        /* 1 while LOOKING on foot: the stick turns the view */
 +static int runFrames = 0;                               /* frames since the run started */
-+static int gait = 0;                                     /* 0 standing, 1 walking or running, 2 halting */
-+static float walkFrame = 0.0f;
-+static float stride = 1.0f;
-+static float rate = WALK_RATE;                          /* stride frames per game frame */
-+float jumpY = 0.0f;                                     /* walk mode's jump: height above the ground (touch.c's kick reads it) */
-+static float jumpV = 0.0f;                              /* its speed */
-+static float airFrame = WALK_FIRST;                     /* a jump from standing: the stride it runs in the air */
-+static float fare[3];                                   /* where the fare walking with him is */
-+static int tumble = 0;                                  /* 1 while he jumps out of the car (JUMP_OUT), else 0 */
-+static float outKey = 0.0f;                             /* its frame */
-+static float tumbleV[2] = { 0.0f, 0.0f };               /* its slide on the ground (x, z), per frame */
-+float ped[10] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-+                                                        /* a stand-in customer record: position
-+                                                           at +0x04, state +0x20 left at 0, so
-+                                                           Psg_SetPosPtr snaps it to the ground */
-+static float head[3] = { 0.0f, HEAD_HEIGHT, 0.0f };
-+
-+#define POS (&ped[1])
-+#define PICKUP 6                                        /* P_Picup: the pickup truck's type */
++static int freeFrames = 0;                              /* frames since the game let go of the car (up to FREE_WAIT) */
++int gait = 0;                                            /* 0 standing, 1 walking or running, 2 halting */
++float jumpY = 0.0f;                                     /* walk mode's jump: height above the ground (people.c's kick reads it) */
++float jumpV = 0.0f;                                     /* its speed */
++float airFrame = WALK_FIRST;                            /* a jump from standing: the stride it runs in the air */
++int tumble = 0;                                         /* 1 while he jumps out of the car (JUMP_OUT), else 0 */
++/* MainLoop's CheckSoftReset call, every frame in every mode, just after the pads are read (its only
++   pool word: patch_exe.py). With DEBUG_QUICK_START, outside a run (MainMode 1) it presses Start and A
++   every DEBUG_PRESS_EVERY frames: boot screens, title, mode menu (Arcade) and driver select go by. */
++/* The menus' data (label positions: words of the game's data block): two options (TRAFFIC DIFFICULTY,
++   CONTROLLER SETTING) drawn off screen, the rest moved up. The top menu is the game's own; the rules
++   screen after ARCADE and ORIGINAL is the time-picker layer's. */
++static const unsigned int menuData[][2] = {
++    { 0x0C09F158, 0x44FA0000 },   /* options: no TRAFFIC DIFFICULTY */
++    { 0x0C09F208, 0x44FA0000 },   /* options: no CONTROLLER SETTING */
++    { 0x0C09F188, 0x43340000 },   /* options: AUDIO to y 180 */
++    { 0x0C09F1B4, 0x43560000 },   /* options: MUSIC VOLUME to y 214 */
++    { 0x0C09F1E0, 0x43780000 },   /* options: SE VOLUME to y 248 */
++    { 0x0C09F238, 0x438D0000 },   /* options: VIBRATION to y 282 */
++    { 0x0C09F264, 0x439E0000 },   /* options: EXIT to y 316 */
++    { 0x0C09EB00, 0x43340000 },   /* options: STEREO y 180 */
++    { 0x0C09EB2C, 0x43340000 },   /* options: MONO y 180 */
++    { 0x0C09EB58, 0x438D0000 },   /* options: OFF y 282 */
++    { 0x0C09EB84, 0x438D0000 },   /* options: ON y 282 */
++};
 +
 +/* Entry point: must stay the first function in this file (it is the start of the blob). */
 +void modFrame(int hud)
@@ -1381,12 +2190,17 @@ index 0000000..41817e8
 +    hudDraw(hud);
 +    if (runFrames < INTRO)
 +        runFrames++;
++    if (TAXI_HOLD == 0)                                 /* held: the opening, a fare getting in or out */
++        freeFrames = 0;
++    else if (freeFrames < FREE_WAIT)
++        freeFrames++;
 +    if ((PAD_PRESSED & BTN_ENTER) && runFrames >= INTRO && !(HUD_FLAGS & HUD_TIME_UP) && !tumble) {
 +        float door[3];
 +
-+        if (!out)
-+            stepOut();                                  /* not during the opening: no signal for it yet */
-+        else {
++        if (!out) {
++            if (freeFrames >= FREE_WAIT)                /* not while the game holds the car, nor a moment after: left with a fare */
++                stepOut();                              /* getting in, the hold was never let go (no accelerator in any car after it) */
++        } else {
 +            doorPoint(door);
 +            if (!carGone && groundDistance(POS, door) < DOOR_REACH)
 +                stepIn();
@@ -1441,8 +2255,6 @@ index 0000000..41817e8
 +    }
 +}
 +
-+
-+
 +/* The Options page's menuOpenStep call (its only literal: patch_exe.py). The mod hides items 2 and 6:
 +   the cursor moves to AUDIO (3) while it sits on one of them. */
 +void modOptionsOpen(void)
@@ -1454,26 +2266,6 @@ index 0000000..41817e8
 +    if (*sel == 2 || *sel == 6)
 +        *sel = 3;
 +}
-+
-+/* MainLoop's CheckSoftReset call, every frame in every mode, just after the pads are read (its only
-+   pool word: patch_exe.py). With DEBUG_QUICK_START, outside a run (MainMode 1) it presses Start and A
-+   every DEBUG_PRESS_EVERY frames: boot screens, title, mode menu (Arcade) and driver select go by. */
-+/* The menus' data (label positions: words of the game's data block): two options (TRAFFIC DIFFICULTY,
-+   CONTROLLER SETTING) drawn off screen, the rest moved up. The top menu is the game's own; the rules
-+   screen after ARCADE and ORIGINAL is the time-picker layer's. */
-+static const unsigned int menuData[][2] = {
-+    { 0x0C09F158, 0x44FA0000 },   /* options: no TRAFFIC DIFFICULTY */
-+    { 0x0C09F208, 0x44FA0000 },   /* options: no CONTROLLER SETTING */
-+    { 0x0C09F188, 0x43340000 },   /* options: AUDIO to y 180 */
-+    { 0x0C09F1B4, 0x43560000 },   /* options: MUSIC VOLUME to y 214 */
-+    { 0x0C09F1E0, 0x43780000 },   /* options: SE VOLUME to y 248 */
-+    { 0x0C09F238, 0x438D0000 },   /* options: VIBRATION to y 282 */
-+    { 0x0C09F264, 0x439E0000 },   /* options: EXIT to y 316 */
-+    { 0x0C09EB00, 0x43340000 },   /* options: STEREO y 180 */
-+    { 0x0C09EB2C, 0x43340000 },   /* options: MONO y 180 */
-+    { 0x0C09EB58, 0x438D0000 },   /* options: OFF y 282 */
-+    { 0x0C09EB84, 0x438D0000 },   /* options: ON y 282 */
-+};
 +
 +void modEveryFrame(void)
 +{
@@ -1521,76 +2313,11 @@ index 0000000..41817e8
 +    jumpY = 0.0f;
 +    jumpV = 0.0f;
 +    runFrames = 0;
++    freeFrames = 0;
 +    carsReset();
 +    initCarMain();
 +    touchBefore();                                      /* the crowd's stand-in car is the car from the start */
 +    flyersReset();
-+}
-+
-+/* camUpdate's call: the game's camera, then, while the driver is out, the taxi gets no input. */
-+void modCamera(int car)
-+{
-+    camSlope();                                         /* a steep uphill: the view looks further up */
-+    camUpdate(car);
-+    if (tramRiding()) {                                 /* the pad drives the tram (tram.c), not the taxi */
-+        tramDrive();
-+        STR_ADC = 0.0f;
-+        ACC_ADC = 0.0f;
-+        BRK_ADC = 0.0f;
-+        PAD_CAR_FLAGS[0] = 0;
-+        PAD_CAR_FLAGS[1] = 0;
-+        PAD_HORN = 0;
-+    }
-+    if (out) {
-+        STR_ADC = 0.0f;
-+        ACC_ADC = 0.0f;
-+        BRK_ADC = 0.0f;
-+        PAD_CAR_FLAGS[0] = 0;                           /* A and the other buttons stay off the taxi */
-+        PAD_CAR_FLAGS[1] = 0;
-+        PAD_HORN = 0;
-+    }
-+}
-+
-+/* The D/R gear box (bottom right): Put_GearBox, the tail jump of the HUD's elements 0x10 and 0x20
-+   (Put_Default2_Sprite, Put_Default_Sprite; their two pool words). Not on foot: there is no gear to show. */
-+void Put_GearBox(void);
-+#define gearBoxDraw     Put_GearBox
-+void modGearDraw(void)
-+{
-+    int *g = *(int **)0x0C2A8C60;                       /* the game's gear (zero: reverse), which the box reads */
-+    int saved;
-+
-+    if (out)
-+        return;
-+    if (!g || !tramRiding()) {
-+        gearBoxDraw();
-+        return;
-+    }
-+    saved = *g;                                         /* in a tram the box shows the tram's gear */
-+    *g = tramGearDrive();
-+    gearBoxDraw();
-+    *g = saved;
-+}
-+
-+/* Drv_Put's and drvJolt's draws of the seated driver (the action pose, and the jolting driving pose): not
-+   while he is outside, nor in a taken car (seated for the open cab, his head came through its roof). */
-+void modDriverDraw(void *buffer, int character)
-+{
-+    if (!out && look < 0)
-+        fcvPlayBuffer(buffer, character);
-+}
-+
-+/* psgFrameState2's (getting in), psgFrameState3's and psgJolt's (seated, riding) draws of a
-+   passenger: not in a taken car either (through its roof too). */
-+void modPassengerDraw(void *buffer, int character)
-+{
-+    if (out)                                            /* on foot the fare walks with him (drawDriver) */
-+        return;
-+    if (look == PICKUP)                                 /* the pickup's open bed: kept (a passenger standing */
-+        mtxTranslateXYZ(0.0f, PICKUP_RAISE, 0.0f);      /* in the back), a bit higher to show above its sides */
-+    else if (look >= 0)
-+        return;
-+    fcvPlayBuffer(buffer, character);
 +}
 +
 +/* exec_CarMain's map requests (the city pieces around a point ahead of the taxi): while the driver
@@ -1605,512 +2332,12 @@ index 0000000..41817e8
 +    }
 +    courseLoadAround(at, radius);
 +}
-+
-+/* The driver's door (the cab's left side), in world space. */
-+/* How far apart on the ground: a kerb between him and the door is no reason to stay out. */
-+static float groundDistance(float *a, float *b)
-+{
-+    float p[3];
-+
-+    p[0] = b[0];
-+    p[1] = a[1];
-+    p[2] = b[2];
-+    return vecDistance(a, p);
-+}
-+
-+static void doorPoint(float *door)
-+{
-+    float side[3];
-+
-+    side[0] = carDoorSide();
-+    side[1] = side[2] = 0.0f;
-+    fromCar(TAXI_POS, TAXI_YAW, side, door);
-+}
-+
-+static void stepOut(void)
-+{
-+    float door[3], *ground;
-+
-+    doorPoint(door);
-+    ground = getCollision2D(door, 5.0f);                /* Psg_SetPosPtr's own look-up, which moves him */
-+    if (((int *)ground)[7] == -1 || door[1] - ground[1] > DOOR_DROP_MAX)   /* only to ground near below: no */
-+        return;                                         /* getting out in the air (or over water) */
-+    psgSetPosPtr(ped, door);
-+    looking = 0;                                        /* L held through the door: looking starts afresh */
-+    carRestSample(POS[1]);
-+    yaw = TAXI_YAW;
-+    savedMode = VR_MODE;
-+    savedSub = CAM_SUBMODE;
-+    VR_MODE = 9;
-+    CAM_SUBMODE = 1;
-+    gait = 0;
-+    jumpY = 0.0f;
-+    jumpV = 0.0f;
-+    tumble = 0;
-+    tumbleV[0] = ((float *)(TAXI + 0xFC))[0];           /* the car's velocity: diving out of a fast one */
-+    tumbleV[1] = ((float *)(TAXI + 0xFC))[2];
-+    if (look == TRAM_TYPE) {                            /* a tram left behind stops dead on its rail */
-+        int i;
-+
-+        for (i = 0; i < 3; i++)
-+            ((float *)(TAXI + 0xFC))[i] = ((float *)(TAXI + 0x108))[i] = 0.0f;
-+        *(float *)(TAXI + 0x15C) = 0.0f;
-+    }
-+    tumble = 1;                                         /* out by the door, at any speed: Crazy Taxi's Jump Left */
-+    outKey = JUMP_OUT_FIRST;
-+    tumbleV[0] *= DIVE_SLIDE;
-+    tumbleV[1] *= DIVE_SLIDE;
-+    {
-+        float d[3];
-+
-+        d[0] = door[0] - TAXI_POS[0];                   /* the jump goes from the cab to its door: the */
-+        d[2] = door[2] - TAXI_POS[2];                   /* clip travels along his facing (local -x) */
-+        if (d[0] != 0.0f || d[2] != 0.0f)
-+            yaw = (short)arcTan2(d[2], -d[0]);
-+    }
-+    out = 1;
-+}
-+
-+void stepIn(void)
-+{
-+    VR_MODE = savedMode;
-+    CAM_SUBMODE = savedSub;
-+    camSnapToCar(0);                                    /* the camera may be far away: jump back */
-+    out = 0;
-+}
-+
-+
-+/* The root's x (the walk's forward axis is -x) at a fractional frame of a motion. */
-+static float rootX(Motion *m, float f)
-+{
-+    float *d = (float *)m->data;
-+    int i = (int)f;
-+    float t = f - (float)i;
-+
-+    return d[i * 99] + (d[(i + 1) * 99] - d[i * 99]) * t;
-+}
-+
-+/* The driver's facing in world space for a heading: the motions' forward is local -x. */
-+static void facing(int h, float *f)
-+{
-+    f[0] = -nlCos(h);
-+    f[1] = 0.0f;
-+    f[2] = nlSin(h);
-+}
-+
-+
-+/* Pushes a point on foot out of every person in the crowds (a crowd's event: +0x14 its people, +0x20
-+   their records; a person's state at +0x50 is 1 standing or 2 dodging while there). */
-+static void pedsPush(float *p)
-+{
-+    unsigned char *e, *q;
-+    int n;
-+
-+    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08)) {
-+        if (*(unsigned int *)(e + 0x0C) != CROWD_TASK)
-+            continue;
-+        q = *(unsigned char **)(e + 0x20);
-+        for (n = *(unsigned short *)(e + 0x14); n > 0; n--, q += PERSON_SIZE) {
-+            float *at = (float *)(q + 0x0C), len;
-+
-+            if (*(int *)(q + 0x50) < 1)
-+                continue;
-+            len = vecDistance(p, at);
-+            if (len < PED_REACH) {
-+                len = PED_REACH / (len + 0.01f);
-+                p[0] = at[0] + (p[0] - at[0]) * len;
-+                p[2] = at[2] + (p[2] - at[2]) * len;
-+            }
-+        }
-+    }
-+    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08)) {   /* and customers (kyakuTaskExec's */
-+        float *at = (float *)(e + 0x1C + 4), len;                   /* tasks: the passenger at +0x1C) */
-+
-+        if (*(unsigned int *)(e + 0x0C) != CUSTOMER_TASK || *(int *)(e + 0x1C + 0x20) > 1)
-+            continue;                                   /* only waiting (states 0, 1): not riding */
-+        len = vecDistance(p, at);
-+        if (len < PED_REACH) {
-+            len = PED_REACH / (len + 0.01f);
-+            p[0] = at[0] + (p[0] - at[0]) * len;
-+            p[2] = at[2] + (p[2] - at[2]) * len;
-+        }
-+    }
-+}
-+
-+/* Standing still: what pushes him when he walks pushes him here too, walls, cars and people. */
-+static void standPush(void)
-+{
-+    float stand[3];
-+
-+    stand[0] = POS[0];
-+    stand[1] = POS[1];
-+    stand[2] = POS[2];
-+    checkColliWall(stand, BODY);
-+    carsPush(stand);
-+    pedsPush(stand);
-+    if (stand[0] == POS[0] && stand[2] == POS[2])
-+        return;                                         /* nothing pushed him: he is not placed again (not every frame */
-+    if (((int *)getCollision2D(stand, 5.0f))[7] != -1)  /* he stands still) */
-+        psgSetPosPtr(ped, stand);
-+}
-+
-+/* Out of the car by the door, at any speed: Crazy Taxi's Jump Left (JUMP_OUT), moving as far as its
-+   root does, plus what is left of the car's speed (DIVE_SLIDE), with walls, cars and people in the way
-+   as when walking. */
-+static void dive(void)
-+{
-+    float next[3], step[3], from = outKey, last = (float)(JUMP_OUT->frames - 1);
-+
-+    outKey += JUMP_OUT_RATE;
-+    if (outKey > last)
-+        outKey = last;
-+    step[0] = rootX(JUMP_OUT, outKey) - rootX(JUMP_OUT, from);
-+    step[1] = step[2] = 0.0f;
-+    fromCar(POS, yaw, step, next);
-+    next[0] += tumbleV[0];
-+    next[2] += tumbleV[1];
-+    tumbleV[0] *= DIVE_FRICTION;
-+    tumbleV[1] *= DIVE_FRICTION;
-+    checkColliWall(next, BODY);
-+    carsPush(next);
-+    pedsPush(next);
-+    if (((int *)getCollision2D(next, 5.0f))[7] != -1)
-+        psgSetPosPtr(ped, next);
-+    if (outKey >= last)
-+        tumble = 0;
-+}
-+
-+
-+/* Camera-relative controls: the stick points where to go on screen; the driver turns toward it
-+   and walks (B held: runs). Root motion: they move exactly as far as the animation's root does,
-+   so the feet stay planted at any speed. Letting go plays the clip's halt. The ground keeps them
-+   on it. */
-+static void walk(void)
-+{
-+    int sx = (PAD_STICK_X >> 8) - 128;
-+    int sy = (PAD_STICK_Y >> 8) - 128;                  /* up < 0 */
-+    float cam[3], fwd[3], f[3], f2[3], want[3], len, cross, dot, fr, dx = 0.0f, next[3], step[3];
-+    int turn, moving = (sx > STICK_DEAD || sx < -STICK_DEAD || sy > STICK_DEAD || sy < -STICK_DEAD);
-+
-+    if (jumpY > 0.0f || jumpV > 0.0f)
-+        moving = (gait == 1);                           /* in the air: no steering, the take-off's run goes on */
-+    else if (moving) {
-+        cam[0] = CAM_EYE[0];                            /* camera forward, on the ground plane */
-+        cam[1] = POS[1];
-+        cam[2] = CAM_EYE[2];
-+        len = vecDistance(POS, cam);
-+        if (len < 1.0f)
-+            return;
-+        nlSubVector3op(fwd, POS, cam);
-+        nlScaleVector(fwd, fwd, 1.0f / len);
-+        want[0] = fwd[0] * (float)(-sy) + (-fwd[2]) * (float)sx;   /* forward and right */
-+        want[1] = 0.0f;
-+        want[2] = fwd[2] * (float)(-sy) + fwd[0] * (float)sx;
-+        facing(yaw, f);
-+        facing(yaw + 0x400, f2);                        /* which way a bigger heading turns */
-+        cross = f[2] * want[0] - f[0] * want[2];
-+        dot = nlInnerProduct(f, want);
-+        turn = (short)arcTan2(cross, dot);
-+        if (f[2] * f2[0] - f[0] * f2[2] < 0.0f)
-+            turn = -turn;
-+        yaw += turn >> (SPRINTING ? RUN_TURN_SHIFT : TURN_SHIFT);
-+        rate = (SPRINTING ? RUN_RATE : WALK_RATE);
-+        stride = (SPRINTING ? RUN_STRIDE : WALK_STRIDE);
-+        if (gait != 1 || walkFrame < WALK_FIRST || walkFrame >= WALK_LAST)
-+            walkFrame = WALK_FIRST;
-+        gait = 1;
-+    }
-+    if (moving) {
-+        fr = walkFrame + rate;
-+        if (fr >= WALK_LAST) {
-+            dx = rootX(WALK, WALK_LAST) - rootX(WALK, walkFrame);
-+            fr -= WALK_LAST - WALK_FIRST;
-+            dx += rootX(WALK, fr) - rootX(WALK, WALK_FIRST);
-+        } else
-+            dx = rootX(WALK, fr) - rootX(WALK, walkFrame);
-+        walkFrame = fr;
-+    } else if (gait == 1) {
-+        gait = 2;                                       /* let go: halt from the stride's end */
-+        walkFrame = WALK_LAST;
-+    } else if (gait == 2) {
-+        fr = walkFrame + HALT_RATE;
-+        if (fr >= HALT_LAST) {
-+            gait = 0;
-+        } else {
-+            dx = rootX(WALK, fr) - rootX(WALK, walkFrame);
-+            walkFrame = fr;
-+        }
-+    }
-+    if (dx != 0.0f) {
-+        step[0] = dx * stride;
-+        step[1] = step[2] = 0.0f;
-+        fromCar(POS, yaw, step, next);
-+        checkColliWall(next, BODY);                     /* walls and poles push him back out */
-+        carsPush(next);                                 /* and so do cars */
-+        pedsPush(next);                                 /* and people */
-+        if (((int *)getCollision2D(next, 5.0f))[7] != -1)   /* no ground there (past the shore: the */
-+            psgSetPosPtr(ped, next);                    /* snap left him in the air over the sea) */
-+    } else
-+        standPush();                                    /* standing still: cars and people push him as when he walks */
-+}
-+
-+
-+
-+/* The chosen driver: walking, running or halting (the jog clip, played in place: mode 1, as
-+   moving customers do; walk() moves them) or standing (a customer waiting idle, facing the same
-+   way). */
-+static void drawDriver(void)
-+{
-+    int d = DRIVER;
-+    DriverEntry *e;
-+
-+    if (d < 0 || d > 3)
-+        return;
-+    e = &DRIVERS[d];
-+    mtxPush(0);
-+    mtxTranslate(POS);
-+    mtxTranslateXYZ(0.0f, jumpY, 0.0f);
-+    mtxRotY(yaw);
-+    groundTilt(jumpY != 0.0f);                          /* his feet on the slope */
-+    if (gait == 1 && walkFrame > WALK_LAST - SEAM) {   /* ease into the stride's first pose */
-+        humanDrawMix(WALK, (int)walkFrame, WALK, (int)(walkFrame - (WALK_LAST - WALK_FIRST)),
-+                     (walkFrame - (WALK_LAST - SEAM)) / SEAM, e->character, 1);
-+    } else if (jumpY > 0.0f && !gait) {                /* jumped from standing: running in the air */
-+        airFrame += AIR_RATE;
-+        if (airFrame >= WALK_LAST)
-+            airFrame -= WALK_LAST - WALK_FIRST;
-+        humanDraw(WALK, e->character, (int)airFrame, 1);
-+    } else if (gait) {
-+        if (gait == 2)                                  /* the halt turns him to the standing pose's */
-+            mtxRotY((int)(STAND_TURN * (walkFrame - WALK_LAST) / (HALT_LAST - WALK_LAST)));   /* facing: undone */
-+        humanDraw(WALK, e->character, (int)walkFrame, 1);
-+    } else if (tumble) {
-+        humanDraw(JUMP_OUT, e->character, (int)outKey, 1);   /* the jump out of the car */
-+    } else if (hail) {
-+        mtxRotY(STAND_TURN);
-+        humanDraw(HAIL, e->character, hail < HAIL->frames ? hail : HAIL->frames - 1, 0);
-+    } else {
-+        mtxRotY(STAND_TURN);
-+        humanDraw(WALK, e->character, 0, 1);            /* standing, before setting off (= where halts end) */
-+    }
-+    mtxPop(1);
-+    drawFare();
-+}
-+
-+/* A fare riding with him, on foot: jogs along FARE_BEHIND behind him, in their own character, his
-+   gait (the seated passenger is hidden: modPassengerDraw). */
-+static void drawFare(void)
-+{
-+    unsigned char *t = ridingTask();
-+    float f[3], to[3], *g;
-+
-+    if (!t) {
-+        fare[0] = POS[0];                               /* none: the next starts where he is */
-+        fare[1] = POS[1];
-+        fare[2] = POS[2];
-+        return;
-+    }
-+    facing(yaw, f);
-+    to[0] = POS[0] - f[0] * FARE_BEHIND;
-+    to[2] = POS[2] - f[2] * FARE_BEHIND;
-+    fare[0] += (to[0] - fare[0]) * FARE_CATCH;
-+    fare[2] += (to[2] - fare[2]) * FARE_CATCH;
-+    fare[1] = POS[1];
-+    g = getCollision2D(fare, 5.0f);
-+    if (((int *)g)[7] != -1)
-+        fare[1] = g[1];
-+    mtxPush(0);
-+    mtxTranslate(fare);
-+    mtxRotY(yaw);
-+    humanDraw(WALK, *(int *)(t + 0x1C), gait ? (int)walkFrame : 0, 1);
-+    mtxPop(1);
-+}
-+
-+/* The ground height under a point beside him (his height, then a probe from above), or -1e9: none. */
-+static float groundAt(float *p)
-+{
-+    float probe[3], *g;
-+
-+    probe[0] = p[0];
-+    probe[1] = POS[1] + SLOPE_PROBE;
-+    probe[2] = p[2];
-+    g = getCollision2D(probe, 5.0f);
-+    return ((int *)g)[7] != -1 ? g[1] : -1.0e9f;
-+}
-+
-+/* He stands along the ground: pitched to the slope under his two feet, eased; level when told
-+   to be (in the air). Called with his heading's axes current (front -x, up +y); the turn is given as where +x and +y go. */
-+#define FEET_SPAN       8.0f                            /* the ground this far apart, ahead of him and behind: his feet in a stride */
-+#define FEET_TILT_MOST  0x2000                          /* no steeper than 45 degrees */
-+#define FEET_TILT_EASE  0.2f                            /* share of the way to the ground's slope a frame */
-+static void groundTilt(int level)
-+{
-+    static float pitchAt = 0.0f;
-+    float f[3], o[3] = { 0.0f, 0.0f, 0.0f }, l[3] = { -1.0f, 0.0f, 0.0f }, a[3], b[3], hA, hB, pitch = 0.0f, x[3], y[3];
-+
-+    if (!level) {
-+        fromCar(o, yaw, l, f);
-+        a[0] = POS[0] + f[0] * FEET_SPAN * 0.5f;
-+        a[2] = POS[2] + f[2] * FEET_SPAN * 0.5f;
-+        b[0] = POS[0] - f[0] * FEET_SPAN * 0.5f;
-+        b[2] = POS[2] - f[2] * FEET_SPAN * 0.5f;
-+        a[1] = b[1] = POS[1];
-+        hA = groundAt(a);
-+        hB = groundAt(b);
-+        if (hA > -1.0e8f && hB > -1.0e8f)
-+            pitch = (float)(short)arcTan2(hA - hB, FEET_SPAN);
-+        if (pitch > (float)FEET_TILT_MOST)
-+            pitch = (float)FEET_TILT_MOST;
-+        if (pitch < -(float)FEET_TILT_MOST)
-+            pitch = -(float)FEET_TILT_MOST;
-+    }
-+    pitchAt += (pitch - pitchAt) * FEET_TILT_EASE;
-+    x[0] = y[1] = nlCos((int)pitchAt);                  /* his front (-x) up by it */
-+    y[0] = nlSin((int)pitchAt);
-+    x[1] = -y[0];
-+    x[2] = y[2] = 0.0f;
-+    vsklRotate(x, y);
-+}
-+
-+/* Looking around: the stick turns his heading and tilts the view (LOOK_TURN, LOOK_TILT); he faces it. */
-+static void lookSteer(void)
-+{
-+    int sx = (PAD_STICK_X >> 8) - 128;
-+    int sy = (PAD_STICK_Y >> 8) - 128;                  /* up < 0 */
-+
-+    if (sx > STICK_DEAD || sx < -STICK_DEAD)
-+        lookYaw -= sx * LOOK_TURN;                      /* right: a turn to his right */
-+    if (sy > STICK_DEAD || sy < -STICK_DEAD)
-+        lookPitch -= sy * LOOK_TILT;
-+    if (lookPitch > LOOK_PITCH_MAX)
-+        lookPitch = LOOK_PITCH_MAX;
-+    if (lookPitch < -LOOK_PITCH_MAX)
-+        lookPitch = -LOOK_PITCH_MAX;
-+    yaw = lookYaw;
-+}
-+
-+/* The look-around camera: over his right shoulder, along the view (eye at its height: tilting up does
-+   not sink it into the ground). A wall between his head and the eye brings the eye in, in front of
-+   it. Both points ease there as the follow camera's do, so it neither cuts in nor cuts back out. */
-+static void lookCam(void)
-+{
-+    float cp = nlCos(lookPitch), f[3], right[3], from[3], want[3], eye[3], p[3], q[3], target[3], len, d;
-+
-+    facing(lookYaw, f);
-+    right[0] = -f[2];
-+    right[2] = f[0];
-+    f[0] *= cp;
-+    f[1] = nlSin(lookPitch);
-+    f[2] *= cp;
-+    from[0] = POS[0];                                   /* his head: where the probe starts */
-+    from[1] = POS[1] + LOOK_HEIGHT;
-+    from[2] = POS[2];
-+    want[0] = POS[0] - f[0] * LOOK_DIST + right[0] * LOOK_SIDE;
-+    want[1] = from[1];
-+    want[2] = POS[2] - f[2] * LOOK_DIST + right[2] * LOOK_SIDE;
-+    eye[0] = want[0];
-+    eye[1] = want[1];
-+    eye[2] = want[2];
-+    len = vecDistance(from, want);
-+    for (d = LOOK_STEP; d < len + LOOK_STEP; d += LOOK_STEP) {
-+        float t = (d > len ? len : d) / len;
-+
-+        p[0] = from[0] + (want[0] - from[0]) * t;
-+        p[1] = from[1];
-+        p[2] = from[2] + (want[2] - from[2]) * t;
-+        q[0] = p[0];
-+        q[1] = p[1];
-+        q[2] = p[2];
-+        checkColliWall(q, LOOK_WALL);
-+        if (q[0] != p[0] || q[2] != p[2]) {             /* a wall: the eye stays a step short of it */
-+            t = (d - LOOK_STEP) / len;
-+            eye[0] = from[0] + (want[0] - from[0]) * t;
-+            eye[2] = from[2] + (want[2] - from[2]) * t;
-+            break;
-+        }
-+    }
-+    target[0] = eye[0] + f[0] * LOOK_AHEAD;
-+    target[1] = eye[1] + f[1] * LOOK_AHEAD;
-+    target[2] = eye[2] + f[2] * LOOK_AHEAD;
-+    camSetRatio(CAM_PULL, CAM_KEEP);
-+    camSetTargetRatio(TARGET_PULL, TARGET_KEEP);
-+    camSetEye(eye, 2);
-+    camSetTarget(target, 2);
-+}
-+
-+/* GTA-style follow with the game's own chase-camera mechanics: the eye keeps its distance from the
-+   driver, from wherever it already is (dragged along, not spun), but sits along the slope under him
-+   (up the slope it drops behind him, down it rises) and the look-at tilts with it, as the game's
-+   chase camera places both in the car's yaw and pitch axes. Both points then ease to their goals
-+   (camSetEye/camSetTarget mode 2, with the game's pull and keep) instead of snapping there. */
-+static void followCam(void)
-+{
-+    float cam[3], eye[3], target[3], len, f[3], d[3], ahead[3], behind[3], hA, hB, slope = 0.0f;
-+    int snap = 0;
-+
-+    cam[0] = CAM_EYE[0];
-+    cam[1] = POS[1];
-+    cam[2] = CAM_EYE[2];
-+    len = vecDistance(POS, cam);
-+    if (len < 1.0f) {                                   /* right on top: start behind them */
-+        snap = 1;
-+        facing(yaw, f);
-+        d[0] = f[0];
-+        d[1] = 0.0f;
-+        d[2] = f[2];
-+    } else {
-+        nlSubVector3op(d, POS, cam);                    /* the way the camera looks, on the ground plane */
-+        nlScaleVector(d, d, 1.0f / len);
-+    }
-+    ahead[0] = POS[0] + d[0] * SLOPE_SPAN;
-+    ahead[2] = POS[2] + d[2] * SLOPE_SPAN;
-+    behind[0] = POS[0] - d[0] * SLOPE_SPAN;
-+    behind[2] = POS[2] - d[2] * SLOPE_SPAN;
-+    hA = groundAt(ahead);
-+    hB = groundAt(behind);
-+    if (hA > -1.0e8f && hB > -1.0e8f) {                  /* rise per unit along his way: + uphill */
-+        slope = (hA - hB) / (2.0f * SLOPE_SPAN);
-+        if (slope > SLOPE_MAX)
-+            slope = SLOPE_MAX;
-+        if (slope < -SLOPE_MAX)
-+            slope = -SLOPE_MAX;
-+    }
-+    eye[0] = POS[0] - d[0] * CAM_DIST;
-+    eye[1] = POS[1] + CAM_HEIGHT - slope * CAM_DIST;
-+    eye[2] = POS[2] - d[2] * CAM_DIST;
-+    target[0] = POS[0] + head[0];
-+    target[1] = POS[1] + head[1] + slope * CAM_LOOK;
-+    target[2] = POS[2] + head[2];
-+    camSetRatio(CAM_PULL, CAM_KEEP);
-+    camSetTargetRatio(TARGET_PULL, TARGET_KEEP);
-+    camSetEye(eye, snap ? 0 : 2);
-+    camSetTarget(target, snap ? 1 : 2);
-+}
-+
-diff --git a/src/small_b.c b/src/small_b.c
-index 94cd972..87d25c9 100644
---- a/src/small_b.c
-+++ b/src/small_b.c
-@@ -35,11 +35,12 @@ void exec_GameSystem(void)
- }
- 
- 
-+extern unsigned char *carView;
- int pedCarNotInSubway(void)
- {
-     int *hit;
- 
--    hit = (int *)GetCollision2D(0xC1790CC + 120, 20.0f);
-+    hit = (int *)GetCollision2D((int)carView + 120, 20.0f);                                   /* walking-tour layer */
-     return hit[7] != 21;
- }
- 
-diff --git a/src/touch.c b/src/touch.c
+diff --git a/src/people.c b/src/people.c
 new file mode 100644
-index 0000000..cf4dfea
+index 0000000..c3f4402
 --- /dev/null
-+++ b/src/touch.c
-@@ -0,0 +1,480 @@
++++ b/src/people.c
+@@ -0,0 +1,339 @@
 +/* The driver on foot and the world: set objects (postboxes, signs, crates) fly when he walks into
 +   them, people jump out of his way, customers he bumps storm off, and no customer boards a cab he
 +   left. All of it copies what the game does for the player car (crazy-taxi-decomp,
@@ -2119,35 +2346,14 @@ index 0000000..cf4dfea
 +#include "config/foot.h"
 +#include "config/drive.h"
 +#include "config/world.h"
-+
-+
-+extern int out;
-+extern float jumpY;
-+extern float ped[];
-+extern int yaw;
-+void carsPush(float *p);
-+
-+#define POS (&ped[1])
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
 +
 +float boardRange = 500.0f;                              /* kyakuTaskExec: a customer boards only nearer the cab than this */
-+#define BOARD_RANGE boardRange
 +static int inCar = BOARD_WAIT;
-+
-+#define SETOBJ_GROUPS (*(unsigned char **)0x0C0EDBB8)   /* setObjGroupTbl: 32-byte groups */
-+#define SETOBJ_FIRST (*(int *)0x0C2757F0)
-+#define SETOBJ_END (*(int *)0x0C2757F4)
-+#define COLLI_KINDS ((float *)0x0C0ED440)               /* colliKindTbl: 7 floats a kind, +1 radius, +2 mass */
-+#define CAR_HEADING (*(unsigned short *)(TAXI + 0xF4))  /* the heading the crowd's jumps are turned by */
-+
-+#define JUMP_CLIPS ((Motion **)0x0C0D61AC)              /* the dodge clips; even: to one side (0xC000), odd: the other */
-+#define JUMP_DIST ((float *)0x0C12FF24)
-+#define SCREAMS ((int *)0x0C12FF7C)
-+
 +float focus[3] = { 0.0f, 0.0f, 0.0f };                 /* where set objects open around: him on foot, else the car */
-+static float last[3] = { 0.0f, 0.0f, 0.0f };
-+
 +static unsigned int crowdCar[0x1A0 / 4] = { 0 };      /* the stand-in car, 0x1A0 bytes */
-+#define CROWD_CAR ((unsigned char *)crowdCar)
 +/* Car_Data as the crowd and the passengers read it (crowdSpawn, crowdTask, pedUpdate, the ground-kind helpers
 +   pedGetSubwayFlag/pedCarNotInSubway: passers-by spawn ahead of and stay around him; PutCourse and PutCourse_CheckPiece: the
 +   Arcade city draws the land listed for the car's nearest course point, +0x60, around the parked cab, the void around him; a
@@ -2156,8 +2362,23 @@ index 0000000..cf4dfea
 +   the car itself, the parked cab: sprinting into people sent them there). The layer's C reads it through this: the stand-in
 +   on foot, else the car. */
 +unsigned char *carView = TAXI;
-+#define DRV_PASSENGER (*(unsigned char **)0x0C2AD1D8)    /* the customer in the cab (TaxiDriver + 0x1D8) */
 +static float walkSpeed = 0.0f;                          /* his speed last frame: the drop-off waits for him to stop */
++
++#define BOARD_RANGE boardRange
++#define SETOBJ_GROUPS (*(unsigned char **)0x0C0EDBB8)   /* setObjGroupTbl: 32-byte groups */
++#define SETOBJ_FIRST (*(int *)0x0C2757F0)
++#define SETOBJ_END (*(int *)0x0C2757F4)
++#define COLLI_KINDS ((float *)0x0C0ED440)               /* colliKindTbl: 7 floats a kind, +1 radius, +2 mass */
++#define CAR_HEADING (*(unsigned short *)(TAXI + 0xF4))  /* the heading the crowd's jumps are turned by */
++#define JUMP_CLIPS ((Motion **)0x0C0D61AC)              /* the dodge clips; even: to one side (0xC000), odd: the other */
++#define JUMP_DIST ((float *)0x0C12FF24)
++#define SCREAMS ((int *)0x0C12FF7C)
++#define CROWD_CAR ((unsigned char *)crowdCar)
++#define DRV_PASSENGER (*(unsigned char **)0x0C2AD1D8)    /* the customer in the cab (TaxiDriver + 0x1D8) */
++#define CAR_SIZE 0x19C                                  /* up to the yaw rate, +0x198, the drop-off reads */
++#define COURSE_LINE (*(void **)0x0C2A1B28)               /* courseLineTbl: 12-byte points */
++#define COURSE_LINE_COUNT (*(int *)0x0C2A1B2C)
++float getNearLineIndex(int, void *, int, int *, float *);   /* mode 0: search every point */
 +
 +/* The customer task riding (phase 2), or 0. */
 +unsigned char *ridingTask(void)
@@ -2170,138 +2391,6 @@ index 0000000..cf4dfea
 +        if (e == p - 0x1C)
 +            return *(unsigned int *)(e + 0x0C) == CUSTOMER_TASK && *(int *)(e + 0x174) == 2 ? e : 0;
 +    return 0;
-+}
-+#define CAR_SIZE 0x19C                                  /* up to the yaw rate, +0x198, the drop-off reads */
-+float getNearLineIndex(int, void *, int, int *, float *);   /* mode 0: search every point */
-+#define COURSE_LINE (*(void **)0x0C2A1B28)               /* courseLineTbl: 12-byte points */
-+#define COURSE_LINE_COUNT (*(int *)0x0C2A1B2C)
-+
-+
-+/* Passers-by hit by a car fly, as set objects do (SetObjFly: a velocity, gravity, bounces): a car
-+   pushing a standing person out of its box (carsPush, to its nearest side) launches them along the
-+   push, harder the deeper it got in one frame (about the car's speed); a slow nudge just moves them.
-+   Cleared each run. */
-+#define FLY 5                                           /* floats a flyer */
-+static float flyers[FLYER_MAX * FLY] = { 0 };          /* FLYER_MAX x { person, vx, vy, vz, ground y } */
-+#define FLYERS flyers
-+
-+/* Customers (a tagPASSENGER at their task + 0x1C, position at +4) fly the same way, moved before
-+   their task runs (touchBefore): it draws them where they are. FLYER_MAX x { task, vx, vy, vz }. */
-+static float custFlyers[FLYER_MAX * 4] = { 0 };
-+
-+void flyersReset(void)
-+{
-+    int i;
-+
-+    for (i = 0; i < FLYER_MAX * FLY; i++)
-+        ((int *)FLYERS)[i] = 0;
-+    for (i = 0; i < FLYER_MAX * 4; i++)
-+        ((int *)custFlyers)[i] = 0;
-+}
-+
-+/* Each flying customer: still a customer task in the list (else dropped), moved, falling, bouncing
-+   until settled; then they wait where they landed. */
-+static void custFly(void)
-+{
-+    int i;
-+
-+    for (i = 0; i < FLYER_MAX; i++) {
-+        float *f = &custFlyers[i * 4], *at, *g;
-+        unsigned char *t = ((unsigned char **)f)[0], *e;
-+
-+        if (!t)
-+            continue;
-+        for (e = EVENT_HEAD; e && e != t; e = *(unsigned char **)(e + 0x08))
-+            ;
-+        if (!e || *(unsigned int *)(e + 0x0C) != CUSTOMER_TASK) {
-+            ((int *)f)[0] = 0;
-+            continue;
-+        }
-+        at = (float *)(t + 0x1C + 4);
-+        at[0] += f[1];
-+        at[1] += f[2];
-+        at[2] += f[3];
-+        f[2] -= FLY_GRAVITY;
-+        g = getCollision2D(at, 16.5f);
-+        if (((int *)g)[7] == -1) {                      /* off the ground: dropped where it is */
-+            ((int *)f)[0] = 0;
-+            continue;
-+        }
-+        if (at[1] <= g[1] && f[2] < 0.0f) {
-+            at[1] = g[1];
-+            f[1] *= FLY_SKID;
-+            f[3] *= FLY_SKID;
-+            f[2] = -f[2] * FLY_BOUNCE;
-+            if (f[2] < FLY_SETTLE)
-+                ((int *)f)[0] = 0;
-+        }
-+    }
-+}
-+
-+static int flying(unsigned char *q)
-+{
-+    int i;
-+
-+    for (i = 0; i < FLYER_MAX; i++)
-+        if (((unsigned char **)FLYERS)[i * FLY] == q)
-+            return 1;
-+    return 0;
-+}
-+
-+static void launch(unsigned char *q, float dx, float dz, float d)
-+{
-+    float *f = 0;
-+    int i;
-+
-+    for (i = 0; i < FLYER_MAX; i++)
-+        if (((int *)FLYERS)[i * FLY] == 0) {
-+            f = &FLYERS[i * FLY];
-+            break;
-+        }
-+    if (!f)
-+        return;
-+    ((unsigned char **)f)[0] = q;
-+    f[1] = dx / d * d * FLY_PUSH;                          /* along the push, at about the car's speed */
-+    f[2] = d * FLY_UP + FLY_LIFT;                          /* and up */
-+    f[3] = dz / d * d * FLY_PUSH;
-+    f[4] = ((float *)(q + 0x0C))[1];                   /* the ground they stood on: the tilt's zero (a lookup
-+                                                           in flight can find a ledge at their own height) */
-+}
-+
-+/* Each flyer: moved by its velocity, falling, bouncing off the ground until it has settled. */
-+static void fly(void)
-+{
-+    int i;
-+
-+    for (i = 0; i < FLYER_MAX; i++) {
-+        float *f = &FLYERS[i * FLY], *at, *g;
-+        unsigned char *q = ((unsigned char **)f)[0];
-+
-+        if (!q)
-+            continue;
-+        if (*(int *)(q + 0x50) != 1) {                  /* gone or running: no longer ours */
-+            ((int *)f)[0] = 0;
-+            continue;
-+        }
-+        at = (float *)(q + 0x0C);
-+        at[0] += f[1];
-+        at[1] += f[2];
-+        at[2] += f[3];
-+        f[2] -= FLY_GRAVITY;
-+        g = getCollision2D(at, 16.5f);
-+        if (((int *)g)[7] == -1) {                      /* off the ground: dropped where it is */
-+            ((int *)f)[0] = 0;
-+            continue;
-+        }
-+        if (at[1] <= g[1] && f[2] < 0.0f) {
-+            at[1] = g[1];
-+            f[1] *= FLY_SKID;
-+            f[3] *= FLY_SKID;
-+            f[2] = -f[2] * FLY_BOUNCE;
-+            if (f[2] < FLY_SETTLE)                          /* settled: standing again */
-+                ((int *)f)[0] = 0;
-+        }
-+    }
 +}
 +
 +/* pedDraw's humanDraw (one pool word, 0x0C0502FC; people within 300 of the camera, farther ones are
@@ -2371,7 +2460,6 @@ index 0000000..cf4dfea
 +        }
 +    }
 +}
-+
 +
 +/* Before the executors (modTraffic): on foot, no boarding, and set objects and passers-by around
 +   him. The crowd reads its car from CROWD_CAR: the car itself, or on foot one where he stands,
@@ -2491,7 +2579,6 @@ index 0000000..cf4dfea
 +/* Waiting customers he walks into give up and storm off: the game's own way out of waiting
 +   (psgRoadCheck's state 6: walk away, or run with the cab near; psgEnterState6). */
 +void psgSetState(void *, int, int, int);
-+
 +static void annoy(float speed)
 +{
 +    unsigned char *e;
@@ -2590,13 +2677,30 @@ index 0000000..cf4dfea
 +    dodge(v, speed);
 +    annoy(speed);
 +}
-+
-diff --git a/src/traffic.c b/src/traffic.c
+diff --git a/src/small_b.c b/src/small_b.c
+index 94cd972..87d25c9 100644
+--- a/src/small_b.c
++++ b/src/small_b.c
+@@ -35,11 +35,12 @@ void exec_GameSystem(void)
+ }
+ 
+ 
++extern unsigned char *carView;
+ int pedCarNotInSubway(void)
+ {
+     int *hit;
+ 
+-    hit = (int *)GetCollision2D(0xC1790CC + 120, 20.0f);
++    hit = (int *)GetCollision2D((int)carView + 120, 20.0f);                                   /* walking-tour layer */
+     return hit[7] != 21;
+ }
+ 
+diff --git a/src/take.c b/src/take.c
 new file mode 100644
-index 0000000..0630de5
+index 0000000..d04f2b3
 --- /dev/null
-+++ b/src/traffic.c
-@@ -0,0 +1,734 @@
++++ b/src/take.c
+@@ -0,0 +1,435 @@
 +/* Traffic for the driver on foot: cars stop them, Y takes one over, X hails a taxi.
 +
 +   The game has one drivable car, the player's. Taking a traffic car over gives the player's car
@@ -2609,193 +2713,31 @@ index 0000000..0630de5
 +#include "config/foot.h"
 +#include "config/drive.h"
 +#include "config/world.h"
++#include "config/debug.h"
 +#include "config/tram.h"
-+
-+
-+extern int out;
-+extern float ped[];
-+extern int yaw;
-+void stepIn(void);
-+
-+#define POS (&ped[1])
-+#define CAB 14                                          /* the parked taxi's type */
++#include "config/train.h"
++#include "walking.h"
 +
 +int carGone = 0;                                        /* the player car was left behind and is gone */
-+int carCount = 0;                                       /* this frame's cars, kept before entryCarPut empties the list */
-+int look = -1;                                          /* the player car's look: -1 your cab, else a type */
-+static void **ownModels = 0;
-+static float *ownWheels = 0;                            /* the cab's wheel positions (init_CarMain's table) */
 +static float wheels[24] = { 0.0f };                     /* a taken car's, for drawing only */
-+#define SEATS ((float *)0x0C0D51E8)                     /* Drv_Put's seat per driver (x, y, z in the car), copied every frame */
-+static float *seat = 0, seatZ;                          /* the entry a taken car moved, and its own z */
-+float restH = REST_HEIGHT;                       /* the player car's height above the ground at rest (carRestSample) */
-+static int lookColour = -1;                             /* a taken car's colour (CAR_COLOUR), -1 none */
-+static int hailFresh = 0;                               /* hailed this frame: not on the car list until its executor runs */
-+static unsigned char *hailed = 0;                      /* the cab carHail parked, kept until taken */
-+static void keepHailed(void);
-+static void propsTidy(void);
-+/* The props a take-over parked (the car left behind, as a parked car of its type): each is ended once he is FAR from it, and the
-+   oldest when there is no slot left. The game ends one itself once it is off screen; a slot is only ours while its record is still
-+   a live parked car of that type at that place (the game reuses the records). */
-+#define PROPS 8
-+static unsigned char *prop[PROPS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
++int lookColour = -1;                                    /* a taken car's colour (CAR_COLOUR), -1 none */
++unsigned char *prop[PROPS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 +static int propType[PROPS] = { 0, 0, 0, 0, 0, 0, 0, 0 };
 +static float propAt[PROPS][3] = { { 0.0f, 0.0f, 0.0f } };
-+static int propNext = 0;                                /* the slot the next one takes: the oldest */
-+void touchBefore(void);
-+void carDrop(void);
-+void endCar(unsigned char *c);
 +static void *lookBody = 0;                              /* a taken car's body (carTbl +0x00) */
 +static unsigned char *lookEntry = 0;                    /* its carTbl entry: the wheel models and their axles */
 +static float spin = 0.0f;                               /* its wheels' turn (putCarModel's +0xB8) */
-+void nlRotateRX(float);
 +static int noBody[8] = { 2, 2, 0, 0, 0, 0, 0, 0 };     /* a model that draws nothing: type 2 (neither mesh kind
 +                                                           objPut draws), flag 2 (no light set-up) */
-+void carsAroundYou(void);
-+void tramBoard(unsigned char *t);
-+void tramPlace(void);
-+int tramRiding(void);
-+int tramHolds(void);
-+static void takenBody(void);
-+static void camFit(int t);
 +/* The player car's model set (TAXI + 0x74): 4 wheels, then the body and its variants. putPlayerCarByView reads up to index
 +   13, not 7: seen head-on (the camera's yaw about 180 degrees from the car's) it takes the wheels from 9 to 12 and the body
 +   from 13. With 8 entries those reads ran past the array into whatever the linker put after it, and a stray pointer
 +   drawn as a model hung the game. */
 +static void *models[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 +
-+/* A new run (init_CarMain sets the player car up afresh): nothing taken, nothing gone. */
-+void carsReset(void)
-+{
-+    int i;
-+
-+    for (i = 0; i < PROPS; i++)                         /* the run's events are gone */
-+        prop[i] = 0;
-+    propNext = 0;
-+    look = -1;
-+    carGone = 0;
-+    carCount = 0;
-+    ownModels = 0;
-+    ownWheels = 0;
-+    lookColour = -1;
-+    hailed = 0;
-+    if (seat)                                           /* the table outlives a run too */
-+        *seat = seatZ;
-+    seat = 0;
-+    camFit(-1);                                         /* the literals outlive a run: the cab's again */
-+}
-+
-+
-+/* Stepping out: the car's height above the ground at the door, when it is at rest. A car taken over
-+   is put at that height above the traffic car's place (on the ground), so it does not drop onto its
-+   springs. */
-+void carRestSample(float ground)
-+{
-+    float v[3] = { 0.0f, 0.0f, 0.0f }, h = TAXI_POS[1] - ground;
-+
-+    if (look == TRAM_TYPE)                              /* a tram's height above its rail is not a car's rest height */
-+        return;
-+
-+    if (vecDistance((float *)(TAXI + 0xFC), v) < 0.3f && h > 0.5f && h < 10.0f)
-+        restH = h;
-+}
-+
-+/* A car type's box (half-width, height, front, back): the cable cars have none of their own. */
-+static float cableBox[4] = { CABLE_HALF_WIDTH, CABLE_HEIGHT, CABLE_HALF_LENGTH, -CABLE_HALF_LENGTH };
-+static float *boxOf(int t)
-+{
-+    return t == TRAM_TYPE ? cableBox : &CAR_BOXES[t * 4];
-+}
-+
-+/* How far the driver's door is from the player car's centre line: the cab's, or outside a
-+   taken car's box. */
-+float carDoorSide(void)
-+{
-+    return look < 0 ? CAB_DOOR_SIDE : boxOf(look)[0] + BODY;
-+}
-+
-+/* On foot, in the road: entryCarPut has just rebuilt the course occupancy grid from the cars;
-+   your point on the course of every car near you is added, so cars coming along it stop for you
-+   as for a car (and, stopped near the player, honk: pcarDrive). */
-+static void standInTheRoad(void)
-+{
-+    int done[8];
-+    int n = 0, i, j, course, point;
-+
-+    for (i = 0; i < carCount && n < 8; i++) {
-+        unsigned char *c = CAR_LIST[i];
-+
-+        if (vecDistance(POS, CAR_POS(c)) > ROAD_NEAR)
-+            continue;
-+        course = CAR_COURSE(c);
-+        for (j = 0; j < n && done[j] != course; j++)
-+            ;
-+        if (j < n)
-+            continue;
-+        done[n++] = course;
-+        point = CAR_POINT(c);
-+        if (getNearCoursePoint(0, course, &point, POS) < ROAD_WIDTH)
-+            courseStatusEntry(course, point);
-+    }
-+}
-+
-+/* A flipped traffic car (on its side or roof: carBalanceRoll's flag and body roll) far from you goes: it would block its
-+   road for good, and the cars behind it jam and honk. The list is closed up around it. */
-+static void flippedGone(void)
-+{
-+    float *me = out ? POS : TAXI_POS;
-+    int i, j, t;
-+
-+    for (i = 0; i < carCount; i++) {
-+        unsigned char *c = CAR_LIST[i];
-+
-+        t = CAR_TYPE(c);
-+        if (t < 0 || t > CAB || c == hailed)
-+            continue;
-+        if (!CAR_FLIPPED(c))
-+            continue;
-+        if (vecDistance(me, CAR_POS(c)) <= FLIP_GONE)
-+            continue;
-+        endCar(c);
-+        for (j = i; j + 1 < carCount; j++)
-+            CAR_LIST[j] = CAR_LIST[j + 1];
-+        carCount--;
-+        i--;
-+    }
-+}
-+
-+/* entryCarPut's call in the driving frame: the list is complete here, and empty after it. On foot,
-+   the point traffic is placed around (playerEV, rebuilt from the player car at the end of
-+   trafficControl) becomes yours before trafficControl reads it. */
-+void modCarsPut(int mode)
-+{
-+    carCount = CAR_COUNT;
-+    entryCarPut(mode);
-+    flippedGone();
-+    propsTidy();
-+    if (tramHolds())
-+        tramPlace();                                    /* on its rail, whatever the physics did */
-+    if (mode && look >= 0 && !carGone)
-+        takenBody();
-+    if (out) {                                          /* trafficControl, next: cars come around you */
-+        carsAroundYou();
-+        standInTheRoad();
-+    }
-+}
-+
-+/* gameStateDrive's trafficControl call: on foot, the point traffic lives around is the walker's
-+   again as soon as trafficControl has rebuilt it ahead of the player car. nlExecuteEvent runs next,
-+   and its executors (calcCheck) remove every car farther than CarControlArea + 30 from that point:
-+   away from the car left behind, that was every car that had just come around you. */
-+void modTraffic(int mode)
-+{
-+    touchBefore();
-+    trafficControl(mode);
-+    if (out)
-+        carsAroundYou();
-+    if (hailed)
-+        keepHailed();
-+}
++#define SEATS ((float *)0x0C0D51E8)                     /* Drv_Put's seat per driver (x, y, z in the car), copied every frame */
++void nlRotateRX(float);
++void tramBoard(unsigned char *t);
 +
 +/* A taken car's wheels, as putCarModel draws a traffic car's: each axle's model (+0x58, +0x60, +0x68) at its centre (+0x70, +0x7C,
 +   +0x88) and its partner (+0x5C, +0x64, +0x6C) on the other side, turned as it rolls, from the body's origin without the body's
@@ -2831,7 +2773,7 @@ index 0000000..0630de5
 +/* A taken car's body, where putPlayerCar would put it (its place, heading, tilt and body roll, 1.2
 +   down), drawn after the traffic: the player car is drawn in a lighting state that ignores the
 +   fade colour, so a traffic car's colour (putCarModel's SetFadeColorBaseMulti) only shows here. */
-+static void takenBody(void)
++void takenBody(void)
 +{
 +    mtxPush(0);
 +    mtxSetTranslate(TAXI_POS);
@@ -2849,14 +2791,6 @@ index 0000000..0630de5
 +    mtxPop(1);
 +    takenWheels();
 +    mtxPop(1);
-+}
-+
-+/* The point traffic lives around becomes the walker's. */
-+void carsAroundYou(void)
-+{
-+    PLAYER_EV_AT[0] = POS[0];
-+    PLAYER_EV_AT[1] = POS[1];
-+    PLAYER_EV_AT[2] = POS[2];
 +}
 +
 +/* exec_CarMain's call for DRIVER 4 and up: the player car is drawn unless it is gone. */
@@ -2900,55 +2834,11 @@ index 0000000..0630de5
 +    }
 +}
 +
-+/* A traffic car ends, as its own executor would. */
-+void endCar(unsigned char *c)
-+{
-+    if (CAR_TYPE(c) == 11)                              /* a truck: its trailer (the next event) ends with it, as pcarEnd has it */
-+        *(int *)(*(unsigned char **)(c + 0x08) + 0x84) &= ~1;
-+    killColliObj(c + 0x14);
-+    nlCloseEvent(c);
-+    CAR_ENTRY_NUM--;
-+}
-+
 +/* Every frame on foot: a taken car left far behind goes (your own cab stays). */
 +void carLeftBehind(void)
 +{
 +    if (look >= 0 && vecDistance(POS, TAXI_POS) > FAR)
 +        carDrop();
-+}
-+
-+/* A point in a car's own axes (front is +z), and back. A turn by yaw is nlRotateAY's:
-+   x' = x cos + z sin, z' = z cos - x sin. */
-+static void toCar(float *at, int yaw, float *p, float *local)
-+{
-+    float s = nlSin(yaw), c = nlCos(yaw), dx = p[0] - at[0], dz = p[2] - at[2];
-+
-+    local[0] = dx * c - dz * s;
-+    local[1] = p[1] - at[1];
-+    local[2] = dz * c + dx * s;
-+}
-+
-+void fromCar(float *at, int yaw, float *local, float *p)
-+{
-+    float s = nlSin(yaw), c = nlCos(yaw), x = local[0], z = local[2];
-+
-+    p[0] = at[0] + x * c + z * s;
-+    p[1] = at[1] + local[1];
-+    p[2] = at[2] + z * c - x * s;
-+}
-+
-+
-+/* Whether car c's event is still on the event list. The list carCount counts is taken in
-+   modCarsPut, before nlExecuteEvent: a car whose executor ended it there (pcarEnd) is still on
-+   it when modFrame runs, and closing it again (endCar) freed its block twice. */
-+static int carLive(unsigned char *c)
-+{
-+    unsigned char *e;
-+
-+    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08))
-+        if (e == c)
-+            return 1;
-+    return 0;
 +}
 +
 +/* The car the driver stands next to, or 0. */
@@ -2964,17 +2854,19 @@ index 0000000..0630de5
 +        if (!carLive(c))
 +            continue;
 +        t = CAR_TYPE(c);
-+        if (t < 0 || (t > LAST_TYPE && t != CAB && t != TRAM_TYPE))
++        if (t < 0 || (t > LAST_TYPE && t != CAB && t != TRAM_TYPE && !trainLead(t)))
 +            continue;
 +        if (CAR_PITCH(c) > TILTED || CAR_PITCH(c) < -TILTED || CAR_ROLL(c) > TILTED || CAR_ROLL(c) < -TILTED)
 +            continue;                                   /* on its side or roof: not one to get into */
++        if (t != TRAM_TYPE && !trainLead(t) && CAR_MOVE(c)[0] * CAR_MOVE(c)[0] + CAR_MOVE(c)[2] * CAR_MOVE(c)[2] > TAKE_SPEED * TAKE_SPEED)
++            continue;                                   /* nor one going too fast (a cable car is slow, and on its rail, as a train is) */
 +        d = vecDistance(POS, CAR_POS(c));
 +        if (d >= bestD)
 +            continue;
 +        b = boxOf(t);
 +        toCar(CAR_POS(c), CAR_YAW(c), POS, l);
-+        reach = t == TRAM_TYPE ? TRAM_REACH : TAKE_REACH;
-+        if (t == TRAM_TYPE ? (l[0] > -(b[0] + reach) && l[0] < b[0] + reach && l[2] < b[2] + reach && l[2] > b[3] - reach)
++        reach = t == TRAM_TYPE ? TRAM_REACH : trainLead(t) ? TRAIN_REACH : TAKE_REACH;
++        if (t == TRAM_TYPE || trainLead(t) ? (l[0] > -(b[0] + reach) && l[0] < b[0] + reach && l[2] < b[2] + reach && l[2] > b[3] - reach)
 +                           : ((l[0] - b[0] - BODY) * (l[0] - b[0] - BODY) + l[2] * l[2] < DOOR_REACH * DOOR_REACH)) {
 +            /* a car at its door only, where he steps out of his own (carDoorSide): from the front it crashed the game */
 +            best = c;
@@ -3019,7 +2911,7 @@ index 0000000..0630de5
 +        wheels[i * 3] = 0.0f;
 +        wheels[i * 3 + 2] = *(float *)(e + (ownWheels[i * 3 + 2] > 0.0f ? 0x78 : 0x84));
 +    }
-+    if (t == TRAM_TYPE) {                               /* the driver is hidden in it (modDriverDraw) */
++    if (t == TRAM_TYPE || trainLead(t)) {               /* the driver is hidden in it (modDriverDraw) */
 +        lookColour = -1;
 +        look = t;
 +        camFit(t);
@@ -3061,10 +2953,88 @@ index 0000000..0630de5
 +    }
 +}
 +
-+/* The player car to car c's place, heading and tilt, at rest (the game's own recovery zeroes the same speeds). */
-+static void moveTo(unsigned char *c)
++/* Whether box a (half-width, height, front, back: at `at`, heading yaw) and box b touch, TAKE_CLEAR apart or closer: a
++   corner or the middle of one inside the other, on the ground plane. */
++static int cornersIn(float *at, int yaw, float *a, float *bAt, int bYaw, float *b)
 +{
-+    float *at = CAR_POS(c), *g;
++    float l[3], p[3], q[3];
++    int i;
++
++    for (i = 0; i < 5; i++) {
++        l[0] = i == 4 ? 0.0f : (i & 1) ? a[0] : -a[0];
++        l[1] = 0.0f;
++        l[2] = i == 4 ? 0.0f : (i & 2) ? a[2] : a[3];
++        fromCar(at, yaw, l, p);
++        toCar(bAt, bYaw, p, q);
++        if (q[0] > -(b[0] + TAKE_CLEAR) && q[0] < b[0] + TAKE_CLEAR && q[2] < b[2] + TAKE_CLEAR && q[2] > b[3] - TAKE_CLEAR)
++            return 1;
++    }
++    return 0;
++}
++
++static int boxesTouch(float *at, int yaw, float *a, float *bAt, int bYaw, float *b)
++{
++    return cornersIn(at, yaw, a, bAt, bYaw, b) || cornersIn(bAt, bYaw, b, at, yaw, a);
++}
++
++/* The vehicle a body (box, at `at`, heading yaw) would touch there: one of the traffic and the parked ones (not `skip`), or
++   the player car where it stands (TAXI itself is returned). 0: the place is free. */
++unsigned char *bodyAt(float *at, int yaw, float *box, unsigned char *skip)
++{
++    int i, t;
++
++    for (i = 0; i < carCount; i++) {
++        unsigned char *c = CAR_LIST[i];
++
++        if (c == skip || !carLive(c))
++            continue;
++        t = CAR_TYPE(c);
++        if (t < 0 || t > TRAM_TYPE || vecDistance(at, CAR_POS(c)) > 200.0f)
++            continue;
++        if (boxesTouch(at, yaw, box, CAR_POS(c), CAR_YAW(c), boxOf(t)))
++            return c;
++    }
++    if (skip != TAXI && !carGone && boxesTouch(at, yaw, box, TAXI_POS, TAXI_YAW, boxOf(look < 0 ? CAB : look)))
++        return TAXI;
++    return 0;
++}
++
++/* Taking car c: every car that touches it goes, as a car out of the way does (two traffic cars may stand touching; the
++   player car put where one of them was met the other as a crash, and was thrown). Not the ones on rails. Returns 0 if the
++   player car, about to be left parked where it stands, touches it too: then it is not kept either. */
++static int clearAround(unsigned char *c)
++{
++    float box[4], *a = boxOf(CAB), *b = boxOf(CAR_TYPE(c));
++    int i, j, t;
++
++    for (i = 0; i < 3; i++)
++        box[i] = a[i] > b[i] ? a[i] : b[i];
++    box[3] = a[3] < b[3] ? a[3] : b[3];
++    for (i = 0; i < carCount; i++) {
++        unsigned char *o = CAR_LIST[i];
++
++        if (o == c || !carLive(o))
++            continue;
++        t = CAR_TYPE(o);
++        if (t < 0 || t > CAB || vecDistance(CAR_POS(c), CAR_POS(o)) > 200.0f)
++            continue;
++        if (!boxesTouch(CAR_POS(c), CAR_YAW(c), box, CAR_POS(o), CAR_YAW(o), boxOf(t)))
++            continue;
++        if (o == hailed)
++            hailed = 0;
++        endCar(o);
++        for (j = i; j + 1 < carCount; j++)
++            CAR_LIST[j] = CAR_LIST[j + 1];
++        carCount--;
++        i--;
++    }
++    return carGone || !boxesTouch(CAR_POS(c), CAR_YAW(c), box, TAXI_POS, TAXI_YAW, boxOf(look < 0 ? CAB : look));
++}
++
++/* The player car to car c's place, heading and tilt, at rest (the game's own recovery zeroes the same speeds). */
++static void moveTo(unsigned char *c, float *at)
++{
++    float *g;
 +    int i;
 +
 +    for (i = 0; i < 3; i++) {
@@ -3122,7 +3092,7 @@ index 0000000..0630de5
 +}
 +
 +/* Every frame: the props he has left FAR behind go. */
-+static void propsTidy(void)
++void propsTidy(void)
 +{
 +    float *me = out ? POS : TAXI_POS;
 +    int i;
@@ -3132,212 +3102,141 @@ index 0000000..0630de5
 +            propEnd(i);
 +}
 +
-+
 +/* Y beside a traffic car: leave the player car as a parked prop, take the traffic car's look and
 +   place, and end the traffic car as its own executor would. Returns 1 if taken. */
 +int carTakeOver(void)
 +{
 +    unsigned char *c = carBeside();
++    float at[3];
++    int i, keep;
 +
 +    if (!c)
 +        return 0;
++    keep = CAR_TYPE(c) == TRAM_TYPE || trainLead(CAR_TYPE(c)) || clearAround(c);
 +    if (carGone) {
 +        setColliObj(TAXI, 0);                           /* as init_CarMain registers it */
 +        carGone = 0;
-+    } else if (look != TRAM_TYPE)                       /* a tram left behind just goes (no prop of its type) */
++    } else if (look != TRAM_TYPE && !trainLead(look) && keep)   /* a tram or train left behind just goes (no prop of its type) */
 +        propKeep((unsigned char *)parkingCarInit(look < 0 ? CAB : look, 0, 0, TAXI_POS, (int)TAXI_YAW - 0x10000), look < 0 ? CAB : look);
++    for (i = 0; i < 3; i++)
++        at[i] = CAR_POS(c)[i];
 +    lookLike(CAR_TYPE(c), CAR_COLOUR(c));
-+    moveTo(c);
++    moveTo(c, at);
 +    if (CAR_TYPE(c) == TRAM_TYPE)
 +        tramBoard(c);                                   /* from here the rail moves it (tram.c) */
 +    if (c == hailed)
 +        hailed = 0;
-+    endCar(c);
++    if (trainLead(CAR_TYPE(c))) {                       /* a train stays the game's (train.c): the player car */
++        trainBoard(c);                                  /* goes, and copies its place */
++        carDrop();
++        trainPlace();
++    } else
++        endCar(c);
 +    carCount = 0;                                       /* the list holds a closed car now */
 +    stepIn();
 +    return 1;
 +}
+diff --git a/src/train.c b/src/train.c
+new file mode 100644
+index 0000000..d60caf0
+--- /dev/null
++++ b/src/train.c
+@@ -0,0 +1,88 @@
++/* Crazy Taxi Walking Tour. Driving a train. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "config/train.h"
++#include "walking.h"
 +
++/* Driving a train (the Original city's, a lead car of type 16 or 19): Y beside one boards it. The train is the
++   game's own: its lead car runs on trainCarExec (its physics, its steering along its course, its sounds) and its
++   carriages follow it (trainExec). Only its gas and brake are ours, from R and L, in place of the speeds
++   trainCarDrive takes from the stations and signals. The player car is gone while you ride (not drawn, no
++   collision: the train would hit it) and copies the lead car's place, so the camera, the gear box and the dive
++   out read the train. Stepping out leaves the train to the game. */
++static unsigned char *lead = 0;                         /* the lead car you drive, or 0 */
 +
-+
-+/* The chase camera's eye (camUpdate, mode 0) sits 15 up and 60 behind the car's centre for every
-+   car: right for the cab (box back -30, 11 high), inside a bus's view (back -44, 45 high). Its two
-+   literals, in both camera branches, move with the car's box: as far above its top and behind its
-+   back as for the cab. */
-+float camEyeUp = 15.0f, camEyeBack = -60.0f, camAimUp = 5.0f, camAimAhead = 17.0f;   /* the layer's camUpdate reads these */
-+#define EYE_UP_A    camEyeUp
-+#define EYE_BACK_A  camEyeBack
-+#define CAB_HIGH    11.0f
-+#define CAB_BACK    -30.0f
-+#define AIM_UP      camAimUp                        /* the target: 5 up and 17 ahead of the car (into */
-+#define AIM_AHEAD   camAimAhead                     /* camSetTarget's goal, 0x0C179914), both branches */
-+#define CAB_FRONT   23.5f
-+
-+static float aimUpBase = 5.0f;                           /* the target's height camFit chose (camSlope adds to it) */
-+
-+static void camFit(int t)
++/* A type that can be boarded as a train. */
++int trainLead(int t)
 +{
-+    float up = 15.0f, back = -60.0f, aimUp = 5.0f, aimAhead = 17.0f;
-+
-+    if (t >= 0 && t != CAB) {
-+        float high = boxOf(t)[1], over = high - BIG_HIGH;
-+
-+        if (over > TALL_KNEE)                           /* the bus gets the ice box's: more overcompensated */
-+            over = TALL_KNEE;
-+
-+        up += high - CAB_HIGH;
-+        back += boxOf(t)[3] - CAB_BACK;
-+        if (over > 0.0f) {                              /* tall: rise again by the extra height, step */
-+            up += over;                                 /* back by half, and aim just under the eye and */
-+            back -= over * 0.5f;                        /* past the front: a level view over the roof */
-+            aimUp = up - 10.0f;
-+            aimAhead += boxOf(t)[2] - CAB_FRONT + over * 2.0f;
-+        }
-+    }
-+    if (t == TRAM_TYPE) {                               /* low and far back: the tram's rear shows, not only its roof */
-+        up = TRAM_CAM_UP;
-+        back = TRAM_CAM_BACK;
-+        aimUp = TRAM_AIM_UP;
-+        aimAhead = TRAM_AIM_AHEAD;
-+    }
-+    EYE_UP_A = up;
-+    EYE_BACK_A = back;
-+    aimUpBase = aimUp;
-+    AIM_UP = aimUp;
-+    AIM_AHEAD = aimAhead;
++    return t == TRAIN_LEAD_A || t == TRAIN_LEAD_B;
 +}
 +
-+/* Every driving frame, before the camera: on a steep slope the target rises (uphill) or sinks (downhill)
-+   with it beyond CAM_SLOPE_FROM / CAM_DOWN_FROM (the game's target follows the car's pitch only as far as
-+   the car tilts: a steep street still hid the road ahead). The game's pitch is minus the slope (nose up
-+   is negative). */
-+void camSlope(void)
++/* Whether the lead car is still a live train on the event list (the game reuses the records). */
++static int leadLive(void)
 +{
-+    int up = -(int)*(short *)(TAXI + 0x84);
-+    float extra = 0.0f;
++    unsigned char *e;
 +
-+    if (up > CAM_SLOPE_FROM) {
-+        extra = (float)(up - CAM_SLOPE_FROM) * CAM_SLOPE_GAIN;
-+        if (extra > CAM_SLOPE_MAX)
-+            extra = CAM_SLOPE_MAX;
-+    } else if (-up > CAM_DOWN_FROM) {
-+        extra = -(float)(-up - CAM_DOWN_FROM) * CAM_DOWN_GAIN;
-+        if (extra < -CAM_DOWN_MAX)
-+            extra = -CAM_DOWN_MAX;
-+    }
-+    AIM_UP = aimUpBase + extra;
++    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08))
++        if (e == lead)
++            return trainLead(CAR_TYPE(lead));
++    return 0;
 +}
 +
-+
-+
-+/* The hail's end: a parked taxi pulls up in front of the driver, unless one is already near
-+   (HAIL_KEEP): the cab he left (his own look) or the last one hailed. */
-+void carHail(void)
++void trainBoard(unsigned char *t)
 +{
-+    float at[3], eye[3], len;
-+
-+    if (look < 0 && !carGone && vecDistance(POS, TAXI_POS) < HAIL_KEEP)
-+        return;
-+    if (hailed && vecDistance(POS, CAR_POS(hailed)) < HAIL_KEEP)
-+        return;
-+    eye[0] = CAM_EYE[0];                                /* in front = away from the camera, on the ground plane */
-+    eye[1] = POS[1];
-+    eye[2] = CAM_EYE[2];
-+    len = vecDistance(POS, eye);
-+    if (len < 1.0f)                                     /* camera straight above: no direction to go by */
-+        return;
-+    if (hailed) {                                       /* the last one hailed goes: only the new cab stands there */
-+        endCar(hailed);
-+        hailed = 0;
-+        carCount = 0;                                   /* the list holds a closed car now */
-+    }
-+    nlSubVector3op(at, POS, eye);                      /* eye is on his ground plane: at too */
-+    nlScaleVector(at, at, HAIL_DIST / len);
-+    nlAddVector(at, POS);
-+    hailed = parkingCarInit(CAB, 0, 0, at, ((yaw + 0x4000) & 0xFFFF) - 0x10000);
-+    if (hailed) {                                       /* parkingCarExec ends a car with no spawn record */
-+        hailFresh = 1;
-+        CAR_FLAGS(hailed) |= CAR_ON_SCREEN;             /* while off screen: it is not drawn yet */
-+        if (look < 0)                                   /* the cab you left goes, as a far car does */
-+            carDrop();
-+    }
++    lead = t;
 +}
 +
++/* Out of it: the game drives it again. */
++void trainLeave(void)
++{
++    lead = 0;
++}
 +
-+/* After trafficControl, before the executors: the hailed cab stays while it is on this frame's car
-+   list (alive), whether on screen or not, until it is taken. */
-+static void keepHailed(void)
++/* You are sitting in a train. */
++int trainRiding(void)
++{
++    return lead && !out && trainLead(look);
++}
++
++/* trainCarExec's call, right after trainCarDrive: the train you drive takes its gas and brake from R and L
++   (trainCarDrive's own: gas up to twice +0xD0, brake +0xD0 at a stop). Its steering stays the game's. */
++void modTrainDrive(unsigned char *c)
++{
++    float base;
++
++    if (c != lead || !trainRiding())
++        return;
++    base = *(float *)(c + 0xD0);
++    *(float *)(c + 0xC4) = 2.0f * base * TRAIN_GAS * (PAD_R / 255.0f);
++    *(float *)(c + 0xC8) = base * TRAIN_BRAKE * (PAD_L / 255.0f);
++}
++
++/* The player car where the lead car is: its place, heading, tilt, velocity and speed. */
++void trainPlace(void)
 +{
 +    int i;
 +
-+    for (i = 0; i < carCount && CAR_LIST[i] != hailed; i++)
-+        ;
-+    if (hailFresh || i < carCount)
-+        CAR_FLAGS(hailed) |= CAR_ON_SCREEN;
-+    else
-+        hailed = 0;
-+    hailFresh = 0;
-+}
-+
-+/* Pushes a point on foot out of a car's box (half-width, height, front, back; front is +z). */
-+static void pushOut(float *p, float *at, int yaw, float hw, float height, float front, float back)
-+{
-+    float l[3], dx, y = p[1];
-+
-+    toCar(at, yaw, p, l);
-+    hw += BODY;
-+    front += BODY;
-+    back -= BODY;
-+    if (l[1] > height || l[0] <= -hw || l[0] >= hw || l[2] >= front || l[2] <= back)
++    if (!lead)
 +        return;
-+    dx = hw - (l[0] < 0.0f ? -l[0] : l[0]);
-+    if (dx <= front - l[2] && dx <= l[2] - back)
-+        l[0] = (l[0] < 0.0f ? -hw : hw);                /* out of the nearest side */
-+    else if (front - l[2] < l[2] - back)
-+        l[2] = front;
-+    else
-+        l[2] = back;
-+    fromCar(at, yaw, l, p);
-+    p[1] = y;
-+}
-+
-+/* Pushes a point on foot out of every car's box: its type's ColliObjBoxSimpleTbl entry, a cable
-+   car's size for type 15, or for trains (types 16-19) their axles' reach plus a margin; and out of
-+   the player car left standing (the cab's box, or the taken car's). */
-+void carsPush(float *p)
-+{
-+    float *b;
-+    int i, t;
-+
-+    for (i = 0; i < carCount; i++) {
-+        unsigned char *c = CAR_LIST[i];
-+
-+        t = CAR_TYPE(c);
-+        if (t < 0 || t > 19 || vecDistance(p, CAR_POS(c)) > NEAR * 2.0f)
-+            continue;
-+        if (t == 15)                                    /* the cable cars: no box of their own */
-+            pushOut(p, CAR_POS(c), CAR_YAW(c), CABLE_HALF_WIDTH, CABLE_HEIGHT, CABLE_HALF_LENGTH, -CABLE_HALF_LENGTH);
-+        else if (t <= CAB) {
-+            b = &CAR_BOXES[t * 4];
-+            pushOut(p, CAR_POS(c), CAR_YAW(c), b[0], b[1], b[2], b[3]);
-+        } else {
-+            float front = *(float *)(CAR_TBL + t * 0xA8 + 0x78) + TRAIN_MARGIN;
-+
-+            pushOut(p, CAR_POS(c), CAR_YAW(c), TRAIN_HALF_WIDTH, TRAIN_HEIGHT, front, -front);
-+        }
++    if (!leadLive()) {                                  /* the game has ended it */
++        lead = 0;
++        return;
 +    }
-+    if (!carGone) {
-+        b = boxOf(look < 0 ? 0 : look);
-+        pushOut(p, TAXI_POS, TAXI_YAW, b[0], b[1], b[2], b[3]);
++    for (i = 0; i < 3; i++) {
++        TAXI_POS[i] = CAR_POS(lead)[i];
++        ((float *)(TAXI + 0x8C))[i] = CAR_POS(lead)[i];
++        ((float *)(TAXI + 0xFC))[i] = ((float *)(lead + 0x98))[i];   /* velocity and its copy (the dive out reads it) */
++        ((float *)(TAXI + 0x108))[i] = ((float *)(lead + 0x98))[i];
 +    }
++    *(unsigned short *)(TAXI + 0x84) = CAR_PITCH(lead);
++    *(unsigned short *)(TAXI + 0x86) = CAR_YAW(lead);
++    *(unsigned short *)(TAXI + 0x88) = CAR_ROLL(lead);
++    *(unsigned short *)(TAXI + 0xF4) = CAR_YAW(lead);
++    *(float *)(TAXI + 0x15C) = *(float *)(lead + 0xCC);   /* its speed along itself */
 +}
 diff --git a/src/tram.c b/src/tram.c
 new file mode 100644
-index 0000000..143fe9e
+index 0000000..7987482
 --- /dev/null
 +++ b/src/tram.c
-@@ -0,0 +1,474 @@
-+/* Riding a tram (a type 15 cable car): Y beside one boards it. The player car takes its look (traffic.c)
+@@ -0,0 +1,552 @@
++/* Riding a tram (a type 15 cable car): Y beside one boards it. The player car takes its look (take.c)
 +   and runs on its rail by our own movement, not the game's physics, so it never leaves the rails.
 +
 +   The rail is a course: CourseTable (0x0C2A6690) -> 12-byte entries, +0x00 the points (x y z each),
@@ -3345,7 +3244,7 @@ index 0000000..143fe9e
 +   R is the gas, L the brake, A puts it in reverse and B in drive (as the taxi's gears). The tram stops
 +   TRAM_END points before either end of its rail.
 +   Stage 1: boarding, riding, stopping at the ends, stepping out (Y; the dive out of a fast one is
-+   mod.c's, from the car's velocity written here). The turntables, the bell and the bumps come next. */
++   walk.c's, from the car's velocity written here). The turntables, the bell and the bumps come next. */
 +#include "game.h"
 +#include "config/drive.h"
 +#include "config/tram.h"
@@ -3516,24 +3415,96 @@ index 0000000..143fe9e
 +
 +static unsigned char *control(void);
 +
-+/* The tram stopped at a table: at the end of its rail (the one that arrives there) or at the start of the
-+   other (the one that leaves from there). Sets the table's two courses and line. */
++static float absf(float v)
++{
++    return v < 0.0f ? -v : v;
++}
++
++/* The tram near a table: at the end of its rail (the one that arrives there: arr 1) or at the start (the one that leaves from
++   there: arr 0). Gives the table's line (the game's: course 289 arrives on line 0, 288 on line 1) and how far the tram's middle
++   is past the table's centre along the rail (the control's own centre, +0x28: the rails run through it, 13 to 83 units from
++   the rail points the stops used to be). 0: not near one. */
++static int tableSpan(int n, int *arr, int *line, float *past)
++{
++    unsigned char *e = control();
++    float *p, *a, *b, *c, dx, dz, len, flat[3], zero[3] = { 0.0f, 0.0f, 0.0f };
++
++    if (!e || n < 4 || (course != 288 && course != 289))
++        return 0;
++    if (idx >= n - 1 - TABLE_NEAR)
++        *arr = 1;
++    else if (idx < TABLE_NEAR)
++        *arr = 0;
++    else
++        return 0;
++    *line = (*arr ? course : 577 - course) == 288 ? 1 : 0;
++    c = (float *)(e + 0x28 + *line * 12);
++    p = railPoints(&n);
++    a = &p[idx * 3];
++    b = &p[idx * 3 + 3];
++    dx = b[0] - a[0];
++    dz = b[2] - a[2];
++    flat[0] = dx;
++    flat[1] = 0.0f;
++    flat[2] = dz;
++    len = vecDistance(flat, zero);
++    if (len < 0.001f)
++        return 0;
++    *past = ((a[0] + dx * share - c[0]) * dx + (a[2] + dz * share - c[2]) * dz) / len;
++    return 1;
++}
++
++/* The tram stopped on a table, all of it: its middle no further from the table's centre than the table's radius less half
++   the tram. Sets the table's two courses and line. */
 +static int onTable(int n)
 +{
-+    int last = n - 1 - TRAM_END;
++    int arr, line;
++    float past;
 +
-+    if (speed != 0.0f || n < 4 || (course != 288 && course != 289))
++    if (speed != 0.0f || !tableSpan(n, &arr, &line, &past) || absf(past) + CABLE_HALF_LENGTH > TABLE_RADIUS)
 +        return 0;
-+    if (idx == last - 1 && share >= 0.999f) {
-+        tblArr = course;
-+        tblDep = 577 - course;
-+    } else if (idx == 0 && share <= 0.001f) {
-+        tblArr = 577 - course;
-+        tblDep = course;
-+    } else
-+        return 0;
-+    tblLine = tblArr == 288 ? 1 : 0;                    /* the game's lines: course 289 is line 0, 288 line 1 */
++    tblArr = arr ? course : 577 - course;
++    tblDep = 577 - tblArr;
++    tblLine = line;
 +    return 1;
++}
++
++/* The tram onto rail c where the table's centre is on it: near its start (the rail that leaves the table) or its end (the one
++   that arrives). The rail's first point is 64 to 83 units short of the centre: put there, the tram stood half off the table. */
++static void railAtCentre(int c, int start)
++{
++    unsigned char *e = control();
++    float *p, *ctr;
++    int n, i, k, last;
++
++    course = c;
++    p = railPoints(&n);
++    last = n - 1 - TRAM_END;
++    idx = start ? 0 : (last > 0 ? last - 1 : 0);
++    share = start ? 0.0f : 1.0f;
++    if (!e)
++        return;
++    ctr = (float *)(e + 0x28 + tblLine * 12);
++    for (k = 0; k < TABLE_NEAR; k++) {
++        float *a, *b, dx, dz, len2, f;
++
++        i = start ? k : last - 1 - k;
++        if (i < 0 || i > n - 2)
++            break;
++        a = &p[i * 3];
++        b = &p[i * 3 + 3];
++        dx = b[0] - a[0];
++        dz = b[2] - a[2];
++        len2 = dx * dx + dz * dz;
++        if (len2 < 0.001f)
++            continue;
++        f = ((ctr[0] - a[0]) * dx + (ctr[2] - a[2]) * dz) / len2;
++        if (f >= 0.0f && f <= 1.0f) {
++            idx = i;
++            share = f;
++            return;
++        }
++    }
 +}
 +
 +/* Gives the table back to the game: waiting for a tram turned to the arriving rail (2), or, turned
@@ -3549,11 +3520,6 @@ index 0000000..143fe9e
 +    }
 +    tbl = 0;
 +    tblW = 0.0f;
-+}
-+
-+static float absf(float v)
-+{
-+    return v < 0.0f ? -v : v;
 +}
 +
 +/* Every frame, stopped on a table (and while turning it): the stick's swirl spins it, the spin carries on
@@ -3586,7 +3552,7 @@ index 0000000..143fe9e
 +        {
 +            float s = nlSin((int)tblA), co = nlCos((int)tblA), dx = TAXI_POS[0] - c[0], dz = TAXI_POS[2] - c[2];
 +
-+            tblOff[0] = dx * co - dz * s;               /* (traffic.c's toCar) */
++            tblOff[0] = dx * co - dz * s;               /* (cars.c's toCar) */
 +            tblOff[1] = dz * co + dx * s;
 +        }
 +    }
@@ -3637,12 +3603,9 @@ index 0000000..143fe9e
 +                if (d < TABLE_LOCK && d > -TABLE_LOCK && absf(tblW) < TABLE_LOCK_SPEED) {
 +                    tblA = (float)h;                    /* lined up: it snaps, and the tram may go */
 +                    *(int *)(e + 0x40 + tblLine * 4) = h;
-+                    if (k == 0) {                       /* out on the leaving rail, forward */
-+                        course = tblDep;
-+                        idx = 0;
-+                        share = 0.0f;
++                    railAtCentre(k == 0 ? tblDep : tblArr, k == 0);    /* on that rail, where the table's centre is */
++                    if (k == 0)                         /* out on the leaving rail, forward */
 +                        gear = 1;
-+                    }
 +                    tbl = 0;
 +                    tblW = 0.0f;
 +                    *(int *)(e + 0x20 + tblLine * 4) = k == 0 ? 0 : 2;
@@ -3807,10 +3770,735 @@ index 0000000..143fe9e
 +        speed = 0.0f;
 +    if (speed > 0.0f && held(p, n))
 +        speed = speed > TRAM_HALT ? speed - TRAM_HALT : 0.0f;
++    {
++        int arr, line;
++        float past, room = TABLE_RADIUS - CABLE_HALF_LENGTH;   /* its middle this far from the centre: its end at the edge */
++
++        if (tableSpan(n, &arr, &line, &past)) {         /* a table's far end is not left: forward where the rail arrives, */
++            if (arr && speed > 0.0f && past + speed > room) {          /* in reverse where it leaves */
++                advance(past < room ? room - past : 0.0f, p, n);
++                speed = 0.0f;
++            } else if (!arr && speed < 0.0f && past + speed < -room) {
++                advance(past > -room ? -room - past : 0.0f, p, n);
++                speed = 0.0f;
++            }
++        }
++    }
 +    advance(speed, p, n);
 +    tableTurn(p, n);
 +    tramPlace();
 +}
+diff --git a/src/view.c b/src/view.c
+new file mode 100644
+index 0000000..3d16fda
+--- /dev/null
++++ b/src/view.c
+@@ -0,0 +1,306 @@
++/* Crazy Taxi Walking Tour. The cameras: the game's own with the mod's part (modCamera), the one that follows him, looking around, and a taken car's fit and slope. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++int lookYaw = 0, lookPitch = 0;                         /* where it points: his heading, and up (+) or down */
++static float head[3] = { 0.0f, HEAD_HEIGHT, 0.0f };
++/* The chase camera's eye (camUpdate, mode 0) sits 15 up and 60 behind the car's centre for every
++   car: right for the cab (box back -30, 11 high), inside a bus's view (back -44, 45 high). Its two
++   literals, in both camera branches, move with the car's box: as far above its top and behind its
++   back as for the cab. */
++float camEyeUp = 15.0f, camEyeBack = -60.0f, camAimUp = 5.0f, camAimAhead = 17.0f;   /* the layer's camUpdate reads these */
++static float aimUpBase = 5.0f;                           /* the target's height camFit chose (camSlope adds to it) */
++
++#define EYE_UP_A    camEyeUp
++#define EYE_BACK_A  camEyeBack
++#define CAB_HIGH    11.0f
++#define CAB_BACK    -30.0f
++#define AIM_UP      camAimUp                        /* the target: 5 up and 17 ahead of the car (into */
++#define AIM_AHEAD   camAimAhead                     /* camSetTarget's goal, 0x0C179914), both branches */
++#define CAB_FRONT   23.5f
++void tramDrive(void);
++
++/* camUpdate's call: the game's camera, then, while the driver is out, the taxi gets no input. */
++void modCamera(int car)
++{
++    trainPlace();                                       /* the camera follows the train you drive (train.c) */
++    camSlope();                                         /* a steep uphill: the view looks further up */
++    camUpdate(car);
++    if (tramRiding() || trainRiding()) {                /* the pad drives the tram (tram.c) or the train (train.c), not the taxi */
++        if (tramRiding())
++            tramDrive();
++        STR_ADC = 0.0f;
++        ACC_ADC = 0.0f;
++        BRK_ADC = 0.0f;
++        PAD_CAR_FLAGS[0] = 0;
++        PAD_CAR_FLAGS[1] = 0;
++        PAD_HORN = 0;
++    }
++    if (out) {
++        STR_ADC = 0.0f;
++        ACC_ADC = 0.0f;
++        BRK_ADC = 0.0f;
++        PAD_CAR_FLAGS[0] = 0;                           /* A and the other buttons stay off the taxi */
++        PAD_CAR_FLAGS[1] = 0;
++        PAD_HORN = 0;
++    }
++}
++
++/* Looking around: the stick turns his heading and tilts the view (LOOK_TURN, LOOK_TILT); he faces it. */
++void lookSteer(void)
++{
++    int sx = (PAD_STICK_X >> 8) - 128;
++    int sy = (PAD_STICK_Y >> 8) - 128;                  /* up < 0 */
++
++    if (sx > STICK_DEAD || sx < -STICK_DEAD)
++        lookYaw -= sx * LOOK_TURN;                      /* right: a turn to his right */
++    if (sy > STICK_DEAD || sy < -STICK_DEAD)
++        lookPitch -= sy * LOOK_TILT;
++    if (lookPitch > LOOK_PITCH_MAX)
++        lookPitch = LOOK_PITCH_MAX;
++    if (lookPitch < -LOOK_PITCH_MAX)
++        lookPitch = -LOOK_PITCH_MAX;
++    yaw = lookYaw;
++}
++
++/* Point p inside a vehicle's body (its box, EYE_CLEAR wider), the vehicle of type t at `at`, heading yaw. */
++static int inBody(float *at, int yaw, int t, float *p)
++{
++    float l[3], *b;
++
++    if (t < 0 || (t > LAST_TYPE && t != CAB && t != TRAM_TYPE))
++        return 0;
++    b = boxOf(t);
++    toCar(at, yaw, p, l);
++    return l[0] > -(b[0] + EYE_CLEAR) && l[0] < b[0] + EYE_CLEAR && l[2] < b[2] + EYE_CLEAR && l[2] > b[3] - EYE_CLEAR
++        && l[1] < b[1] + EYE_CLEAR && l[1] > -(b[1] + EYE_CLEAR);
++}
++
++/* On foot, a vehicle's body between his head (from) and the eye: the eye comes in front of it, a step short of the body, as
++   it does for a wall. Without it the eye sat inside a cable car, a bus or a truck he stood beside (the body all round the
++   view: on the console, more than its graphics chip takes). The traffic, the parked ones and the car he left. */
++static void eyeClear(float *from, float *eye)
++{
++    float p[3], len = vecDistance(from, eye), d;
++    int i, hit;
++
++    if (len <= EYE_MIN)
++        return;
++    for (d = EYE_MIN; d < len + LOOK_STEP; d += LOOK_STEP) {
++        float t = (d > len ? len : d) / len;
++
++        p[0] = from[0] + (eye[0] - from[0]) * t;
++        p[1] = from[1] + (eye[1] - from[1]) * t;
++        p[2] = from[2] + (eye[2] - from[2]) * t;
++        hit = !carGone && inBody(TAXI_POS, TAXI_YAW, look < 0 ? CAB : look, p);
++        for (i = 0; i < carCount && !hit; i++) {
++            unsigned char *c = CAR_LIST[i];
++
++            if (carLive(c) && vecDistance(from, CAR_POS(c)) < EYE_CARS)
++                hit = inBody(CAR_POS(c), CAR_YAW(c), CAR_TYPE(c), p);
++        }
++        if (hit) {
++            t = (d - LOOK_STEP) / len;
++            if (t < EYE_MIN / len)
++                t = EYE_MIN / len;
++            eye[0] = from[0] + (eye[0] - from[0]) * t;
++            eye[1] = from[1] + (eye[1] - from[1]) * t;
++            eye[2] = from[2] + (eye[2] - from[2]) * t;
++            return;
++        }
++    }
++}
++
++/* The look-around camera: over his right shoulder, along the view (eye at its height: tilting up does
++   not sink it into the ground). A wall between his head and the eye brings the eye in, in front of
++   it. Both points ease there as the follow camera's do, so it neither cuts in nor cuts back out. */
++void lookCam(void)
++{
++    float cp = nlCos(lookPitch), f[3], right[3], from[3], want[3], eye[3], p[3], q[3], target[3], len, d;
++
++    facing(lookYaw, f);
++    right[0] = -f[2];
++    right[2] = f[0];
++    f[0] *= cp;
++    f[1] = nlSin(lookPitch);
++    f[2] *= cp;
++    from[0] = POS[0];                                   /* his head: where the probe starts */
++    from[1] = POS[1] + LOOK_HEIGHT;
++    from[2] = POS[2];
++    want[0] = POS[0] - f[0] * LOOK_DIST + right[0] * LOOK_SIDE;
++    want[1] = from[1];
++    want[2] = POS[2] - f[2] * LOOK_DIST + right[2] * LOOK_SIDE;
++    eye[0] = want[0];
++    eye[1] = want[1];
++    eye[2] = want[2];
++    len = vecDistance(from, want);
++    for (d = LOOK_STEP; d < len + LOOK_STEP; d += LOOK_STEP) {
++        float t = (d > len ? len : d) / len;
++
++        p[0] = from[0] + (want[0] - from[0]) * t;
++        p[1] = from[1];
++        p[2] = from[2] + (want[2] - from[2]) * t;
++        q[0] = p[0];
++        q[1] = p[1];
++        q[2] = p[2];
++        checkColliWall(q, LOOK_WALL);
++        if (q[0] != p[0] || q[2] != p[2]) {             /* a wall: the eye stays a step short of it */
++            t = (d - LOOK_STEP) / len;
++            eye[0] = from[0] + (want[0] - from[0]) * t;
++            eye[2] = from[2] + (want[2] - from[2]) * t;
++            break;
++        }
++    }
++    eyeClear(from, eye);                                /* nor inside a vehicle */
++    target[0] = eye[0] + f[0] * LOOK_AHEAD;
++    target[1] = eye[1] + f[1] * LOOK_AHEAD;
++    target[2] = eye[2] + f[2] * LOOK_AHEAD;
++    camSetRatio(CAM_PULL, CAM_KEEP);
++    camSetTargetRatio(TARGET_PULL, TARGET_KEEP);
++    camSetEye(eye, 2);
++    camSetTarget(target, 2);
++}
++
++/* GTA-style follow with the game's own chase-camera mechanics: the eye keeps its distance from the
++   driver, from wherever it already is (dragged along, not spun), but sits along the slope under him
++   (up the slope it drops behind him, down it rises) and the look-at tilts with it, as the game's
++   chase camera places both in the car's yaw and pitch axes. Both points then ease to their goals
++   (camSetEye/camSetTarget mode 2, with the game's pull and keep) instead of snapping there. */
++void followCam(void)
++{
++    float cam[3], eye[3], target[3], len, f[3], d[3], ahead[3], behind[3], hA, hB, slope = 0.0f;
++    int snap = 0;
++
++    cam[0] = CAM_EYE[0];
++    cam[1] = POS[1];
++    cam[2] = CAM_EYE[2];
++    len = vecDistance(POS, cam);
++    if (len < 1.0f) {                                   /* right on top: start behind them */
++        snap = 1;
++        facing(yaw, f);
++        d[0] = f[0];
++        d[1] = 0.0f;
++        d[2] = f[2];
++    } else {
++        nlSubVector3op(d, POS, cam);                    /* the way the camera looks, on the ground plane */
++        nlScaleVector(d, d, 1.0f / len);
++    }
++    ahead[0] = POS[0] + d[0] * SLOPE_SPAN;
++    ahead[2] = POS[2] + d[2] * SLOPE_SPAN;
++    behind[0] = POS[0] - d[0] * SLOPE_SPAN;
++    behind[2] = POS[2] - d[2] * SLOPE_SPAN;
++    hA = groundAt(ahead);
++    hB = groundAt(behind);
++    if (hA > -1.0e8f && hB > -1.0e8f) {                  /* rise per unit along his way: + uphill */
++        slope = (hA - hB) / (2.0f * SLOPE_SPAN);
++        if (slope > SLOPE_MAX)
++            slope = SLOPE_MAX;
++        if (slope < -SLOPE_MAX)
++            slope = -SLOPE_MAX;
++    }
++    eye[0] = POS[0] - d[0] * CAM_DIST;
++    eye[1] = POS[1] + CAM_HEIGHT - slope * CAM_DIST;
++    eye[2] = POS[2] - d[2] * CAM_DIST;
++    target[0] = POS[0] + head[0];
++    target[1] = POS[1] + head[1] + slope * CAM_LOOK;
++    target[2] = POS[2] + head[2];
++    cam[0] = target[0];                                 /* his head: a vehicle between it and the eye brings the eye in */
++    cam[1] = POS[1] + head[1];
++    cam[2] = target[2];
++    eyeClear(cam, eye);
++    camSetRatio(CAM_PULL, CAM_KEEP);
++    camSetTargetRatio(TARGET_PULL, TARGET_KEEP);
++    camSetEye(eye, snap ? 0 : 2);
++    camSetTarget(target, snap ? 1 : 2);
++}
++
++void camFit(int t)
++{
++    float up = 15.0f, back = -60.0f, aimUp = 5.0f, aimAhead = 17.0f;
++
++    if (t >= 0 && t != CAB) {
++        float high = boxOf(t)[1], over = high - BIG_HIGH;
++
++        if (over > TALL_KNEE)                           /* the bus gets the ice box's: more overcompensated */
++            over = TALL_KNEE;
++
++        up += high - CAB_HIGH;
++        back += boxOf(t)[3] - CAB_BACK;
++        if (over > 0.0f) {                              /* tall: rise again by the extra height, step */
++            up += over;                                 /* back by half, and aim just under the eye and */
++            back -= over * 0.5f;                        /* past the front: a level view over the roof */
++            aimUp = up - 10.0f;
++            aimAhead += boxOf(t)[2] - CAB_FRONT + over * 2.0f;
++        }
++    }
++    if (t == TRAM_TYPE) {                               /* low and far back: the tram's rear shows, not only its roof */
++        up = TRAM_CAM_UP;
++        back = TRAM_CAM_BACK;
++        aimUp = TRAM_AIM_UP;
++        aimAhead = TRAM_AIM_AHEAD;
++    }
++    EYE_UP_A = up;
++    EYE_BACK_A = back;
++    aimUpBase = aimUp;
++    AIM_UP = aimUp;
++    AIM_AHEAD = aimAhead;
++}
++
++/* Every driving frame, before the camera: on a steep slope the target rises (uphill) or sinks (downhill)
++   with it beyond CAM_SLOPE_FROM / CAM_DOWN_FROM (the game's target follows the car's pitch only as far as
++   the car tilts: a steep street still hid the road ahead). The game's pitch is minus the slope (nose up
++   is negative). */
++void camSlope(void)
++{
++    int up = -(int)*(short *)(TAXI + 0x84);
++    float extra = 0.0f;
++
++    if (up > CAM_SLOPE_FROM) {
++        extra = (float)(up - CAM_SLOPE_FROM) * CAM_SLOPE_GAIN;
++        if (extra > CAM_SLOPE_MAX)
++            extra = CAM_SLOPE_MAX;
++    } else if (-up > CAM_DOWN_FROM) {
++        extra = -(float)(-up - CAM_DOWN_FROM) * CAM_DOWN_GAIN;
++        if (extra < -CAM_DOWN_MAX)
++            extra = -CAM_DOWN_MAX;
++    }
++    AIM_UP = aimUpBase + extra;
++}
++
++/* Stepping in (door.c), after the game's camSnapToCar: that starts the eye and the look-at both at the car's middle, inside its
++   body, and on the console the frames with the eye inside a taken car's body (a truck's above all) could be more than its
++   graphics chip takes: the picture froze, the music went on. Instead both start where the on-foot camera had them, and the
++   chase camera eases them to its own places: the view glides from the one to the other. When the eye's straight way to its
++   place behind the car comes within GLIDE_CLEAR of the car's body, or starts far from the car, both start at the chase
++   camera's places (camFit's): a cut. */
++void chaseFrom(float *eye, float *at)
++{
++    float l[3], goal[3], aim[3], p[3], *b = boxOf(look < 0 ? CAB : look);
++    int i, cut = vecDistance(eye, TAXI_POS) > GLIDE_FAR;
++
++    l[0] = 0.0f;
++    l[1] = EYE_UP_A;
++    l[2] = EYE_BACK_A;
++    fromCar(TAXI_POS, TAXI_YAW, l, goal);
++    l[1] = AIM_UP;
++    l[2] = AIM_AHEAD;
++    fromCar(TAXI_POS, TAXI_YAW, l, aim);
++    for (i = 0; i < GLIDE_STEPS && !cut; i++) {         /* (the goal itself is clear of the body: camFit) */
++        float t = (float)i / (float)GLIDE_STEPS;
++
++        p[0] = eye[0] + (goal[0] - eye[0]) * t;
++        p[1] = eye[1] + (goal[1] - eye[1]) * t;
++        p[2] = eye[2] + (goal[2] - eye[2]) * t;
++        toCar(TAXI_POS, TAXI_YAW, p, l);
++        if (l[0] > -(b[0] + GLIDE_CLEAR) && l[0] < b[0] + GLIDE_CLEAR && l[2] < b[2] + GLIDE_CLEAR && l[2] > b[3] - GLIDE_CLEAR
++            && l[1] < b[1] + GLIDE_CLEAR)
++            cut = 1;
++    }
++    camSetEye(cut ? goal : eye, 0);
++    camSetTarget(cut ? aim : at, 0);
++}
+diff --git a/src/walk.c b/src/walk.c
+new file mode 100644
+index 0000000..285b381
+--- /dev/null
++++ b/src/walk.c
+@@ -0,0 +1,249 @@
++/* Crazy Taxi Walking Tour. Moving on foot: walking and running, the dive out of a car, being pushed by people, the ground and its slope. */
++#include "game.h"
++#include "config/foot.h"
++#include "config/drive.h"
++#include "config/world.h"
++#include "config/debug.h"
++#include "config/tram.h"
++#include "walking.h"
++
++int yaw = 0;
++static float stride = 1.0f;
++static float rate = WALK_RATE;                          /* stride frames per game frame */
++float outKey = 0.0f;                                    /* its frame */
++float tumbleV[2] = { 0.0f, 0.0f };                      /* its slide on the ground (x, z), per frame */
++float ped[10] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
++                                                        /* a stand-in customer record: position
++                                                           at +0x04, state +0x20 left at 0, so
++                                                           Psg_SetPosPtr snaps it to the ground */
++float last[3] = { 0.0f, 0.0f, 0.0f };
++
++/* The driver's door (the cab's left side), in world space. */
++/* How far apart on the ground: a kerb between him and the door is no reason to stay out. */
++float groundDistance(float *a, float *b)
++{
++    float p[3];
++
++    p[0] = b[0];
++    p[1] = a[1];
++    p[2] = b[2];
++    return vecDistance(a, p);
++}
++
++/* The root's x (the walk's forward axis is -x) at a fractional frame of a motion. */
++static float rootX(Motion *m, float f)
++{
++    float *d = (float *)m->data;
++    int i = (int)f;
++    float t = f - (float)i;
++
++    return d[i * 99] + (d[(i + 1) * 99] - d[i * 99]) * t;
++}
++
++/* The driver's facing in world space for a heading: the motions' forward is local -x. */
++void facing(int h, float *f)
++{
++    f[0] = -nlCos(h);
++    f[1] = 0.0f;
++    f[2] = nlSin(h);
++}
++
++/* Pushes a point on foot out of every person in the crowds (a crowd's event: +0x14 its people, +0x20
++   their records; a person's state at +0x50 is 1 standing or 2 dodging while there). */
++static void pedsPush(float *p)
++{
++    unsigned char *e, *q;
++    int n;
++
++    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08)) {
++        if (*(unsigned int *)(e + 0x0C) != CROWD_TASK)
++            continue;
++        q = *(unsigned char **)(e + 0x20);
++        for (n = *(unsigned short *)(e + 0x14); n > 0; n--, q += PERSON_SIZE) {
++            float *at = (float *)(q + 0x0C), len;
++
++            if (*(int *)(q + 0x50) < 1)
++                continue;
++            len = vecDistance(p, at);
++            if (len < PED_REACH) {
++                len = PED_REACH / (len + 0.01f);
++                p[0] = at[0] + (p[0] - at[0]) * len;
++                p[2] = at[2] + (p[2] - at[2]) * len;
++            }
++        }
++    }
++    for (e = EVENT_HEAD; e; e = *(unsigned char **)(e + 0x08)) {   /* and customers (kyakuTaskExec's */
++        float *at = (float *)(e + 0x1C + 4), len;                   /* tasks: the passenger at +0x1C) */
++
++        if (*(unsigned int *)(e + 0x0C) != CUSTOMER_TASK || *(int *)(e + 0x1C + 0x20) > 1)
++            continue;                                   /* only waiting (states 0, 1): not riding */
++        len = vecDistance(p, at);
++        if (len < PED_REACH) {
++            len = PED_REACH / (len + 0.01f);
++            p[0] = at[0] + (p[0] - at[0]) * len;
++            p[2] = at[2] + (p[2] - at[2]) * len;
++        }
++    }
++}
++
++/* Standing still: what pushes him when he walks pushes him here too, walls, cars and people. */
++void standPush(void)
++{
++    float stand[3];
++
++    stand[0] = POS[0];
++    stand[1] = POS[1];
++    stand[2] = POS[2];
++    checkColliWall(stand, BODY);
++    carsPush(stand);
++    pedsPush(stand);
++    if (stand[0] == POS[0] && stand[2] == POS[2])
++        return;                                         /* nothing pushed him: he is not placed again (not every frame */
++    if (((int *)getCollision2D(stand, 5.0f))[7] != -1)  /* he stands still) */
++        psgSetPosPtr(ped, stand);
++}
++
++/* Out of the car by the door, at any speed: Crazy Taxi's Jump Left (JUMP_OUT), moving as far as its
++   root does, plus what is left of the car's speed (DIVE_SLIDE), with walls, cars and people in the way
++   as when walking. */
++void dive(void)
++{
++    float next[3], step[3], from = outKey, last = (float)(JUMP_OUT->frames - 1);
++
++    outKey += JUMP_OUT_RATE;
++    if (outKey > last)
++        outKey = last;
++    step[0] = rootX(JUMP_OUT, outKey) - rootX(JUMP_OUT, from);
++    step[1] = step[2] = 0.0f;
++    fromCar(POS, yaw, step, next);
++    next[0] += tumbleV[0];
++    next[2] += tumbleV[1];
++    tumbleV[0] *= DIVE_FRICTION;
++    tumbleV[1] *= DIVE_FRICTION;
++    checkColliWall(next, BODY);
++    carsPush(next);
++    pedsPush(next);
++    if (((int *)getCollision2D(next, 5.0f))[7] != -1)
++        psgSetPosPtr(ped, next);
++    if (outKey >= last)
++        tumble = 0;
++}
++
++/* Camera-relative controls: the stick points where to go on screen; the driver turns toward it
++   and walks (B held: runs). Root motion: they move exactly as far as the animation's root does,
++   so the feet stay planted at any speed. Letting go plays the clip's halt. The ground keeps them
++   on it. */
++void walk(void)
++{
++    int sx = (PAD_STICK_X >> 8) - 128;
++    int sy = (PAD_STICK_Y >> 8) - 128;                  /* up < 0 */
++    float cam[3], fwd[3], f[3], f2[3], want[3], len, cross, dot, fr, dx = 0.0f, next[3], step[3];
++    int turn, moving = (sx > STICK_DEAD || sx < -STICK_DEAD || sy > STICK_DEAD || sy < -STICK_DEAD);
++
++    if (jumpY > 0.0f || jumpV > 0.0f)
++        moving = (gait == 1);                           /* in the air: no steering, the take-off's run goes on */
++    else if (moving) {
++        cam[0] = CAM_EYE[0];                            /* camera forward, on the ground plane */
++        cam[1] = POS[1];
++        cam[2] = CAM_EYE[2];
++        len = vecDistance(POS, cam);
++        if (len < 1.0f)
++            return;
++        nlSubVector3op(fwd, POS, cam);
++        nlScaleVector(fwd, fwd, 1.0f / len);
++        want[0] = fwd[0] * (float)(-sy) + (-fwd[2]) * (float)sx;   /* forward and right */
++        want[1] = 0.0f;
++        want[2] = fwd[2] * (float)(-sy) + fwd[0] * (float)sx;
++        facing(yaw, f);
++        facing(yaw + 0x400, f2);                        /* which way a bigger heading turns */
++        cross = f[2] * want[0] - f[0] * want[2];
++        dot = nlInnerProduct(f, want);
++        turn = (short)arcTan2(cross, dot);
++        if (f[2] * f2[0] - f[0] * f2[2] < 0.0f)
++            turn = -turn;
++        yaw += turn >> (SPRINTING ? RUN_TURN_SHIFT : TURN_SHIFT);
++        rate = (SPRINTING ? RUN_RATE : WALK_RATE);
++        stride = (SPRINTING ? RUN_STRIDE : WALK_STRIDE);
++        if (gait != 1 || walkFrame < WALK_FIRST || walkFrame >= WALK_LAST)
++            walkFrame = WALK_FIRST;
++        gait = 1;
++    }
++    if (moving) {
++        fr = walkFrame + rate;
++        if (fr >= WALK_LAST) {
++            dx = rootX(WALK, WALK_LAST) - rootX(WALK, walkFrame);
++            fr -= WALK_LAST - WALK_FIRST;
++            dx += rootX(WALK, fr) - rootX(WALK, WALK_FIRST);
++        } else
++            dx = rootX(WALK, fr) - rootX(WALK, walkFrame);
++        walkFrame = fr;
++    } else if (gait == 1) {
++        gait = 2;                                       /* let go: halt from the stride's end */
++        walkFrame = WALK_LAST;
++    } else if (gait == 2) {
++        fr = walkFrame + HALT_RATE;
++        if (fr >= HALT_LAST) {
++            gait = 0;
++        } else {
++            dx = rootX(WALK, fr) - rootX(WALK, walkFrame);
++            walkFrame = fr;
++        }
++    }
++    if (dx != 0.0f) {
++        step[0] = dx * stride;
++        step[1] = step[2] = 0.0f;
++        fromCar(POS, yaw, step, next);
++        checkColliWall(next, BODY);                     /* walls and poles push him back out */
++        carsPush(next);                                 /* and so do cars */
++        pedsPush(next);                                 /* and people */
++        if (((int *)getCollision2D(next, 5.0f))[7] != -1)   /* no ground there (past the shore: the */
++            psgSetPosPtr(ped, next);                    /* snap left him in the air over the sea) */
++    } else
++        standPush();                                    /* standing still: cars and people push him as when he walks */
++}
++
++/* The ground height under a point beside him (his height, then a probe from above), or -1e9: none. */
++float groundAt(float *p)
++{
++    float probe[3], *g;
++
++    probe[0] = p[0];
++    probe[1] = POS[1] + SLOPE_PROBE;
++    probe[2] = p[2];
++    g = getCollision2D(probe, 5.0f);
++    return ((int *)g)[7] != -1 ? g[1] : -1.0e9f;
++}
++
++/* He stands along the ground: pitched to the slope under his two feet, eased; level when told
++   to be (in the air). Called with his heading's axes current (front -x, up +y); the turn is given as where +x and +y go. */
++#define FEET_SPAN       8.0f                            /* the ground this far apart, ahead of him and behind: his feet in a stride */
++#define FEET_TILT_MOST  0x2000                          /* no steeper than 45 degrees */
++#define FEET_TILT_EASE  0.2f                            /* share of the way to the ground's slope a frame */
++void groundTilt(int level)
++{
++    static float pitchAt = 0.0f;
++    float f[3], o[3] = { 0.0f, 0.0f, 0.0f }, l[3] = { -1.0f, 0.0f, 0.0f }, a[3], b[3], hA, hB, pitch = 0.0f, x[3], y[3];
++
++    if (!level) {
++        fromCar(o, yaw, l, f);
++        a[0] = POS[0] + f[0] * FEET_SPAN * 0.5f;
++        a[2] = POS[2] + f[2] * FEET_SPAN * 0.5f;
++        b[0] = POS[0] - f[0] * FEET_SPAN * 0.5f;
++        b[2] = POS[2] - f[2] * FEET_SPAN * 0.5f;
++        a[1] = b[1] = POS[1];
++        hA = groundAt(a);
++        hB = groundAt(b);
++        if (hA > -1.0e8f && hB > -1.0e8f)
++            pitch = (float)(short)arcTan2(hA - hB, FEET_SPAN);
++        if (pitch > (float)FEET_TILT_MOST)
++            pitch = (float)FEET_TILT_MOST;
++        if (pitch < -(float)FEET_TILT_MOST)
++            pitch = -(float)FEET_TILT_MOST;
++    }
++    pitchAt += (pitch - pitchAt) * FEET_TILT_EASE;
++    x[0] = y[1] = nlCos((int)pitchAt);                  /* his front (-x) up by it */
++    y[0] = nlSin((int)pitchAt);
++    x[1] = -y[0];
++    x[2] = y[2] = 0.0f;
++    vsklRotate(x, y);
++}
+diff --git a/src/walking.h b/src/walking.h
+new file mode 100644
+index 0000000..60b2c1b
+--- /dev/null
++++ b/src/walking.h
+@@ -0,0 +1,138 @@
++/* Crazy Taxi Walking Tour: what its files share. Each name is defined in the file named above it. */
++#ifndef WALKING_H
++#define WALKING_H
++
++#define POS (&ped[1])
++#define CAB 14                                          /* the parked taxi's type */
++/* The props a take-over parked (the car left behind, as a parked car of its type): each is ended once he is FAR from it, and the
++   oldest when there is no slot left. The game ends one itself once it is off screen; a slot is only ours while its record is still
++   a live parked car of that type at that place (the game reuses the records). */
++#define PROPS 8
++/* Passers-by hit by a car fly, as set objects do (SetObjFly: a velocity, gravity, bounces): a car
++   pushing a standing person out of its box (carsPush, to its nearest side) launches them along the
++   push, harder the deeper it got in one frame (about the car's speed); a slow nudge just moves them.
++   Cleared each run. */
++#define FLY 5                                           /* floats a flyer */
++#define FLYERS flyers
++int tramRiding(void);
++void tramPlace(void);
++int tramHolds(void);
++
++/* hooks.c */
++extern int out;
++extern int kyakuVr;
++extern int hail;
++extern int looking;
++extern int gait;
++extern float jumpY;
++extern float jumpV;
++extern float airFrame;
++extern int tumble;
++void modFrame(int hud);
++void modOptionsOpen(void);
++void modEveryFrame(void);
++void modRunStart(void);
++void modCourseLoad(Point3 at, float radius);
++
++/* walk.c */
++extern int yaw;
++extern float outKey;
++extern float tumbleV[2];
++extern float ped[10];
++extern float last[3];
++float groundDistance(float *a, float *b);
++void facing(int h, float *f);
++void standPush(void);
++void dive(void);
++void walk(void);
++float groundAt(float *p);
++void groundTilt(int level);
++
++/* door.c */
++void doorPoint(float *door);
++void stepOut(void);
++void stepIn(void);
++
++/* view.c */
++extern int lookYaw, lookPitch;
++extern float camEyeUp, camEyeBack, camAimUp, camAimAhead;
++void modCamera(int car);
++void lookSteer(void);
++void lookCam(void);
++void followCam(void);
++void chaseFrom(float *eye, float *at);
++void camFit(int t);
++void camSlope(void);
++
++/* draw.c */
++extern float walkFrame;
++void modGearDraw(void);
++void modDriverDraw(void *buffer, int character);
++void modPassengerDraw(void *buffer, int character);
++void drawDriver(void);
++
++/* cars.c */
++extern int carCount;
++extern int look;
++extern void **ownModels;
++extern float *ownWheels;
++extern float *seat, seatZ;
++extern float restH;
++extern unsigned char *hailed;
++extern int propNext;
++void carsReset(void);
++void carRestSample(float ground);
++float *boxOf(int t);
++float carDoorSide(void);
++void modCarsPut(int mode);
++void modTraffic(int mode);
++void carsAroundYou(void);
++void endCar(unsigned char *c);
++void toCar(float *at, int yaw, float *p, float *local);
++void fromCar(float *at, int yaw, float *local, float *p);
++int carLive(unsigned char *c);
++void carsPush(float *p);
++
++/* take.c */
++extern int carGone;
++extern int lookColour;
++extern unsigned char *prop[PROPS];
++void takenBody(void);
++void modPlayerCar(int car);
++void modCabDraw(int car);
++void carDrop(void);
++void carLeftBehind(void);
++void propsTidy(void);
++int carTakeOver(void);
++int trainRiding(void);
++int trainLead(int t);
++void trainBoard(unsigned char *t);
++void trainLeave(void);
++void trainPlace(void);
++void modTrainDrive(unsigned char *c);
++int hailedHide(void);
++void hailedDraw(void);
++unsigned char *bodyAt(float *at, int yaw, float *box, unsigned char *skip);
++
++/* hail.c */
++void carHail(void);
++void keepHailed(void);
++
++/* people.c */
++extern float boardRange;
++extern float focus[3];
++extern unsigned char *carView;
++unsigned char *ridingTask(void);
++void modPedDraw(Motion *m, int character, int frame, int mode);
++void touchBefore(void);
++void touchAfter(void);
++
++/* flyers.c */
++extern float flyers[FLYER_MAX * FLY];
++void flyersReset(void);
++void custFly(void);
++int flying(unsigned char *q);
++void launch(unsigned char *q, float dx, float dz, float d);
++void fly(void);
++
++#endif
 diff --git a/tools/8-build/cbuild.py b/tools/8-build/cbuild.py
 index 12c4cec..3fc0d31 100644
 --- a/tools/8-build/cbuild.py
