@@ -2,11 +2,17 @@
 
 ![decomp progress](badges/progress.svg?p=100.0&b=100.0&a=83&s=12)
 
-**Explore this decomp project with [Shuriken Explorer](https://consolesplayingconsoles.github.io/dc-shuriken-explorer/) and see the game's models, skeletons, animations, textures, images, sounds, text and side-by-side C and assembly code directly in your browser.**
-
 **A complete decompilation of the Dreamcast Crazy Taxi**. It builds and plays. No issues are known, please report any.
 
-Its sibling is the [Crazy Taxi (NAOMI) decomp](https://github.com/consolesplayingconsoles/crazy-taxi-naomi-decomp), the arcade game, started from this one.
+## Companion projects
+
+| | |
+|---|---|
+| 🔍 **[Shuriken Explorer](https://consolesplayingconsoles.github.io/dc-shuriken-explorer/)** | See the game's models, animations, textures, sounds, text and code in your browser |
+| 🚕 **[Crazy Taxi Mod Maker](https://github.com/consolesplayingconsoles/crazy-taxi-mod-maker)** | An AI agent skill: describe your mod in your own words, and it plans it and builds it with you |
+| 🕹️ **[Crazy Taxi (NAOMI) decomp](https://github.com/consolesplayingconsoles/crazy-taxi-naomi-decomp)** | The arcade game, started from this decomp |
+
+## How it works
 
 It rebuilds the game's executable byte for byte.
 A function is **done** when its C behaves like the original's code: `tools/sim/equiv.py` runs both on test cases and compares
@@ -129,46 +135,7 @@ More pictures, how to build them and their licences are in the [examples README]
 
 ### Other mods (not included)
 
-Four Dragon Ball mods are built the same way on this decomp.
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/snake-way-1.jpg" width="200" alt="Snake Way: the cab driving down the road"></td>
-    <td><img src="docs/screenshots/snake-way-2.jpg" width="200" alt="Snake Way: Goku driving, the cab seen from the side"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><a href="https://www.instagram.com/reel/DfRemPvRd4t/">Snake Way Video</a></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/namek-1.jpg" width="200" alt="Namek: the cab on a path by the cliffs and water"></td>
-    <td><img src="docs/screenshots/namek-2.jpg" width="200" alt="Namek: the cab racing across the water"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><a href="https://www.instagram.com/reel/DfXQBXJxI0P/">Namek Video</a></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/satan-1.jpg" width="200" alt="Mr. Satan: a passenger waving by the cab in the arena"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="1"><a href="https://www.instagram.com/reel/DfmRFXWxy7w/">Mr. Satan Video</a></td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td><img src="docs/screenshots/trunks-1.jpg" width="200" alt="Future Trunks: the cab in the grey wasteland"></td>
-    <td><img src="docs/screenshots/trunks-2.jpg" width="200" alt="Future Trunks: the cab crossing the wasteland, a figure on the right"></td>
-  </tr>
-  <tr>
-    <td align="center" colspan="2"><a href="https://www.instagram.com/reel/DfmRFXWxy7w/">Future Trunks Video</a></td>
-  </tr>
-</table>
+See and download [other mods based on this project](https://consolesplayingconsoles.com/news/crazy-taxi-mods/).
 
 ## The steps
 
