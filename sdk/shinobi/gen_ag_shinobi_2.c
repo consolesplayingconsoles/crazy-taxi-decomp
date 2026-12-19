@@ -10,10 +10,10 @@ struct o2C_uint { char p[0x2C]; unsigned int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
 int free(int);
 int syMallocChangeIF(int);
-int FUN_0c14f544(int a4, int a5);
-int FUN_0c010000(void);
+int syMallocInit(int a4, int a5);
+int bootRelocate(void);
 
-int FUN_0c14f544(int a4, int a5)
+int syMallocInit(int a4, int a5)
 {
     register int t1;
 

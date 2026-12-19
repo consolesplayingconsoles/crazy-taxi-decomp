@@ -16653,8 +16653,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 59
 - the cases run 76 of 76 instructions
 
-### FUN_0c010000 (`0C010000`, 24 bytes, `sdk/boot/gen_ag_boot.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_boot/FUN_0c010000.json`
+### bootRelocate (`0C010000`, 24 bytes, `sdk/boot/gen_ag_boot.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_ag_boot/bootRelocate.json`
 - case 0
 - case 1
 - case 2
@@ -17093,8 +17093,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 131
 - the cases run 12 of 12 instructions
 
-### FUN_0c14f544 (`0C14F544`, 70 bytes, `sdk/shinobi/gen_ag_shinobi_2.c`)
-- equivalent on 8 development and 8 holdout cases, in `tests/gen_ag_shinobi_2/FUN_0c14f544.json`
+### syMallocInit (`0C14F544`, 70 bytes, `sdk/shinobi/gen_ag_shinobi_2.c`)
+- equivalent on 8 development and 8 holdout cases, in `tests/gen_ag_shinobi_2/syMallocInit.json`
 - case 10
 - case 41
 - case 77

@@ -1,4 +1,4 @@
-F 0c010000 24 FUN_0c010000
+F 0c010000 24 bootRelocate
 F 0c010158 24 bootJumpVector
 F 0c010170 444 bootMain
 F 0c0103aa 88 bootRunPacket
@@ -2137,7 +2137,7 @@ F 0c14f182 596 syCacheOCWB
 F 0c14f3d6 50 syCachePREF
 F 0c14f408 8 syCacheMOVCAL
 F 0c14f414 36 syCachePurgeAll
-F 0c14f544 70 FUN_0c14f544
+F 0c14f544 70 syMallocInit
 F 0c14f58a 20 syMallocChangeIF
 F 0c14f59e 4 syMallocFinish
 F 0c14f5a2 112 syMallocStat

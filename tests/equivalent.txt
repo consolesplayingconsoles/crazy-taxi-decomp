@@ -528,8 +528,8 @@ Exec_nd_StartWait
 FBCompQueue
 FBSortQueue
 FBmovedata
-FUN_0c010000
-FUN_0c14f544
+bootRelocate
+syMallocInit
 FcvInterpolateBuffer
 FcvPlay
 FcvPlayBuffer

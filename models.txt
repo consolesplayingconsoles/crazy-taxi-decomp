@@ -135,6 +135,83 @@ textures BINC1.AFS TEXDC1.BIN
 textures BINC2.AFS TEXDC2.BIN
 textures BINC3.AFS TEXDC3.BIN
 
+
+
+
+
+
+# Sub-groups, named by group and id (added by the viewer).
+note Characters 0x05 0x05 Pedestrian_1
+note Characters 0x06 0x06 Pedestrian_2
+note Characters 0x07 0x07 Pedestrian_3
+note Characters 0x08 0x08 Pedestrian_4
+note Characters 0x09 0x09 Pedestrian_5
+note Characters 0x0A 0x0A Pedestrian_6
+note Characters 0x0B 0x0B Pedestrian_7
+note Characters 0x0C 0x0C Pedestrian_8
+note Characters 0x0D 0x0D Pedestrian_9
+note Characters 0x0E 0x0E Policeman_1
+note Characters 0x0F 0x0F Policeman_2
+note Characters 0x10 0x10 Pedestrian_10
+note Characters 0x11 0x11 Pedestrian_11-1
+note Characters 0x12 0x12 Pedestrian_11-2
+note Characters 0x13 0x13 Pedestrian_11-3
+note Characters 0x14 0x14 Pedestrian_11-4
+note Characters 0x15 0x15 Swimmer_1
+note Characters 0x16 0x16 Bride
+note Characters 0x17 0x17 Pedestrian_12
+note Characters 0x18 0x18 Pedestrian_13
+note Characters 0x19 0x19 Pedestrian_14
+note Characters 0x1A 0x1A Pedestrian_15
+note Characters 0x1B 0x1B Pedestrian_16
+note Characters 0x1C 0x1C Pedestrian_17
+note Characters 0x1D 0x1D Pedestrian_18
+note Characters 0x1E 0x1E Pedestrian_19
+note Characters 0x1F 0x1F Pedestrian_20
+note Characters 0x20 0x20 Pedestrian_21
+note Characters 0x21 0x21 Pedestrian_22_Suit
+note Characters 0x22 0x22 Pedestrian_23
+note Characters 0x23 0x23 Pedestrian_24
+note Characters 0x24 0x24 Pedestrian_25
+note Characters 0x25 0x25 Pedestrian_26
+note Characters 0x26 0x26 Pedestrian_27_Suit
+note Characters 0x27 0x27 Pedestrian_28
+note Characters 0x28 0x28 Pedestrian_29_Hat
+note Characters 0x29 0x29 Pedestrian_30
+note Characters 0x2A 0x2A Pedestrian_31
+note Characters 0x2B 0x2B Pedestrian_32
+note Characters 0x2C 0x2C Pedestrian_33
+note Characters 0x2D 0x2D Pedestrian_34
+note Characters 0x2E 0x2E Pedestrian_35
+note Characters 0x2F 0x2F Pedestrian_36
+note Characters 0x30 0x30 Pedestrian_37_Suit
+note Characters 0x31 0x31 Pedestrian_38
+note Characters 0x32 0x32 Pedestrian_39
+note Characters 0x33 0x33 Pedestrian_40
+note Characters 0x34 0x34 Pedestrian_41_Mohawk
+note Characters 0x35 0x35 Pedestrian_42
+note Characters 0x36 0x36 Pedestrian_43_Snorkel
+note Characters 0x37 0x37 Pedestrian_44_Snorkel
+note Characters 0x38 0x38 Pedestrian_45_Snorkel
+note Characters 0x39 0x39 Pedestrian_46_Snorkel
+note Characters 0x3A 0x3A Pedestrian_47_Mohawk_+_Snorkel
+
+
+
+
+
+note POLDC1.BIN 0x000000 0x000000 Fountain_1
+
+
+
+
+
+note POLDC3.BIN 0x000000 0x000000 Sphere
+note BINC3.AFS 0x340000 0x340000 Buildings
+note BINC3.AFS 0x300000 0x300000 Tunnels_And_Boats
+note BINC3.AFS 0x2C0000 0x2C0000 Water_And_Roads_2
+note BINC3.AFS 0x280000 0x280000 Water_And_Roads_1
+
 # Single models, named by file and offset (kept sorted by the viewer).
 name POLDC1.BIN 0 Fountain
 name POLDC2.BIN 0 Train
@@ -221,5 +298,21 @@ motion MOTDC.BIN 2ac030 Call Cab 4
 motion MOTDC.BIN 2b2654 Jump Right
 motion MOTDC.BIN 2b8c78 Jump Left
 
+# Pictures, named by file and offset (kept sorted by the viewer).
+image 0GDTEX.PVR 0 Disc
+
 # Tables, put under a group and label (kept sorted by the viewer).
 table 0C0266C4 Tables Arrow
+table 0C02D3B8 Tables Flat_Pedestrian_1
+table 0C02D3C0 Tables Flat_Pedestrian_2
+table 0C02F4A0 Tables Fountain_2
+table 0C02F6D0 Tables Pin,_Water,_Train
+table 0C030EAC Tables Fare
+table 0C04E3E4 Tables Horizon
+table 0C04E3EC Tables Sky
+table 0C04EF7C Tables Jump_Truck
+table 0C04F18C Tables Weld_Sign
+table 0C04F1AC Tables TIckets_Sign
+table 0C050900 Tables Fare_Complete
+table 0C058FA0 Tables Sega_Logo
+table 0C1338C8 Tables Parts

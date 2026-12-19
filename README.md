@@ -82,14 +82,14 @@ TOTAL TEST COVERAGE           83.0%  the instructions the cases ran, of all inst
 FUNCTIONS LEFT  (100.0% complete) 1  of the 3189 functions that can be C (4 with no C form are counted apart)
 BYTES LEFT    (100.0% complete) 188  of 529528 bytes of code that can be C
 FUNCTIONS                            
-  unnamed                         2  functions still called FUN_... (2 of 3411)
+  unnamed                         0  functions still called FUN_... (0 of 3411)
   Not written C                   1  188 bytes
   Written C with errors           0  0 bytes
   Not drawn                       0  0 bytes
   Drawn with errors               0  0 bytes
   Checked with errors             0  0 bytes
   No C form                    0.1%  an instruction or a register convention with no C form
-  documented                  93.7%  3195 named functions in docs/*.md
+  documented                 100.0%  3411 named functions in docs/*.md
 SDK                                  
   with C                      96.5%  2057 of 2131
   object code only             3.5%  74 of 2131
@@ -100,7 +100,7 @@ GAME ASSETS (EXTRA)
   models named                37.1%  1010 of 2723 models: a name, or a named table or collection
   characters named            15.5%  9 of 58 characters (note rules)
   sounds named                 3.1%  22 of 716 sounds (sound rules)
-  tables named                 1.1%  1 of 95 model tables (table rules)
+  tables named                14.7%  14 of 95 model tables (table rules)
 ```
 <!-- /progress -->
 
