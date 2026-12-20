@@ -140,7 +140,7 @@ int mwRnaContinue(int a4);
 float nlTanf(void);
 int mwRnaDestroy(int a4);
 int mwRnaStart(int a4);
-int gameState5(void);
+int gameStateCarSelExec(void);
 void syG2DmaEndIntrruptHandler(int a4);
 int kmiFBfree(int a4);
 int adxf_SetFileInfo(int a4, int a5);

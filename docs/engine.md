@@ -9,7 +9,7 @@ What is known about the game's own code and data, from reading the executable. A
   the table at `0x0C08ACEC`; an empty entry moves on to the next `MainMode` and sets `SubMode`
   (`0x0C1EE238`) to 0. The game's handler (the Android build's `Game`) runs state `SubMode`
   (mod 16) from the table at `0x0C08AE64` (16 entries): `gameState0`-`gameState15`, with `gameStateDrive` (1, driving),
-  `gameState5` (5), `Initialize_Replay` (6) and `exec_loop_Replay` (7, replay) named so far.
+  `gameStateCarSelExec` (5), `Initialize_Replay` (6) and `exec_loop_Replay` (7, replay) named so far.
 - `gameStateDrive`'s order each frame: `Pause_ExecRenderTexture1st`, `camUpdate`, per-`CourseMode` work (the
   Crazy Box: `execMiniLight`), the customers (`exec_KyakuMain`), `ExecSetObject`, `ExecKyakuArea`,
   `ExecHelicopter`, `Act_Execute` (the cab driver), `entryCarPut`, `trafficControl`, `nlExecuteEvent`

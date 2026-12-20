@@ -41379,8 +41379,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - live RAM (Total Records screen)
 - the cases run 29 of 29 instructions
 
-### gameState4 (`0C02CD08`, 62 bytes, `src/game_f.c`)
-- equivalent on 1 development and 4 holdout cases, in `tests/game_f/gameState4.json`
+### gameStateCarSelInit (`0C02CD08`, 62 bytes, `src/game_f.c`)
+- equivalent on 1 development and 4 holdout cases, in `tests/game_f/gameStateCarSelInit.json`
 - sequence
 - again
 - live RAM (arcade, passenger on board, paused)
@@ -41388,8 +41388,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - live RAM (Total Records screen)
 - the cases run 31 of 31 instructions
 
-### gameState5 (`0C02CD46`, 118 bytes, `src/gen_adz.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_adz/gameState5.json`
+### gameStateCarSelExec (`0C02CD46`, 118 bytes, `src/gen_adz.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_adz/gameStateCarSelExec.json`
 - case 4
 - case 1
 - case 3

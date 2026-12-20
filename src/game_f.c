@@ -47,7 +47,7 @@ int IsBoyFriend(int x, int f)
     return 0;
 }
 
-void gameState4(void)
+void gameStateCarSelInit(void)
 {
     Init_Adv_Global_Parm();
     nd_CarSelInit();

@@ -342,7 +342,7 @@ index 48891cc..c74eedf 100644
 +void gdc_StopStreamSongAll(void);
 +void gdc_CourseStartLoadReq(void);
 +
- void gameState4(void)
+ void gameStateCarSelInit(void)
  {
 +    int own = *(int *)0x0C1EE20C == 0;                  /* pacman layer: Arcade has one driver, Pac-Man: no select screen (as Snake Way's stages) */
 +
@@ -356,11 +356,11 @@ index 48891cc..c74eedf 100644
      (*(int *)0x0C1EE238)++;
      *(int *)0x0C1EE240 = 0;
      nlInitEvent();
-@@ -59,6 +66,14 @@ void gameState4(void)
+@@ -59,6 +66,14 @@ void gameStateCarSelInit(void)
      *(int *)0x0C179488 = 0;
      *(int *)0x0C17948C = 0;
      *(int *)0x0C1EE780 = 0;
-+    if (own) {                                          /* what gameState5 leaves when the pick is done: the driver (slot 0: osmDriver draws
++    if (own) {                                          /* what gameStateCarSelExec leaves when the pick is done: the driver (slot 0: osmDriver draws
 +                                                           Pac-Man whatever it is), the course's start pieces asked for, the menu's song
 +                                                           stopped, gameState0 next */
 +        *(int *)0x0C179488 = 0;

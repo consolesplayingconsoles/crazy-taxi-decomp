@@ -6,9 +6,9 @@ int gdc_FadeManStreamSong(void);
 int gdc_StopStreamSongAll(void);
 int nd_CarSelExec(int);
 int nlLookAtUp(int, int, int);
-int gameState5(int a4, int a5, int a6, float f4, float f5, float f6);
+int gameStateCarSelExec(int a4, int a5, int a6, float f4, float f5, float f6);
 
-int gameState5(int a4, int a5, int a6, float f4, float f5, float f6)
+int gameStateCarSelExec(int a4, int a5, int a6, float f4, float f5, float f6)
 {
     int stk[11];
 

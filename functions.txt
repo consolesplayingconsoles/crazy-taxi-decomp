@@ -175,8 +175,8 @@ F 0c02cc88 52 gameState8
 F 0c02ccbc 26 gameState9
 F 0c02ccd6 32 gameState10
 F 0c02ccf6 18 gameState11
-F 0c02cd08 62 gameState4
-F 0c02cd46 118 gameState5
+F 0c02cd08 62 gameStateCarSelInit
+F 0c02cd46 118 gameStateCarSelExec
 F 0c02ce48 452 Initialize_Replay
 F 0c02d00c 230 Initialize_Replay_Part
 F 0c02d164 680 exec_loop_Replay

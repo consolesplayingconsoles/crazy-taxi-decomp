@@ -1365,8 +1365,8 @@ gameState14
 gameState15
 gameState2
 gameState3
-gameState4
-gameState5
+gameStateCarSelInit
+gameStateCarSelExec
 gameState8
 gameState9
 gameStateDrive
