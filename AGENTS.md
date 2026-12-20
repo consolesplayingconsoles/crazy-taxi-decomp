@@ -7,7 +7,7 @@ with `bash build.sh` printing `MATCH`.
 
 ```
 git clone --branch "$(cat KICKOFF)" --depth 1 https://github.com/consolesplayingconsoles/dc-decomp-kickoff
-cp -R dc-decomp-kickoff/scripts/tools tools
+mkdir -p tools && cp -R dc-decomp-kickoff/scripts/tools/. tools/
 ```
 
 You may edit a tool here. An edited tool differs from dc-decomp-kickoff's, so a later upgrade may bring conflicts to resolve. If a change is
