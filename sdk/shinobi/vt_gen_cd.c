@@ -21,7 +21,7 @@ int get_fat(int, int);
 int kdGetDeviceInfo(int);
 int kdInitSystem(int, int);
 int kmyRegisterBGPlane(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_check_port(int);
 int mpdrv_make_devicedata(int, int);
 int nlLineSendVertex(int, int, int);

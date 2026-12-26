@@ -69,8 +69,8 @@ int humanDraw(int, int, int, int);
 int kmiCopyFromFrameBuffer(int, int, int);
 int kmiCopyToFrameBuffer(int, int, int);
 int kmtex_GetTextureLevel(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int mwRnaErrCallFunc(int, ...);
 int mwRnaGetTransSw(int);
 int mwRnaSetPlaySw(int, int);
@@ -207,7 +207,7 @@ int mwlSbSetDrctLvl(int a4, int a5)
         t4 = *(int *)((a4 + 0x1C));
         t5 = *(int *)(((int)stk + 8));
         t6 = *(int *)((t4 + 0x4));
-        memmove(t6, t1, t5);
+        game_memmove(t6, t1, t5);
         t8 = *(int *)((a4 + 0x1C));
         t9 = *(short *)((a4 + 0x6));
         t10 = *(int *)((t8 + 0x4));
@@ -329,7 +329,7 @@ int mwRnaDestroy(int a4)
     t9 = *(int *)((t8 + 0x0));
     t10 = *(int *)((t9 + 0xC));
     t11 = ((int (*)(int, int))(t10))(t8, 0x0);
-    memset(a4, 0x0, 0x90);
+    game_memset(a4, 0x0, 0x90);
     t13 = mwRnaUnlockCs(((int)stk + 8));
     return t13;
 }

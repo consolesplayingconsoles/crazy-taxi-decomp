@@ -4,7 +4,7 @@
 
 extern float _builtin_sqrtf(float);
 extern int _builtin_tas(char *);
-float cos(float);
+float game_cos(float);
 int gdFsLoadDir(void);
 int kdRecvFrame(void);
 int kdSetCallback(int, int, int);

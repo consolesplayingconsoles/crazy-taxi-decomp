@@ -11,7 +11,7 @@ extern int gPdPeripheralSlotWords[24];
 
 void pdExecPeripheralServerUser(void);
 void kdExitSystem(void);
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 void _pd_peripheral_set_null(PdPeripheralSlot *s);
 
 void pdExecPeripheralServer(void)
@@ -26,7 +26,7 @@ void pdExitPeripheral(void)
 
     if (gPdPeripheralActive)
         kdExitSystem();
-    memset(gPdPeripheralSlots, 0, 0x4e0);
+    game_memset(gPdPeripheralSlots, 0, 0x4e0);
     for (i = 0; i < 24; i++) {
         _pd_peripheral_set_null(&gPdPeripheralSlots[i]);
         gPdPeripheralSlotWords[i] = 0;

@@ -17,7 +17,7 @@ int gdc_FileLoad(int, int, int);
 int gdc_StopStreamSongAll(void);
 int kbCfgIni(void);
 int kmiWriteRegister(int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int syCfgIIDCheckSum(int);
 int volumeToDb(int);
 int gdc_PlayStreamSong(int a4);

@@ -46,14 +46,14 @@ int kdGetDevice(int);
 int kdGetDeviceInfo(int);
 int kdIsChanged(int);
 int kmiResetCallback(int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int nlsndBlockMove(int, int, int);
 int nlsndBlockMoveStatus(void);
 int nlsndCheckPackFreeError(int);
 int nlsndPackFreeInit(int, int, int);
 int nlsndSeqRequest(int);
 int search_dir(int, int, int);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 int syBtCfgSet(int, int, int);
 int syBtFlWrite(int, int, int);
 int syCfgConvLang(int);
@@ -191,7 +191,7 @@ int adxsjd_decode_prep(int a4, int a5, int a6, int a7)
                 if ((int)t13 < (int)0x40) {
                     t15 = (*(int *)(((int)stk + 0)));
                 }
-                memmove((a4 + 0x58), (*(int *)(((int)stk + 12))), t15);
+                game_memmove((a4 + 0x58), (*(int *)(((int)stk + 12))), t15);
             }
             SJ_SplitChunk((((int)stk + 0) + 0xC), t7, (((int)stk + 0) + 0xC), (((int)stk + 0) + 0x4));
             t24 = ((int (*)(int, int, int, int, int, int, int, int, int, int, int))((*(int *)(((*(int *)((t0 + 0x0))) + 0x20)))))(t0, 0x0, (((int)stk + 0) + 0xC), a7, *(int *)((int)stk + 0), *(int *)((int)stk + 0 + 4), *(int *)((int)stk + 0 + 8), *(int *)((int)stk + 0 + 12), *(int *)((int)stk + 0 + 16), *(int *)((int)stk + 0 + 20), *(int *)((int)stk + 0 + 24));

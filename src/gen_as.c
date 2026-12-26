@@ -40,7 +40,7 @@ int kmiInitCallback(void);
 int kmiInitRenderer(void);
 int kmiInitializeBackGroundPlane(void);
 int kmytex_FBDeQueueEntry(int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlCommonTextureGetNextTextureIndex(void);
 int nlCreateTextureParam(int);
 int nlInitEvent(void);

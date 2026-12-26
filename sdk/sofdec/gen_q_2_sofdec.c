@@ -57,7 +57,7 @@ int nlSetPaletteMap(int, int);
 int nlCreateVertexBuffer_clx16(void);
 int nlCreateVertexBuffer_clx22(void);
 int nlSetPaletteData(int, int, int);
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int prefetch(int);
 int kmiFBallocQueue(int, int, int, int);
 int kmiInitializeDriver(void);
@@ -104,7 +104,7 @@ int kmiWriteRegister(int, int);
 int kmtex_GetTextureLevel(int, int);
 int kmyConvertAddress64to32(int);
 int longjmp(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlCloseEvent(int);
 int nlGetMatrix(int);
 int nlLoadMatrix(int);
@@ -320,7 +320,7 @@ int ADXB_Create(int a4, int a5, int a6, int a7)
     }
     t8 = 0x0;
     if (t0 != 8) {
-        memset(((t0 * 0xAC) + 0xC2FA5B4), 0x0, 0xAC);
+        game_memset(((t0 * 0xAC) + 0xC2FA5B4), 0x0, 0xAC);
         *(unsigned short *)((((t0 * 0xAC) + 0xC2FA5B4) + 0x0)) = 0x1;
         t5 = ADXPD_Create();
         *(unsigned int *)((((t0 * 0xAC) + 0xC2FA5B4) + 0x8)) = t5;

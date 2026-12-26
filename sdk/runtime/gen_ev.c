@@ -6,7 +6,7 @@ int _fmtout_putstr(int, int, int);
 int _fmtout_endstr(int);
 int _fmtout_outerr(int);
 int _xtostr(int, int, int, int);
-int strlen(int);
+int game_strlen(int);
 int _fmtout(int a4, int a5, int a6, int a7, int a8);
 
 int _fmtout(int a4, int a5, int a6, int a7, int a8)
@@ -1434,7 +1434,7 @@ int _fmtout(int a4, int a5, int a6, int a7, int a8)
     t320 = _builtin_get_fpscr();
     *(unsigned int *)(((int)stk + 8)) = R9;
     _builtin_set_fpscr((t320 & 0xFFF7FFFF));
-    t322 = strlen(R9);
+    t322 = game_strlen(R9);
     R0 = t322;
     goto L_C0879F0;
     L_C0879F0:;
@@ -1667,7 +1667,7 @@ int _fmtout(int a4, int a5, int a6, int a7, int a8)
     L_C0879E2:;
     _fmtout_intcnv(R4, R9, 0x78, R7);
     *(unsigned int *)(((int)stk + 8)) = R9;
-    t404 = strlen(R9);
+    t404 = game_strlen(R9);
     R0 = t404;
     goto L_C0879F0;
     L_C0879D2:;
@@ -1723,7 +1723,7 @@ int _fmtout(int a4, int a5, int a6, int a7, int a8)
     L_C08797C:;
     t422 = *(int *)((R3 + 0x0));
     *(unsigned int *)(((int)stk + 8)) = t422;
-    t423 = strlen(t422);
+    t423 = game_strlen(t422);
     *(unsigned int *)(((int)stk + 16)) = t423;
     t424 = *(int *)((R14 + 0x8));
     t425 = t424 == -1;
@@ -1859,7 +1859,7 @@ int _fmtout(int a4, int a5, int a6, int a7, int a8)
     t474 = *(signed char *)((R12 + 0x0));
     _fmtout_intcnv(R4, R9, t474, R7);
     *(unsigned int *)(((int)stk + 8)) = R9;
-    t477 = strlen(R9);
+    t477 = game_strlen(R9);
     R0 = t477;
     goto L_C0879F0;
     L_C0877E4:;

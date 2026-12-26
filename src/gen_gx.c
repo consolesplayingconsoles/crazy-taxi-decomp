@@ -21,7 +21,7 @@ int Sound_Request(int, int);
 int Start_OverArea(void);
 int Start_ReverseDriving(void);
 int TOANG2(int, float, float);
-int abs(int);
+int game_abs(int);
 int getReplayGetOffNo(int);
 int getReplayPassenger(int, int, int, int, int);
 int kyakuInDestArea(int);
@@ -401,7 +401,7 @@ void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5)
     L_C025172:;
     goto L_C025284;
     L_C025176:;
-    if (((int)(abs((*(short *)(((*(int *)((R14 + 0x18))) + 0x198))))) < (int)0x10)) goto L_C02518A;
+    if (((int)(game_abs((*(short *)(((*(int *)((R14 + 0x18))) + 0x198))))) < (int)0x10)) goto L_C02518A;
     goto L_C025186;
     L_C025186:;
     goto L_C025284;
@@ -949,7 +949,7 @@ void kyakuTaskExec(int a4, int a5, int a6, int a7, float f4, float f5)
     if (((*(int *)(((int)stk + 16))) != 0)) goto L_C024BEA;
     goto L_C024BD6;
     L_C024BD6:;
-    if (((int)(abs((*(int *)(((int)stk + 12))))) < (int)0xA)) goto L_C024BE6;
+    if (((int)(game_abs((*(int *)(((int)stk + 12))))) < (int)0xA)) goto L_C024BE6;
     goto L_C024BE2;
     L_C024BE2:;
     *(unsigned int *)(((int)stk + 16)) = R9;

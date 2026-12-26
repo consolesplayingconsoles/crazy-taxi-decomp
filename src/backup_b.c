@@ -16,7 +16,7 @@ int buStat(int);
 int buGetLastError(int);
 int buAnalyzeBackupFileImage(int, int);
 int buGetFileInfo(int, int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 
 /* manual: written by hand from the Dreamcast code; tools must not regenerate it */
 int LoadBackupData(int drive)
@@ -35,10 +35,10 @@ int LoadBackupData(int drive)
         return e;
     if ((e = buAnalyzeBackupFileImage((int)frame + 20, LOAD_BUF)) != 0)
         return e;
-    memmove((int)SAVE_COPY, frame[27], 0x25B0);                 /* the image's data pointer (+108) */
+    game_memmove((int)SAVE_COPY, frame[27], 0x25B0);                 /* the image's data pointer (+108) */
     *TAXI_BACKUP = *SAVE_COPY;
     if ((e = buGetFileInfo(drive, SAVE_NAME, (int)frame)) != 0)
         return e;
-    memmove(SAVE_TIME, (int)frame + 10, 8);
+    game_memmove(SAVE_TIME, (int)frame + 10, 8);
     return 0;
 }

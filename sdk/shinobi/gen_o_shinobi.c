@@ -17,7 +17,7 @@ int gdc_FileLoad(int, int, int);
 int gdc_StopStreamSongAll(void);
 int kbCfgIni(void);
 int kmiWriteRegister(int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int syCfgIIDCheckSum(int);
 int volumeToDb(int);
 int gdc_PlayStreamSong(int a4);
@@ -40,7 +40,7 @@ int syCfgGetIndividualID(int a4)
     }
     kbCfgIni();
     t1 = kbCfgGetId();
-    memmove(a4, (t1 + 0x2), 0x6);
+    game_memmove(a4, (t1 + 0x2), 0x6);
     t3 = syCfgIIDCheckSum(t1);
     t4 = 0x2;
     if (t3 != 0) {

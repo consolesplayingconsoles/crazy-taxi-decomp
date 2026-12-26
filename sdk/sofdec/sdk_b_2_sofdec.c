@@ -30,7 +30,7 @@ extern int kmiWriteRegister(int reg, int val);
 extern void ADXB_ExecOneWav4(char *o);
 extern void ADXB_ExecOneWav8(char *o);
 extern void ADXB_ExecOneWav16(char *o);
-extern void *memset(void *dst, int val, unsigned int n);
+extern void *game_memset(void *dst, int val, unsigned int n);
 
 
 int adxf_ChkPrmGfr(int a, int b)
@@ -79,6 +79,6 @@ void ADXPD_Destroy(int *p)
 {
     if (p) {
         *p = 0;
-        memset(p, 0, 52);
+        game_memset(p, 0, 52);
     }
 }

@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_m): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int syBtCfgSet(int);
 int syCfgConvLang(int);
 int syCfgGetDefaultLanguage(int);

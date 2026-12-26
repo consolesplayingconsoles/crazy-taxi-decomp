@@ -79,7 +79,7 @@ int ADXSTM_Close(int a);
 int ADXF_Ocbi(int a, int b);
 
 
-int abs(int a);
+int game_abs(int a);
 int nlCommonTextureConvertUVnum(int a);
 
 

@@ -35,7 +35,7 @@ int adxt_set_outpan(int);
 int gdFsOpen(int, int, int, int);
 int mwRnaErrCallFunc(int, int, int, int, int);
 int nlsndG2DmaRequest(int, int, int, int);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 int adxt_stat_decinfo(int a4);
 int mwlSbTrnsDat(int a4, int a5, int a6, int a7, int a8);
 int ADXSTM_OpenFileRange(int a4, int a5, int a6, int a7);
@@ -80,7 +80,7 @@ int ADXSTM_OpenFileRange(int a4, int a5, int a6, int a7)
     } else {
         t7 = ADXSTMF_Create(t0, a5, (((a6 << 8) << 2) << 1), a7);
         if (t7 != 0) {
-            strncpy((t7 + 0x40), a4, 0x20);
+            game_strncpy((t7 + 0x40), a4, 0x20);
             ADXSTM_Seek(t7, 0x0);
         }
     }

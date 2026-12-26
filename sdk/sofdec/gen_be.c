@@ -7,7 +7,7 @@ int mwRnaLockCs(int);
 int mwlSbGetWorkTbl(void);
 int SJRBF_Lock(void);
 int SJRBF_Unlock(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaErrCallFunc(int, ...);
 int mwRnaErrEntryFunc(int, int);
 int mwRnaGetPlaySw(int);

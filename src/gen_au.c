@@ -39,5 +39,5 @@ int nlTranslateV(int);
 int nlUnitMatrix(void);
 int paletteSetMode(int);
 int setBorderColor(int);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 

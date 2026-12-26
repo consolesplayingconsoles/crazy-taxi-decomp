@@ -10,7 +10,7 @@ int FBCompQueue(int *a, int *b, int *c, int *d);
 /* The device kind (by its id: 15, 33, 65, 122) as 0 to 3 in the work area; -256 for another id. */
 
 /* The C library's memmove: copies forward when d is below s, backward otherwise; returns d. */
-char *memmove(char *d, char *s, unsigned int n)
+char *game_memmove(char *d, char *s, unsigned int n)
 {
     unsigned int i;
 
@@ -27,7 +27,7 @@ char *memmove(char *d, char *s, unsigned int n)
 }
 
 /* The C library's strncmp: the difference of the last bytes compared. */
-int strncmp(unsigned char *a, unsigned char *b, unsigned int n)
+int game_strncmp(unsigned char *a, unsigned char *b, unsigned int n)
 {
     unsigned int i;
 

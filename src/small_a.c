@@ -175,7 +175,7 @@ int ADXSTM_Close(int a);
 int ADXF_Ocbi(int a, int b);
 
 
-int abs(int a);
+int game_abs(int a);
 int nlCommonTextureConvertUVnum(int a);
 
 int convergeRot(int a, int b, float k)
@@ -186,7 +186,7 @@ int convergeRot(int a, int b, float k)
 
     x = (unsigned short)a;
     y = (unsigned short)b;
-    if (abs(y - x) < 0x8000) {
+    if (game_abs(y - x) < 0x8000) {
         d = y - x;
     } else if (y > x) {
         d = 0xFFFF0000 + (y - x);

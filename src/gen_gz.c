@@ -3,7 +3,7 @@
 
 int CheckSetDrive(int, int);
 int buGetDiskInfo(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 void BupCompleteCallback(int a4, int a5, int a6);
 
 void BupCompleteCallback(int a4, int a5, int a6)
@@ -76,7 +76,7 @@ void BupCompleteCallback(int a4, int a5, int a6)
     *(unsigned int *)((R14 + 0x8)) = R13;
     *(unsigned int *)((R14 + 0xC)) = R13;
     *(unsigned int *)((R14 + 0x10)) = R13;
-    memset((R14 + 0x14), 0x0, 0x38);
+    game_memset((R14 + 0x14), 0x0, 0x38);
     *(unsigned int *)(((int)stk + 12)) = *(int *)((int)stk + 12);
     *(unsigned int *)(((int)stk + 8)) = *(int *)((int)stk + 8);
     *(unsigned int *)(((int)stk + 4)) = *(int *)((int)stk + 4);

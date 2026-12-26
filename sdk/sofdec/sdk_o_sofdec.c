@@ -1,7 +1,7 @@
 /* Small library functions (batch o): Kamui callback table init, the backup library's device copy and type, a file
    handle allocator, ADX file system init and finish, the SJ decoder's server loop. */
 
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 void ADXSJD_ExecHndl(char *p);
 
 /* Two tables of callback slots (an entry and a 0 argument, 16 bytes apart), the shared word cleared. */
@@ -14,10 +14,10 @@ void ADXSJD_ExecHndl(char *p);
 
 void ADXF_Init(void)
 {
-    memset((void *)0x0C2B9C38, 0, 0x300);
-    memset((void *)0x0C2B9F38, 0, 0x400);
-    memset((void *)0x0C2BA33C, 255, 0x1000);
-    memset((void *)0x0C2BB33C, 0, 32);
+    game_memset((void *)0x0C2B9C38, 0, 0x300);
+    game_memset((void *)0x0C2B9F38, 0, 0x400);
+    game_memset((void *)0x0C2BA33C, 255, 0x1000);
+    game_memset((void *)0x0C2BB33C, 0, 32);
     *(int *)0x0C2BB35C = 0;
     *(int *)0x0C2BA338 = 0;
 }
@@ -26,10 +26,10 @@ void ADXF_Finish(void)
 {
     *(int *)0x0C2BA338 = 0;
     *(int *)0x0C2BB35C = 0;
-    memset((void *)0x0C2BB33C, 0, 32);
-    memset((void *)0x0C2BA33C, 255, 0x1000);
-    memset((void *)0x0C2B9F38, 0, 0x400);
-    memset((void *)0x0C2B9C38, 0, 0x300);
+    game_memset((void *)0x0C2BB33C, 0, 32);
+    game_memset((void *)0x0C2BA33C, 255, 0x1000);
+    game_memset((void *)0x0C2B9F38, 0, 0x400);
+    game_memset((void *)0x0C2B9C38, 0, 0x300);
 }
 
 void ADXSJD_ExecServer(void)

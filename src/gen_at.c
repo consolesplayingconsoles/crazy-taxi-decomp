@@ -4,7 +4,7 @@
 int buGetFileInfo(int, int, int);
 int buIsReady(int);
 int buStat(int);
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 void CheckDrive(int a4, int a5, int a6);
 
 void CheckDrive(int a4, int a5, int a6)
@@ -95,7 +95,7 @@ void CheckDrive(int a4, int a5, int a6)
     if ((t27 != 0)) goto L_C040E96;
     goto L_C040E82;
     L_C040E82:;
-    if (((memcmp((((int)stk + 4) + 0xA), 0xC28CA98, 0x8)) != 0)) goto L_C040E96;
+    if (((game_memcmp((((int)stk + 4) + 0xA), 0xC28CA98, 0x8)) != 0)) goto L_C040E96;
     goto L_C040E92;
     L_C040E92:;
     R13 = (R14);

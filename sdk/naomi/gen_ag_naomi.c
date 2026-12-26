@@ -10,7 +10,7 @@ int buGetLastError(int);
 int buLoadFile(int, int, int, int);
 int buStat(int);
 int kmtex_GetTextureLevel(int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int nlMultiMatrix(int, float);
 int nlOuterProduct(int, int, int);
 int nlUnitVector(int);

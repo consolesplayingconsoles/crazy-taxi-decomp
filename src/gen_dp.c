@@ -59,8 +59,8 @@ struct o8_uint { char p[0x8]; unsigned int v; };
 
 
 int longjmp(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int mwlSbGetPitch(int, int, int);
 int nlFastSinCos(int, int, int);
 int nlMultiMatrix(int);

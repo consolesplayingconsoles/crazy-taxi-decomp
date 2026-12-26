@@ -74,7 +74,7 @@ int kmiSetSysConfigFlag(int);
 int kmiWaitVlank(void);
 int kmiWriteRegister(int, int);
 int kmyConvertAddress64to32(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int menuPutSprites(int, int, int, int);
 int mpdrv_insertnop(int);
 int mpdrv_set_allstatreq_ns(void);

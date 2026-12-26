@@ -82,7 +82,7 @@ void adxf_CloseSjStm(int *obj)
 }
 
 
-int abs(int a);
+int game_abs(int a);
 int nlCommonTextureConvertUVnum(int a);
 
 

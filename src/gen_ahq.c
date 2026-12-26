@@ -7,6 +7,6 @@ int buGetFileSize(int, int);
 int buGetLastError(int);
 int buLoadFile(int, int, int, int);
 int buStat(int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 void LoadBackupData(int a4);
 

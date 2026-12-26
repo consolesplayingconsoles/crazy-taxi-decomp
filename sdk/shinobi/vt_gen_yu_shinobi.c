@@ -38,7 +38,7 @@ int gdGdcGetCmdStat(int, int);
 int kmSetBorderColor(int, ...);
 int kmyRegisterBGPlane(int);
 int kmyiSetScreenSize(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int motFileLoadStep(int, int, int, int);
 int motionSet(int, int, int, int, int, int, float);
 int nlCalcPoint(int, int);

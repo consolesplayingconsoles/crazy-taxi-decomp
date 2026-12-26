@@ -14,7 +14,7 @@ int mwSbSetPan(int, int, int);
 int mwSbSetExPrm(int, int, int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaErrCallFunc(int, ...);
 float nlLength(int, int);
 int nlObjPutUseViewMatrix(int);

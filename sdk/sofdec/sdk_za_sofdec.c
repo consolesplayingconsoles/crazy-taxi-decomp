@@ -6,7 +6,7 @@ extern void SJRBF_Error(void);
 extern void SJRBF_Reset(void *sj);
 extern void SJUNI_Error(void);
 extern void SJUNI_Reset(void *sj);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern void ADX_GetCoefficient(int cutoff, int rate, short *k0, short *k1);
 extern void kmiWriteRegister(unsigned int reg, unsigned int val);
 
@@ -105,13 +105,13 @@ int *ADXPD_Create(void)
         return 0;
     }
     pd = (int *)(0x0C2FD29C + i * 52);
-    memset(pd, 0, 52);
+    game_memset(pd, 0, 52);
     pd[0] = 1;
     pd[1] = i;
     pd[2] = 0;
     pd[3] = 0;
     ADX_GetCoefficient(500, 44100, (short *)(pd + 12), (short *)((char *)pd + 50));
-    memset(pd + 10, 0, 8);
+    game_memset(pd + 10, 0, 8);
     return pd;
 }
 

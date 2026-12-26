@@ -9,7 +9,7 @@ typedef struct { short x, y, z; } AngleR;
 int Model_Put_Sprite3D(int, int, AngleR, float, int);      /* manual: the definition's parameters (gen_wn.c); this file does not call it */
 float nlSinfReduce(int, float);
 int nlCalcVector(int, int);
-int abs(int);
+int game_abs(int);
 int FcvPlayBuffer(int, int);
 int FcvStoreBuffer(int, int, float);
 int ResetFadeColor(void);

@@ -57,7 +57,7 @@ int nlSetPaletteMap(int, int);
 int nlCreateVertexBuffer_clx16(void);
 int nlCreateVertexBuffer_clx22(void);
 int nlSetPaletteData(int, int, int);
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int prefetch(int);
 int kmiFBallocQueue(int, int, int, int);
 int kmiInitializeDriver(void);
@@ -104,7 +104,7 @@ int kmiWriteRegister(int, int);
 int kmtex_GetTextureLevel(int, int);
 int kmyConvertAddress64to32(int);
 int longjmp(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlCloseEvent(int);
 int nlGetMatrix(int);
 int nlLoadMatrix(int);
@@ -285,12 +285,12 @@ int ovMdlDeleteTbl(int a4)
     int t1;
     int t2;
 
-    t0 = memcmp((a4 + 0x30), 0xC174DC8, 0x10);
+    t0 = game_memcmp((a4 + 0x30), 0xC174DC8, 0x10);
     t5 = 0xFFFFFFFF;
     if (t0 == 0) {
         t1 = 0x1;
         for (;;) {
-            t2 = memcmp((((((t1 << 2) << 2) << 1) + (a4 + 0x20)) + 0x10), 0xC174DD8, 0x10);
+            t2 = game_memcmp((((((t1 << 2) << 2) << 1) + (a4 + 0x20)) + 0x10), 0xC174DD8, 0x10);
             if (t2 != 0) {
                 ovLibDeleteTbl(((((t1 << 2) << 2) << 1) + (a4 + 0x20)));
                 t1 = (t1 + 0x1);

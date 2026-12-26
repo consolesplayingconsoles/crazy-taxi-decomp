@@ -5,11 +5,11 @@ range 0c14ab88 0c1789b0 SDK libraries (374 of 983 functions matched SDK signatur
 range 0c0739c0 0c089f26 NAOMI library (nl*, sprites, textures; NAOMI SDK 001002) and the C runtime
 func 0c03a9ee __init_dteapi_cc_f
 func 0c075f70 nlRand
-func 0c081414 memmove
-func 0c081458 memset
-func 0c081484 strlen
-func 0c081494 strncmp
-func 0c087ea4 strncpy
+func 0c081414 game_memmove
+func 0c081458 game_memset
+func 0c081484 game_strlen
+func 0c081494 game_strncmp
+func 0c087ea4 game_strncpy
 func 0c0887e0 _app_coss
 func 0c088e64 _allzero
 func 0c0892e4 _rsfts

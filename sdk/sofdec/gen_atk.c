@@ -7,7 +7,7 @@ int ADXRNA_SetPlaySw(int, int, int, int);
 int ADXSJD_GetBlkSmpl(int);
 int ADXSJD_GetStat(int);
 int ADXT_GetNumChan(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int adxt_stat_prep(int a4, int a5, int a6, int a7);
 struct o48_int { char p[0x48]; int v; };
 struct o71_uchar { char p[0x71]; unsigned char v; };
@@ -100,7 +100,7 @@ int adxt_stat_prep(int a4, int a5, int a6, int a7)
     L_C169338:;
     t34 = *(int *)((R10 + 0x0));
     t37 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)((t34 + 0x0))) + 0x18)))))(t34, 0x0, R9, (((int)stk + 4) + 0xC));
-    memset((*(int *)(((int)stk + 16))), 0x0, (*(int *)(((int)stk + 20))));
+    game_memset((*(int *)(((int)stk + 16))), 0x0, (*(int *)(((int)stk + 20))));
     t44 = (int)(R13 + 0x1) < (int)R12;
     R0 = ((((int (*)(int, int, int))((*(int *)(((*(int *)((t34 + 0x0))) + 0x20)))))(t34, 0x1, (((int)stk + 4) + 0xC))));
     R10 = ((R10 + 0x4));

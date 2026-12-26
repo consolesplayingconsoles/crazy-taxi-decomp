@@ -4,7 +4,7 @@
 int _rnd(int, int);
 int _mult64(int, int, int, int);
 int _pow10(int, int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int _power(int a4, int a5, int a6);
 

@@ -131,7 +131,7 @@ int read_dir(int drive)
 extern int direntry(int drive, int i);
 extern int check_file_correct(int drive, char *name);
 extern int direntry_dirty(int drive, int i);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern int search_dir(int drive, char *name, int *info);
 
 /* Delete a file: free its FAT chain (each block marked 0xFFFC), clear its directory entry and mark
@@ -158,7 +158,7 @@ int clear_file(int drive, char *name)
             blk = next;
         }
     }
-    memset((void *)e, 0, 32);
+    game_memset((void *)e, 0, 32);
     direntry_dirty(drive, idx);
     return 0;
 }

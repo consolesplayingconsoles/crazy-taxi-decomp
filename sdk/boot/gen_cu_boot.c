@@ -21,7 +21,7 @@ int camRestore(void);
 int camSetEye(int, int);
 int camSetTarget(int, int);
 int kmRenderTexture(int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int menuCursor(int, int, int);
 int menuPutSprites(int, int, int, int);
 int nlGetAverageVector(int, int, int, float, float);

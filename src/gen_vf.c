@@ -3,7 +3,7 @@
 
 int callNameDelete(void);
 int callNameEntry(void);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int menuCursor(int, int, int);
 int menuPutSprites(int, int, int, int);
 int windowEnterStep(int);
@@ -50,7 +50,7 @@ int windowNameSelect(void)
         menuPutSprites(0xC0A1D98, 0xC2A1A84, 0x190, (((((t37 << 2) + t37) << 2) << 2) + 0x88));
     }
     if ((((*(int *)0xC2A1208) & 4) != 0) && (t44 = (((struct o8_int *)0xC2A11C4)->v), (t44 & 2) != 0)) {
-        memmove(0xC2A1248, ((short)((short)((((struct o0_int *)0xC2A11C4)->v)) * (short)0x788) + 0xC28A4F8), 0x4);
+        game_memmove(0xC2A1248, ((short)((short)((((struct o0_int *)0xC2A11C4)->v)) * (short)0x788) + 0xC28A4F8), 0x4);
         if ((*(int *)((0xC2A11DC + (((((struct o14_int *)0xC2A11C4)->v)) << 2)))) != 2) {
             t52 = *(int *)((0xC2A11DC + (((((struct o14_int *)0xC2A11C4)->v)) << 2)));
             if (t52 == 3) {

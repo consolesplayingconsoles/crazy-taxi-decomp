@@ -1,18 +1,18 @@
 /* Small library functions (batch u): SJ buffer destroys, the SJ decoder clears, the stream start. */
 
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 int ADXSTM_Tell(int *h);
 
 void ADXERR_Init(void)
 {
-    memset((void *)0x0C2F4E1C, 0, 256);
+    game_memset((void *)0x0C2F4E1C, 0, 256);
     *(int *)0x0C178630 = 0;
     *(int *)0x0C178634 = 0;
 }
 
 void ADXERR_Finish(void)
 {
-    memset((void *)0x0C2F4E1C, 0, 256);
+    game_memset((void *)0x0C2F4E1C, 0, 256);
     *(int *)0x0C178630 = 0;
     *(int *)0x0C178634 = 0;
 }
@@ -34,7 +34,7 @@ int ADXSTM_Start(int *h)
 void SJMEM_Destroy(int *h)
 {
     if (h) {
-        memset(h, 0, 36);
+        game_memset(h, 0, 36);
         h[1] = 0;
     }
 }
@@ -42,7 +42,7 @@ void SJMEM_Destroy(int *h)
 void SJRBF_Destroy(int *h)
 {
     if (h) {
-        memset(h, 0, 48);
+        game_memset(h, 0, 48);
         h[1] = 0;
     }
 }
@@ -50,7 +50,7 @@ void SJRBF_Destroy(int *h)
 void SJUNI_Destroy(int *h)
 {
     if (h) {
-        memset(h, 0, 48);
+        game_memset(h, 0, 48);
         ((char *)h)[4] = 0;
     }
 }

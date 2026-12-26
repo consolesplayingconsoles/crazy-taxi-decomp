@@ -1,7 +1,7 @@
 /* Small library functions (batch t): vmsfs slot accessors, SJ/ADX field setters and resets, G2 DMA state flags, small
    wrappers. Globals are addressed directly where the decomp has no name for them yet. */
 
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 int gdGdcReqCmd(int a, int b);
 int gdGdcCheckDmaTrans(void);
 int gdGdcExecServer(void);

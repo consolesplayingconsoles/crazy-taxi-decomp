@@ -11,7 +11,7 @@ int fcvHermiteAngle(int, int, float);
 int nlObjPutMVAsm(int, int, int, int);
 int buInit(int, int, int, int);
 extern float getNearLineIndex();
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlAddVector(int, int);
 float nlLength(int, int);
 int nlMakeModelProjectMatrix_objput(void);

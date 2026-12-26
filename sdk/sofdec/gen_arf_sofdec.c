@@ -23,7 +23,7 @@ int nlSetWindowSize(float, float, float, float);
 int nlSysInitStripContextBG(int);
 int nlSysInitStripContextVtx(int);
 int nl_system_config_init(int);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 int sys_init(void);
 void nlInitLibrary0(int a4, int a5, int a6);
 int ADXSTM_OpenFname(int a4, int a5, int a6, int a7);
@@ -75,7 +75,7 @@ int ADXSTM_OpenFname(int a4, int a5, int a6, int a7)
         } else {
             t14 = ADXSTMF_Create(t0, 0x0, (*(int *)(((int)stk + 0))), (*(int *)(((int)stk + 4))));
             if (t14 != 0) {
-                strncpy((t14 + 0x40), a4, 0x20);
+                game_strncpy((t14 + 0x40), a4, 0x20);
             }
         }
     }

@@ -4,7 +4,7 @@
 
 typedef struct { int w[3]; } Stk3;
 extern float _builtin_sqrtf(float);
-int abs(int);
+int game_abs(int);
 int adxb_DecodeInfoAiffSub(int, int, int, int, int);
 int ballInit(int);
 int buIsFormat(int);
@@ -16,7 +16,7 @@ float cpuLineXAtZ(Stk3, Stk3, float);
 int direntry(int, int);
 int direntry_dirty(int, int);
 int get_fat(int, int, int, int);
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int miniBallObjSpawn(void);
 int miniBowlingScore(void);
 int miniLaunchBall(void);

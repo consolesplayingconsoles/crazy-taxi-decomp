@@ -55,7 +55,7 @@ static void iaOcbwb(void *p)
 int kmiExecuteDMAChain(void);
 int kmiFatalErrorEntry(int);
 int kmiFinalizeRender(void);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaDestroy(int);
 int mwRnaStop(int);
 int nlSprPut(int);

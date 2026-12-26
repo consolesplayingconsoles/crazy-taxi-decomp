@@ -74,8 +74,8 @@ int kmiDefaultInterruptHandler(int);
 int kmiFBfree(int);
 int kmiReadRegister(int);
 int kmiTXalloc(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int mwRnaGetPlaySw(int);
 int mwRnaGetTransSw(int);
 int mwRnaSetPlaySw(int, int);
@@ -164,8 +164,8 @@ void vmsfs_init(int a4, int a5, int a6)
         *(unsigned int *)((t0 + 0x0)) = 0x0;
         t0 = (t0 + 0x4);
     } while ((unsigned int)t0 < (unsigned int)0xC2EF3F0);
-    memset(0xC2EE978, 0x0, 0x14);
-    memset(0xC2EE990, 0x0, 0xA40);
+    game_memset(0xC2EE978, 0x0, 0x14);
+    game_memset(0xC2EE990, 0x0, 0xA40);
     vmsfs_setdevicetype(0x0);
     (((struct o8_uint *)0xC2F3890)->v) = 0x0;
     t4 = 0x0;
@@ -191,7 +191,7 @@ void vmsfs_init(int a4, int a5, int a6)
     (((struct o4_uint *)0xC2F3890)->v) = 0x0;
     vmsfs_setretry(0xA);
     t14 = (((struct o0_int *)0xC2F3890)->v);
-    memset(0xC2F3650, 0x0, (((((t14 << 2) << 1) + t14) << 2) << 1));
+    game_memset(0xC2F3650, 0x0, (((((t14 << 2) << 1) + t14) << 2) << 1));
     vmsio_init();
 }
 

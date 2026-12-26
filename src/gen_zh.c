@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int GetStopPosCenter(int, int, int);
-int abs(int);
+int game_abs(int);
 extern int getNearLineIndex();
 float navi_GetRouteTbl(int, int, int);
 float nlLength(int, int);
@@ -210,7 +210,7 @@ float kyakuInitStops(int a4, int a5, int a6, int a7, float f4)
     R4 = ((R4 - (*(int *)((R12 + 0x0)))));
     goto L_C025954;
     L_C025954:;
-    t89 = abs(R4);
+    t89 = game_abs(R4);
     t90 = *(signed char *)((((R14 + 0x18) + R10) + 0x0));
     t92 = *(int *)((((short)((((t90 << 1) + t90) << 2) << 1) + R13) + 0x28));
     { struct mv3 { int w[3]; }; *(struct mv3 *)((((int)stk + 8) + 0x10)) = *(struct mv3 *)(((((t92 << 1) + t92) << 2) + (*(int *)((R11 + 0x0))))); }

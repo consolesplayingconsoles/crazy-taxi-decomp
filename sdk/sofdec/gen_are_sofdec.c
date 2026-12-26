@@ -12,7 +12,7 @@ int gdGdcReqCmd(int, int);
 int kdRecvFrame(void);
 int kdSetCallback(int, int, int);
 int kmSetColorClampValue(int, int, int, int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_dpf(int, ...);
 int mpdrv_set_dreset_ns(int);
 int mwRnaErrEntryFunc(int, int);
@@ -74,8 +74,8 @@ int mwRnaInit(void)
     int t13;
 
     mwRnaInitCs();
-    memset(0xC2F605C, 0x0, 0x480);
-    memset(0xC2F64DC, 0x0, 0x820);
+    game_memset(0xC2F605C, 0x0, 0x480);
+    game_memset(0xC2F64DC, 0x0, 0x820);
     t3 = 0x0;
     t4 = 0xC2F6CFC;
     for (;;) {

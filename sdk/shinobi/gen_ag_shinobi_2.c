@@ -8,7 +8,7 @@ struct o24_uint { char p[0x24]; unsigned int v; };
 struct o28_uint { char p[0x28]; unsigned int v; };
 struct o2C_uint { char p[0x2C]; unsigned int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
-int free(int);
+int game_free(int);
 int syMallocChangeIF(int);
 int syMallocInit(int a4, int a5);
 int bootRelocate(void);
@@ -26,6 +26,6 @@ int syMallocInit(int a4, int a5)
     syMallocChangeIF(0x0);
     t1 = (((struct o24_int *)0xC2B9338)->v);
     *(unsigned int *)((t1 + 0x4)) = ((unsigned int)((unsigned int)((unsigned int)(a5 & 0xFFFFFFE0) >> 2) >> 2) >> 1);
-    return free((t1 + 0x20));
+    return game_free((t1 + 0x20));
 }
 

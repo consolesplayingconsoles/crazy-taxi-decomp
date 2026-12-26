@@ -17,7 +17,7 @@ int nlAddVector3op(int, int, int);
 int nlInitInterrupt0(int);
 int nlstripSetVertexContextTex(int, int);
 int nldispstripTexOfsSub(int, int);
-int abs(int);
+int game_abs(int);
 int kmytex_FBAllocEntry(void);
 int kmytex_FBEnQueueTop(int, int, int);
 int kmiVQallocFB(int, int, int, int, int, int);

@@ -31756,8 +31756,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - exactly 5
 - the cases run 44 of 50 instructions
 
-### abs (`0C0813D0`, 14 bytes, `sdk/runtime/sdk_h_runtime.c`)
-- equivalent on 2 development and 2 holdout cases, in `tests/sdk_h_runtime/abs.json`
+### game_abs (`0C0813D0`, 14 bytes, `sdk/runtime/sdk_h_runtime.c`)
+- equivalent on 2 development and 2 holdout cases, in `tests/sdk_h_runtime/game_abs.json`
 - 5
 - -5
 - 0
@@ -38969,8 +38969,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - live RAM (Total Records screen)
 - the cases run 33 of 33 instructions
 
-### cos (`0C087E40`, 58 bytes, `sdk/runtime/gen_cx_runtime.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_cx_runtime/cos.json`
+### game_cos (`0C087E40`, 58 bytes, `sdk/runtime/gen_cx_runtime.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_cx_runtime/game_cos.json`
 - case 0
 - case 1
 - case 2
@@ -41030,8 +41030,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 33
 - the cases run 78 of 104 instructions
 
-### free (`0C14F6EA`, 10 bytes, `sdk/runtime/sdk_zf_runtime.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/sdk_zf_runtime/free.json`
+### game_free (`0C14F6EA`, 10 bytes, `sdk/runtime/sdk_zf_runtime.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/sdk_zf_runtime/game_free.json`
 - case 0
 - case 2
 - case 4
@@ -59268,8 +59268,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 72
 - the cases run 47 of 47 instructions
 
-### malloc (`0C14F61C`, 10 bytes, `sdk/runtime/sdk_zf_runtime.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/sdk_zf_runtime/malloc.json`
+### game_malloc (`0C14F61C`, 10 bytes, `sdk/runtime/sdk_zf_runtime.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/sdk_zf_runtime/game_malloc.json`
 - case 0
 - case 2
 - case 4
@@ -59308,8 +59308,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 35
 - the cases run 5 of 5 instructions
 
-### memcmp (`0C0813E0`, 52 bytes, `sdk/runtime/sdk_m_runtime.c`)
-- equivalent on 3 development and 2 holdout cases, in `tests/sdk_m_runtime/memcmp.json`
+### game_memcmp (`0C0813E0`, 52 bytes, `sdk/runtime/sdk_m_runtime.c`)
+- equivalent on 3 development and 2 holdout cases, in `tests/sdk_m_runtime/game_memcmp.json`
 - equal 3
 - differ at 2
 - n 0
@@ -59356,8 +59356,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 81
 - the cases run 27 of 27 instructions
 
-### memmove (`0C081414`, 68 bytes, `sdk/runtime/sdk_v_runtime.c`)
-- equivalent on 3 development and 3 holdout cases, in `tests/sdk_v_runtime/memmove.json`
+### game_memmove (`0C081414`, 68 bytes, `sdk/runtime/sdk_v_runtime.c`)
+- equivalent on 3 development and 3 holdout cases, in `tests/sdk_v_runtime/game_memmove.json`
 - same
 - forward (d below s)
 - backward (d above s)
@@ -59366,8 +59366,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - overlap by 1 backward
 - the cases run 34 of 34 instructions
 
-### memset (`0C081458`, 24 bytes, `sdk/runtime/sdk_b_runtime.c`)
-- equivalent on 4 development and 3 holdout cases, in `tests/sdk_b_runtime/memset.json`
+### game_memset (`0C081458`, 24 bytes, `sdk/runtime/sdk_b_runtime.c`)
+- equivalent on 4 development and 3 holdout cases, in `tests/sdk_b_runtime/game_memset.json`
 - n=0
 - n=1
 - n=13
@@ -86703,8 +86703,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - thirteen
 - the cases run 13 of 13 instructions
 
-### strcmp (`0C087E90`, 14 bytes, `sdk/runtime/gen_arm.c`)
-- equivalent on 18 development and 18 holdout cases, in `tests/gen_arm/strcmp.json`
+### game_strcmp (`0C087E90`, 14 bytes, `sdk/runtime/gen_arm.c`)
+- equivalent on 18 development and 18 holdout cases, in `tests/gen_arm/game_strcmp.json`
 - case 4
 - case 7
 - case 8
@@ -86743,8 +86743,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - case 107
 - the cases run 7 of 7 instructions
 
-### strcpy (`0C081470`, 16 bytes, `sdk/runtime/gen_ez.c`)
-- equivalent on 3 development and 3 holdout cases, in `tests/gen_ez/strcpy.json`
+### game_strcpy (`0C081470`, 16 bytes, `sdk/runtime/gen_ez.c`)
+- equivalent on 3 development and 3 holdout cases, in `tests/gen_ez/game_strcpy.json`
 - hand: strcpy '' dst 0C800000 src 0C810000
 - hand: strcpy 'HELLO' dst 0C800001 src 0C810000
 - hand: strcpy 'Doraemon' dst 0C800002 src 0C810001
@@ -86753,8 +86753,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - hand: strcpy '0123456789ABCDEFGHIJ' dst 0C800003 src 0C810002
 - the cases run 8 of 8 instructions
 
-### strlen (`0C081484`, 16 bytes, `sdk/runtime/sdk_c_runtime.c`)
-- equivalent on 3 development and 3 holdout cases, in `tests/sdk_c_runtime/strlen.json`
+### game_strlen (`0C081484`, 16 bytes, `sdk/runtime/sdk_c_runtime.c`)
+- equivalent on 3 development and 3 holdout cases, in `tests/sdk_c_runtime/game_strlen.json`
 - empty
 - one
 - word
@@ -86763,8 +86763,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - two
 - the cases run 8 of 8 instructions
 
-### strncmp (`0C081494`, 62 bytes, `sdk/runtime/sdk_v_runtime.c`)
-- equivalent on 3 development and 4 holdout cases, in `tests/sdk_v_runtime/strncmp.json`
+### game_strncmp (`0C081494`, 62 bytes, `sdk/runtime/sdk_v_runtime.c`)
+- equivalent on 3 development and 4 holdout cases, in `tests/sdk_v_runtime/game_strncmp.json`
 - equal
 - differ
 - both end early
@@ -86774,8 +86774,8 @@ Functions whose C behaves like the original on every test case (`tools/sim/equiv
 - a shorter
 - the cases run 31 of 31 instructions
 
-### strncpy (`0C087EA4`, 46 bytes, `sdk/runtime/sdk_e_runtime.c`)
-- equivalent on 4 development and 4 holdout cases, in `tests/sdk_e_runtime/strncpy.json`
+### game_strncpy (`0C087EA4`, 46 bytes, `sdk/runtime/sdk_e_runtime.c`)
+- equivalent on 4 development and 4 holdout cases, in `tests/sdk_e_runtime/game_strncpy.json`
 - short src, pads
 - exact fit
 - truncated

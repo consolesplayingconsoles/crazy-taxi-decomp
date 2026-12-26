@@ -4,7 +4,7 @@
 int ADXSJD_Create(int, int, int);
 int ADXT_Destroy(int);
 int SJRBF_Create(int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int thunk_ADXRNA_Create(int, int, int);
 int ADXT_Create(int a4, int a5, int a6);
 struct o3C_short { char p[0x3C]; short v; };
@@ -82,7 +82,7 @@ int ADXT_Create(int a4, int a5, int a6)
     if ((R4 == 8)) goto L_C151DBE;
     goto L_C151CF2;
     L_C151CF2:;
-    memset(((R4 * R10) + R5), 0x0, R10);
+    game_memset(((R4 * R10) + R5), 0x0, R10);
     *(unsigned char *)((((R4 * R10) + R5) + 0x3)) = R12;
     *(unsigned int *)((((R4 * R10) + R5) + 0x20)) = (((((((R12 << 8) + R12) << 2) << 2) << 1) << 1) + R11);
     *(unsigned int *)((((R4 * R10) + R5) + 0x24)) = (((((unsigned int)((unsigned int)((unsigned int)(((R1008) - ((((((R12 << 8) + R12) << 2) << 2) << 1) << 1)) - 36) >> 8) >> 2) >> 1) << 8) << 2) << 1);

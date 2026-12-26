@@ -3,7 +3,7 @@
 
 extern int _builtin_get_imask(void);
 extern void _builtin_set_imask(int);
-int malloc(int, int);
+int game_malloc(int, int);
 int syMalloc_default_calloc(int a4, int a5);
 
 int syMalloc_default_calloc(int a4, int a5)
@@ -21,7 +21,7 @@ int syMalloc_default_calloc(int a4, int a5)
     *(unsigned short *)(((int)stk + 4)) = (_builtin_get_imask());
     _builtin_set_imask(0xF);
     t1 = *(short *)(((int)stk + 4));
-    t2 = malloc((a5 * a4), a5);
+    t2 = game_malloc((a5 * a4), a5);
     if (t2 != 0) {
         t6 = 0x0;
         if ((unsigned int)0x0 < (unsigned int)(a5 * a4)) {

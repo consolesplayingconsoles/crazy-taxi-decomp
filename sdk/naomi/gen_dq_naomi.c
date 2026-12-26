@@ -6,8 +6,8 @@ int nlSetWindowSize(float, float, float, float);
 int nl_set_cnv_proj_pers(void);
 int _lsfts(int, int, int);
 int _pow5(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int _pow10(int a4, int a5, int a6);
 int nlRenderTextureBegin(int a4);
 

@@ -39,7 +39,7 @@ int kmiFatalErrorEntry(int);
 int kmytex_FBDeQueueEntry(int, int, int);
 int kmytex_FBEnQueueEntry(int, int, int);
 int make_header(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_clear_deviceinfo(int);
 int mpdrv_init_globals(void);
 int mpdrv_make_deviceinfo(int, int, int);

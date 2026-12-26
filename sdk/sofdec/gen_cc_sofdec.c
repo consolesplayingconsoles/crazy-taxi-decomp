@@ -50,7 +50,7 @@ struct oC_uint { char p[0xC]; unsigned int v; };
 int kmiExecuteDMAChain(void);
 int kmiFatalErrorEntry(int);
 int kmiFinalizeRender(void);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaDestroy(int);
 int mwRnaStop(int);
 int nlSprPut(int);
@@ -104,8 +104,8 @@ int mwRnaFinish(void)
         t6 = (t6 + 0x90);
         t5 = (t5 + 0x90);
     } while ((unsigned int)t6 < (unsigned int)0xC2F64DC);
-    memset(0xC2F605C, 0x0, 0x480);
-    memset(0xC2F64DC, 0x0, 0x820);
+    game_memset(0xC2F605C, 0x0, 0x480);
+    game_memset(0xC2F64DC, 0x0, 0x820);
     t12 = 0x0;
     t13 = 0xC2F6CFC;
     do {

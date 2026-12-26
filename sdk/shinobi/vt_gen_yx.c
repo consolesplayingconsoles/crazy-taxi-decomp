@@ -25,7 +25,7 @@ int kmGetFreeTextureMem(int, int);
 int kmSetColorClampValue(Stk4);
 int kmyRegisterCallback(int, int, int);
 int kmyRequestCallback(int, int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlCalcPoint(int, int);
 int nlCalcVector(int, int);
 int nlCopyMatrix(int, int, float, float, float, float, float, float);

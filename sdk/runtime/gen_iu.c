@@ -7,7 +7,7 @@ int _setsbit(int, int, int);
 int _mult64(int, int, int, int);
 int _power(int, int, int);
 int _rsfts(int, int, int);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int _calcnpw(int a4, int a5, int a6, int a7);
 
 int _calcnpw(int a4, int a5, int a6, int a7)
@@ -77,6 +77,6 @@ int _calcnpw(int a4, int a5, int a6, int a7)
     *(unsigned short *)(((int)stk + 4)) = 0x3F;
     _rnd((((int)stk + 4) + 0x14), 0x40);
     t26 = *(int *)(((int)stk + 16));
-    t27 = memmove(t26, (((int)stk + 4) + 0x14), 0x8);
+    t27 = game_memmove(t26, (((int)stk + 4) + 0x14), 0x8);
     return t27;
 }

@@ -54,7 +54,7 @@ void kmytex_FBDeQueueEntry(int *head, int *tail, int *node)
     }
 }
 
-int abs(int a);
+int game_abs(int a);
 int nlCommonTextureConvertUVnum(int a);
 
 

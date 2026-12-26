@@ -5,11 +5,11 @@ int BupSave(int, int, int, int);
 int buCalcBackupFileSize(int, int, int);
 int buMakeBackupFileImage(int, int);
 int buStat(int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int nlFree(int);
 int nlMalloc(int);
-int strcpy(int, int);
+int game_strcpy(int, int);
 int MakeBackupHeadInfo(int a4, int a5, int a6, int a7);
 
 int MakeBackupHeadInfo(int a4, int a5, int a6, int a7)
@@ -41,10 +41,10 @@ int MakeBackupHeadInfo(int a4, int a5, int a6, int a7)
     *(unsigned int *)(((int)stk + 8)) = R5;
     *(unsigned int *)(((int)stk + 4)) = R6;
     *(unsigned int *)(((int)stk + 12)) = R7;
-    memset((((int)stk + 4) + 0xC), 0x0, 0x60);
-    strcpy((((int)stk + 4) + 0xC), 0xC09DB5C);
-    strcpy((((int)stk + 4) + 0x1E), 0xC09DB6C);
-    memmove((((int)stk + 4) + 0x40), 0xC0EEC73, 0x10);
+    game_memset((((int)stk + 4) + 0xC), 0x0, 0x60);
+    game_strcpy((((int)stk + 4) + 0xC), 0xC09DB5C);
+    game_strcpy((((int)stk + 4) + 0x1E), 0xC09DB6C);
+    game_memmove((((int)stk + 4) + 0x40), 0xC0EEC73, 0x10);
     *(unsigned int *)(((int)stk + 84)) = 0xC0EEC83;
     *(unsigned int *)(((int)stk + 88)) = 0xC0EECA3;
     *(unsigned short *)(((int)stk + 92)) = 0x3;

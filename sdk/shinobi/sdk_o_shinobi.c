@@ -1,7 +1,7 @@
 /* Small library functions (batch o): Kamui callback table init, the backup library's device copy and type, a file
    handle allocator, ADX file system init and finish, the SJ decoder's server loop. */
 
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 void ADXSJD_ExecHndl(char *p);
 
 /* Two tables of callback slots (an entry and a 0 argument, 16 bytes apart), the shared word cleared. */

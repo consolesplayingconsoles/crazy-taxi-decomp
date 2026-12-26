@@ -32,7 +32,7 @@ extern void kmFlipFrameBuffer();
 extern void kmSetFogDensity(int w);
 
 
-void *memset(void *dst, int val, unsigned int n)
+void *game_memset(void *dst, int val, unsigned int n)
 {
     unsigned int i;
     char *p = (char *)dst;

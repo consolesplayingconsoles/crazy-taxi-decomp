@@ -50,7 +50,7 @@ struct oC_uint { char p[0xC]; unsigned int v; };
 int kmiExecuteDMAChain(void);
 int kmiFatalErrorEntry(int);
 int kmiFinalizeRender(void);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaDestroy(int);
 int mwRnaStop(int);
 int nlSprPut(int);

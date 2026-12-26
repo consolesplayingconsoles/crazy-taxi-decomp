@@ -6,7 +6,7 @@ extern void SJRBF_Error(void);
 extern void SJRBF_Reset(void *sj);
 extern void SJUNI_Error(void);
 extern void SJUNI_Reset(void *sj);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern void ADX_GetCoefficient(int cutoff, int rate, short *k0, short *k1);
 extern void kmiWriteRegister(unsigned int reg, unsigned int val);
 

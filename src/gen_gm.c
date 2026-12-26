@@ -3,8 +3,8 @@
 
 int GetNowLanguage(int);
 int PutVM_Message(int, int, int, float, float);
-int memcmp(int, int, int);
-int memmove(int, int, int);
+int game_memcmp(int, int, int);
+int game_memmove(int, int, int);
 int menuCursor(int, int, int);
 int putLevelCTFontAssist(int, int, int, int, int);
 int windowEnterStep(int);
@@ -34,10 +34,10 @@ int windowNameConfirm(void)
     int stk[19];
 
     if ((windowOpenStep(0xA)) == 1) {
-        memmove(0xC2A124C, ((short)((short)((((struct o0_short *)0xC2A11C4)->v)) * (short)0x788) + 0xC28A4F8), 0x4);
+        game_memmove(0xC2A124C, ((short)((short)((((struct o0_short *)0xC2A11C4)->v)) * (short)0x788) + 0xC28A4F8), 0x4);
     }
     menuCursor(0x1, 0x2, 0x0);
-    if ((memcmp(0xC2A124C, 0xC0A2044, 0x4)) == 0) {
+    if ((game_memcmp(0xC2A124C, 0xC0A2044, 0x4)) == 0) {
         if ((int)((((struct o18_int *)0xC2A11C4)->v)) > (int)0x1) {
             putLevelCTFontAssist(0x2024, (0xC09E1B4 + (short)((short)(GetNowLanguage(0x0)) * (short)0x58)), 0x2, ((*(int *)((((((((struct o30_int *)0xC2A11C4)->v)) << 2) + 0xC2A11F8) + 0x0)))), 0x0);
             PutVM_Message(0x20, 0x15, 0xC2A1248, 197.0f, 208.0f);

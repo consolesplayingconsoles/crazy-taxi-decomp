@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int Sound_Request(int, int);
-int abs(int);
+int game_abs(int);
 int convergeRot(int, int, float);
 int nlCalcPoint(int, int);
 int nlPopMatrix(int);
@@ -98,7 +98,7 @@ int carBalanceRoll(int a4, int a5, int a6, int a7, float f4)
     if ((!(9.99999975e-06f > _builtin_fabsf(((((struct o100_float *)(R14))->v)))))) goto L_C043D0C;
     goto L_C043CDE;
     L_C043CDE:;
-    if (((int)(abs(R12)) >= (int)0x400)) goto L_C043D0C;
+    if (((int)(game_abs(R12)) >= (int)0x400)) goto L_C043D0C;
     goto L_C043CEA;
     L_C043CEA:;
     (((struct oAE_ushort *)(R14))->v) = R13;

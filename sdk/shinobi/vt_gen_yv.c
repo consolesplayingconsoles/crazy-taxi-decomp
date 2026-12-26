@@ -40,7 +40,7 @@ int kmSetUserClipping(int, int, int, int);
 int kmyObFindDevice(int, int, int);
 int kmyRegisterBGPlane(int);
 int lightSetTarget(int, int, int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwRnaErrCallFunc(int, ...);
 int mwlSbFreeWork(int);
 int mwlSbGetDrctLvl(int);

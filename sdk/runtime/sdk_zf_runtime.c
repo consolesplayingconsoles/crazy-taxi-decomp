@@ -30,12 +30,12 @@ int syChainInit(void);
 int syG2SysInit(int a4);
 unsigned int syCblCheckCableType(void);
 
-void free(void *p)
+void game_free(void *p)
 {
     MALLOC_IF->free(p);
 }
 
-void *malloc(unsigned int nbytes)
+void *game_malloc(unsigned int nbytes)
 {
     return MALLOC_IF->malloc(nbytes);
 }

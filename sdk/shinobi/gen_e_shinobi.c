@@ -86,8 +86,8 @@ int kmSetHSyncLine(void);
 int kmiDiscardRenderPipeline(void);
 int kmiResetBoard(void);
 int kmiWriteRegister(void);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int menuPutHelpBar(int, float, float);
 int mwRnaCreate(void);
 int mwRnaDiscardData(void);
@@ -282,7 +282,7 @@ int fmMngSncmp(void)
 
 int buFbrInit(void)
 {
-    memset(0xC2FB798, 0x0, 0x1AF8);
+    game_memset(0xC2FB798, 0x0, 0x1AF8);
     (((struct o0_uint *)0xC2FD290)->v) = 0x0;
     (((struct o4_uint *)0xC2FD290)->v) = 0x0;
     (((struct o8_uint *)0xC2FD290)->v) = 0x0;

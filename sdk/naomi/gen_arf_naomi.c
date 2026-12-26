@@ -23,7 +23,7 @@ int nlSetWindowSize(float, float, float, float);
 int nlSysInitStripContextBG(int);
 int nlSysInitStripContextVtx(int);
 int nl_system_config_init(int);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 int sys_init(void);
 void nlInitLibrary0(int a4, int a5, int a6);
 int ADXSTM_OpenFname(int a4, int a5, int a6, int a7);

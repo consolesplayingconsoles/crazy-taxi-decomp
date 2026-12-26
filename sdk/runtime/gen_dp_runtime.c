@@ -59,8 +59,8 @@ struct o8_uint { char p[0x8]; unsigned int v; };
 
 
 int longjmp(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int mwlSbGetPitch(int, int, int);
 int nlFastSinCos(int, int, int);
 int nlMultiMatrix(int);
@@ -96,7 +96,7 @@ int nd_CarSelInit(void);
 
 int _pow5(int a4, int a5)
 {
-    return memmove(a5, (((a4 << 2) << 1) + 0xC0DAD38), 0x8);
+    return game_memmove(a5, (((a4 << 2) << 1) + 0xC0DAD38), 0x8);
 }
 
 
@@ -114,13 +114,13 @@ int _mult(int a4, int a5, int a6)
     int stk[16] = {0};
 
     *(unsigned int *)(((int)stk + 8)) = a4;
-    memset(a6, 0x0, 0x10);
+    game_memset(a6, 0x0, 0x10);
     t1 = 0x7;
     for (;;) {
         t3 = *(signed char *)((a5 + (short)t1));
         t15 = (short)t1;
         if ((unsigned char)t3 != 0) {
-            memset((((int)stk + 4) + 0x8), 0x0, 0x10);
+            game_memset((((int)stk + 4) + 0x8), 0x0, 0x10);
             t2 = 0x7;
             for (;;) {
                 t5 = *(int *)(((int)stk + 8));
@@ -137,7 +137,7 @@ int _mult(int a4, int a5, int a6)
                 }
             }
             if ((short)t1 == 7) {
-                t15 = memmove(((short)t1 + a6), ((short)t1 + (((int)stk + 4) + 0x8)), 0x9);
+                t15 = game_memmove(((short)t1 + a6), ((short)t1 + (((int)stk + 4) + 0x8)), 0x9);
             } else {
                 t15 = _add(((short)t1 + a6), ((short)t1 + (((int)stk + 4) + 0x8)), 0x9);
             }
@@ -312,13 +312,13 @@ int _unpack(int a4, int a5, int a6, float f4, float f5)
     _mvito4b(((int)stk + 4), (((((int)stk + 4) + 0x4) + 0x6) - 2));
     t7 = _builtin_get_fpscr();
     _builtin_set_fpscr((t7 & 0xFFE7FFFF));
-    memmove(a6, (((int)stk + 4) + 0x1), 0x3);
+    game_memmove(a6, (((int)stk + 4) + 0x1), 0x3);
     t9 = _builtin_get_fpscr();
     _builtin_set_fpscr((t9 & 0xFFE7FFFF));
     _mvito4b(((int)stk + 4), (((((int)stk + 4) + 0x4) + 0x6) - 6));
     t11 = _builtin_get_fpscr();
     _builtin_set_fpscr((t11 & 0xFFE7FFFF));
-    memmove((a6 + 0x3), ((int)stk + 4), 0x4);
+    game_memmove((a6 + 0x3), ((int)stk + 4), 0x4);
     t13 = _builtin_get_fpscr();
     _builtin_set_fpscr((t13 & 0xFFE7FFFF));
     _lsfts(a6, 0x7, 0x3);
@@ -412,7 +412,7 @@ int _its(int a4, int a5, int a6)
     t0 = R1016;
     t1 = R1004;
     *(unsigned char *)(((t1 + t0) + 0x0)) = 0x0;
-    t2 = memmove((((int)stk + 4) + 0x24), a4, 0x8);
+    t2 = game_memmove((((int)stk + 4) + 0x24), a4, 0x8);
     t3 = R1004;
     R1008 = (t3 - 1);
     R1024 = ((((t3 - 1) << 2) << 1) + 0xC0DAC48);
@@ -432,7 +432,7 @@ int _its(int a4, int a5, int a6)
         t5 = (t5 + 0x1);
         t5 = (t5 << 1);
         t10 = R1024;
-        t11 = memmove(((0x8 - t5) + (((int)stk + 4) + 0x1C)), (t10 + (0x8 - t5)), (0x8 - (0x8 - t5)));
+        t11 = game_memmove(((0x8 - t5) + (((int)stk + 4) + 0x1C)), (t10 + (0x8 - t5)), (0x8 - (0x8 - t5)));
         t12 = (0x8 - t5);
         t13 = (0x8 - (0x8 - t5));
         t5 = t11;

@@ -91,7 +91,7 @@ int kmiFinalizeRender(void);
 int kmiGetProfileInt(int, int, int);
 int kmiWriteRegister(int, int);
 int kmytex_FBAllocEntry(void);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_insertnop(int);
 int mpdrv_set_allstatreq_ns(int);
 int mpdrv_set_dkill_ns(int);

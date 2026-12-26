@@ -58,8 +58,8 @@ int kmiInitializeBackGroundPlane(void);
 int kmiInitializeHardware(void);
 int kmiSetTAEnvironment(int, int, int, int, int);
 int kmiTAallocEx(int, int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int nlCommonTextureGetNextTextureIndex(void);
 int nlCreateTextureParam(int);
 int open_file_handle(void);
@@ -383,7 +383,7 @@ int kmiInitializeDriver(void)
 
     if ((*(int *)0xC178268) == 0) {
         *(unsigned int *)0xC178268 = 0xC2EA67C;
-        memset((*(int *)0xC178268), 0x0, 0x4F4);
+        game_memset((*(int *)0xC178268), 0x0, 0x4F4);
     }
     (((struct o18_uint *)0xC2EAB58)->v) = 0x3;
     (((struct o1C_uint *)0xC2EAB58)->v) = 0x2;

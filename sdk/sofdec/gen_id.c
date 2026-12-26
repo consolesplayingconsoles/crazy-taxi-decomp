@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_id): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14);
 
 int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14)
@@ -57,7 +57,7 @@ int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, i
     R12 = (0xC1789A0);
     goto L_C173D7C;
     L_C173D7C:;
-    t10 = (memcmp((R14 + R11), (*(int *)((R12 + 0x0))), 0x4)) == 0;
+    t10 = (game_memcmp((R14 + R11), (*(int *)((R12 + 0x0))), 0x4)) == 0;
     if (t10) goto L_C173D90;
     goto L_C173D8A;
     L_C173D8A:;
@@ -98,7 +98,7 @@ int ADX_DecodeInfoWav(int a4, int a5, int a6, int a7, int a8, int a9, int a10, i
     if (((int)R13 <= 0)) goto L_C173DE4;
     goto L_C173DCE;
     L_C173DCE:;
-    t26 = (memcmp((R14 + R11), (*(int *)0xC1789A8), 0x4)) == 0;
+    t26 = (game_memcmp((R14 + R11), (*(int *)0xC1789A8), 0x4)) == 0;
     if (t26) goto L_C173DE4;
     goto L_C173DDE;
     L_C173DDE:;

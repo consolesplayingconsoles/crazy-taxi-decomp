@@ -11,7 +11,7 @@ int gdFsOpenG(int, int);
 int kdGetDriverMode(int, int, int, int);
 int kdGetGunPosition(int, int);
 int kdSendFrame(void);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int mpdrv_get_device(int);
 int mpdrv_get_portstatus(int);
 int mpdrv_get_version(int, int);

@@ -64,7 +64,7 @@ int stageLoadInit(int);
 int stageTexFree(void);
 int stageTexSetGarbagedAll(void);
 int stageWtcMainTexFree(void);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 int syCachePurgeAll(int, int, int, int);
 float vecDist(Stk3, Stk3);
 Stk3 vecMake(float, float, float);

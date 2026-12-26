@@ -2,8 +2,8 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int InsertRankRecord(int, int, int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int SetTotalRecords(int a4, int a5, int a6, int a7);
 
 int SetTotalRecords(int a4, int a5, int a6, int a7)
@@ -56,7 +56,7 @@ int SetTotalRecords(int a4, int a5, int a6, int a7)
     R14 = (0x0);
     goto L_C0414D8;
     L_C0414D8:;
-    memset(((short)((short)(*(int *)(((int)stk + 4))) * (short)0x78) + (R12 + 0x8)), 0xFFFFFFFF, 0x78);
+    game_memset(((short)((short)(*(int *)(((int)stk + 4))) * (short)0x78) + (R12 + 0x8)), 0xFFFFFFFF, 0x78);
     R8 = ((short)((short)(*(int *)(((int)stk + 4))) * (short)0x78));
     R9 = (R14);
     goto L_C0414FC;
@@ -90,7 +90,7 @@ int SetTotalRecords(int a4, int a5, int a6, int a7)
     goto L_C041562;
     L_C041562:;
     t20 = *(int *)(((int)stk + 8));
-    memset(((0x1E8 + R12) + (short)((short)t20 * (short)0x78)), 0xFFFFFFFF, 0x78);
+    game_memset(((0x1E8 + R12) + (short)((short)t20 * (short)0x78)), 0xFFFFFFFF, 0x78);
     R8 = ((short)((short)t20 * (short)0x78));
     R9 = (R14);
     goto L_C04157C;
@@ -132,8 +132,8 @@ int SetTotalRecords(int a4, int a5, int a6, int a7)
     goto L_C041608;
     L_C041608:;
     t40 = *(int *)(((int)stk + 8));
-    memset(((0x3C8 + R12) + (short)((short)t40 * (short)0x3C)), 0xFFFFFFFF, 0x3C);
-    memset(R10, 0xFFFFFFFF, 0xF0);
+    game_memset(((0x3C8 + R12) + (short)((short)t40 * (short)0x3C)), 0xFFFFFFFF, 0x3C);
+    game_memset(R10, 0xFFFFFFFF, 0xF0);
     t43 = *(int *)(((int)stk + 8));
     R4 = (R14);
     R5 = (((unsigned char)(((t43 << 1) + t43) << 2) + 0xC09DBA0));
@@ -182,7 +182,7 @@ int SetTotalRecords(int a4, int a5, int a6, int a7)
     if (((int)(t66 + 0x1) < (int)R13)) goto L_C0416A8;
     goto L_C04170A;
     L_C04170A:;
-    R0 = ((memmove(((0x3C8 + R12) + R9), R10, 0x3C)));
+    R0 = ((game_memmove(((0x3C8 + R12) + R9), R10, 0x3C)));
     R7 = (R14);
     goto L_C04171A;
     L_C04171A:;

@@ -6,8 +6,8 @@ int nlSetWindowSize(float, float, float, float);
 int nl_set_cnv_proj_pers(void);
 int _lsfts(int, int, int);
 int _pow5(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int _pow10(int a4, int a5, int a6);
 int nlRenderTextureBegin(int a4);
 
@@ -32,7 +32,7 @@ int _pow10(int a4, int a5, int a6)
     *(unsigned short *)((a5 + 0x0)) = (a4 + 0x3F);
     _pow5(a4, (((int)stk + 4) + 0x8));
     t1 = *(int *)(((int)stk + 4));
-    memset(t1, 0x0, 0x8);
+    game_memset(t1, 0x0, 0x8);
     t4 = 0x0;
     t5 = (((int)stk + 4) + 0x8);
     for (;;) {
@@ -64,7 +64,7 @@ int _pow10(int a4, int a5, int a6)
     *(unsigned short *)((a5 + 0x0)) = (t13 - t9);
     t14 = *(int *)(((int)stk + 8));
     t15 = *(int *)(((int)stk + 4));
-    t16 = memmove(t15, t5, t14);
+    t16 = game_memmove(t15, t5, t14);
     return t16;
 }
 

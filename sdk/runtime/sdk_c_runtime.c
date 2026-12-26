@@ -36,7 +36,7 @@ void nlstripSetVertexContext(void *a);
 void nldispstripSub(int a, int b, int c);
 
 
-int strlen(const char *s)
+int game_strlen(const char *s)
 {
     int n = 0;
 

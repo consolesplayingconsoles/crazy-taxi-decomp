@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int Sound_Request(int, int);
-int abs(int);
+int game_abs(int);
 int calcCurvePoint(int, int, int, int, int, float, float, float, float);
 int courseStatusGet(int, int, int, int);
 int getCoursePointMove(int, int, int);

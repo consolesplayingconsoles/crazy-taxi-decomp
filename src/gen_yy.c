@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int InsertRankRecord(int, int, int, int);
-int abs(int);
+int game_abs(int);
 int syRtcGetDate(int);
 int CheckRanking(int a4, int a5, int a6, int a7);
 
@@ -43,7 +43,7 @@ int CheckRanking(int a4, int a5, int a6, int a7)
     *(unsigned char *)(((int)stk + 29)) = 0xFFFFFFFF;
     *(unsigned int *)(((int)stk + 20)) = (*(int *)(((*(int *)(((int)stk + 4))) + 0x0)));
     *(unsigned char *)(((int)stk + 28)) = (*(signed char *)0xC179488);
-    t6 = abs((0xFFFFF85A + (unsigned short)(*(short *)(((int)stk + 8)))));
+    t6 = game_abs((0xFFFFF85A + (unsigned short)(*(short *)(((int)stk + 8)))));
     t7 = *(signed char *)(((int)stk + 10));
     t8 = *(signed char *)(((int)stk + 11));
     t9 = *(signed char *)(((int)stk + 12));

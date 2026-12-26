@@ -30,7 +30,7 @@ extern int kmiWriteRegister(int reg, int val);
 extern void ADXB_ExecOneWav4(char *o);
 extern void ADXB_ExecOneWav8(char *o);
 extern void ADXB_ExecOneWav16(char *o);
-extern void *memset(void *dst, int val, unsigned int n);
+extern void *game_memset(void *dst, int val, unsigned int n);
 
 
 int gdFsSetTmode(char *p, short v)

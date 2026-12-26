@@ -14,8 +14,8 @@ int kdGetDevice(int);
 int kdGetDeviceInfo(int);
 int kdSetHandler(int, int);
 int kdSetSetCondition(void);
-int memcmp(int, int, int);
-int memset(int, int, int);
+int game_memcmp(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_init(int, int, int);
 int mpdrv_init_ex(int, int, int, int);
 int nlGetMatrix(int);
@@ -147,7 +147,7 @@ int ovSearchLibByUuid(int a4)
         if ((int)t1 >= (int)(*(int *)((t0 + 0x0)))) {
             return 0xFFFFFFFE;
         }
-        t5 = memcmp((R1004), ((*(int *)(((((t1 << 2) << 1) + (t0 + 0x8)) + 0x0))) + 0x10), 0x10);
+        t5 = game_memcmp((R1004), ((*(int *)(((((t1 << 2) << 1) + (t0 + 0x8)) + 0x0))) + 0x10), 0x10);
         if (t5 == 0) {
             break;
         }

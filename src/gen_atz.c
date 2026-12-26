@@ -12,7 +12,7 @@ int SetLandmark(int);
 int Sound_Request(int, int);
 int Start_PoleMarriageKiss(void);
 int Start_Proposal(int, int, Stk3);
-int abs(int);
+int game_abs(int);
 int carSpreadWheelLoad(float, float, float);
 int convergeRotLimit(int, int, float, float);
 int courseStatusEntry(int, int);
@@ -593,7 +593,7 @@ float cableControlExec(int a4, float f4, float f5)
     L_C047F3C:;
     v0_5 = convergeRotLimit((*(int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0))), (*(int *)((((v0_0 + 0x48) + (v0_3 << 2)) + 0x0))), w0_1, w0_0);
     R1008 = v0_5;
-    v0_5 = (int)(abs(v0_5)) < (int)0x18;
+    v0_5 = (int)(game_abs(v0_5)) < (int)0x18;
     R12 = (v0_0);
     if (v0_5) goto L_C047F98;
     *(unsigned int *)((((v0_3 << 2) + (v0_0 + 0x40)) + 0x0)) = ((*(int *)((((v0_3 << 2) + (v0_0 + 0x40)) + 0x0))) + (R1008));
@@ -646,7 +646,7 @@ float cableControlExec(int a4, float f4, float f5)
     goto L_C048078;
     L_C047DE4:;
     *(unsigned int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0)) = ((*(int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0))) + (convergeRotLimit((*(int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0))), (*(int *)((((v0_0 + 0x48) + (v0_3 << 2)) + 0x0))), w0_1, w0_0)));
-    v0_5 = (int)(abs((short)((*(int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0))) - (*(int *)((((v0_0 + 0x48) + (v0_3 << 2)) + 0x0)))))) < (int)0x18;
+    v0_5 = (int)(game_abs((short)((*(int *)((((v0_0 + 0x40) + (v0_3 << 2)) + 0x0))) - (*(int *)((((v0_0 + 0x48) + (v0_3 << 2)) + 0x0)))))) < (int)0x18;
     if (v0_5) goto L_C047E28;
     goto L_C0480C8;
     L_C047E28:;

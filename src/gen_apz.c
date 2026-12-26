@@ -3,7 +3,7 @@
 
 int PutVM_Message(int, int, int, float, float);
 int callNameEntry(void);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int menuCursor(int, int, int);
 extern int windowEnterStep();
 int windowOpenStep(int);
@@ -114,8 +114,8 @@ int windowRecordEntry(int a4, int a5, int a6, float f4, float f5)
     L_C03EBEE:;
     t39 = *(int *)(((((*(int *)((R13 + 0x0))) << 2) + (R13 + 0x4)) + 0x0));
     *(unsigned int *)((R14 + 0x0)) = t39;
-    memmove(0xC2A1248, ((short)((short)t39 * (short)0x788) + (R12 + 0x10)), 0x4);
-    memmove(0xC2A124C, ((short)((short)(*(int *)((R14 + 0x0))) * (short)0x788) + (R12 + 0x10)), 0x4);
+    game_memmove(0xC2A1248, ((short)((short)t39 * (short)0x788) + (R12 + 0x10)), 0x4);
+    game_memmove(0xC2A124C, ((short)((short)(*(int *)((R14 + 0x0))) * (short)0x788) + (R12 + 0x10)), 0x4);
     goto L_C03EC5C;
     L_C03EC5C:;
     return ((int (*)(int, int, int))(windowEnterStep))(0x14, R5, R6);

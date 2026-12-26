@@ -25,7 +25,7 @@ int vmsfs_setretry(int n);
 /* A stream's pitch word: the octave in bits 11-15, the frequency number below. */
 
 
-int abs(int x)
+int game_abs(int x)
 {
     if (x > 0)
         return x;

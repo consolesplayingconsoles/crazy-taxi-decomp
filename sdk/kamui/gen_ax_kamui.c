@@ -18,7 +18,7 @@ int kdSetHandler(int, int);
 int kmiDMAtoTARequest(int, int, int, int, int);
 int kmiPurgeMemory(int, int);
 int kmiWaitForFinishDMA(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int pdExitPeripheral(void);
 int pdVibSetStopTime(int, int, int, int);
 int set_fat(int, int);

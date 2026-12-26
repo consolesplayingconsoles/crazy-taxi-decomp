@@ -7,7 +7,7 @@ int ADX_DecodeInfoExADPCM2(int, int, int);
 int ADX_DecodeInfoExLoop(int, int, int, int, int, int, int, int, int);
 int gdFsCreateHnG(int, int, int, int);
 int gdFsSetGlobalErrG(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlsndSeqRequest(int);
 int ADXB_DecodeHeaderAdx(int a4, int a5, int a6);
 int nlsndIcsControl(int a4, int a5, int a6);
@@ -60,7 +60,7 @@ int ADXB_DecodeHeaderAdx(int a4, int a5, int a6)
             (((struct o80_uint *)(a4))->v) = (a4 + 0x4C);
             (((struct o9C_uint *)(a4))->v) = 0x0;
             (((struct oA8_ushort *)(a4))->v) = 0x0;
-            memset((a4 + 0x4C), 0x0, 0x4);
+            game_memset((a4 + 0x4C), 0x0, 0x4);
             t17 = (*(short *)(((int)stk + 28)));
         }
         t20 = t17;

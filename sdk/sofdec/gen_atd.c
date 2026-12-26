@@ -10,7 +10,7 @@ int ADXSTM_Init(void);
 int SJMEM_Init(void);
 int SJRBF_Init(void);
 int SJUNI_Init(void);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int thunk_mwRnaErrEntryFunc(int, int);
 int ADXT_Init(void);
 
@@ -26,5 +26,5 @@ int ADXT_Init(void)
     ADXSJD_Init();
     ADXERR_Init();
     thunk_mwRnaErrEntryFunc(0xC1519A4, 0x0);
-    return memset(0xC177AE0, 0x0, 0x460);
+    return game_memset(0xC177AE0, 0x0, 0x460);
 }

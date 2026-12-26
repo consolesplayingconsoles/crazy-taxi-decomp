@@ -37,7 +37,7 @@ int exec_KyakuMain(void);
 int hudDraw(void);
 int nlExecuteEvent(void);
 int rtcGetSeconds(void);
-int strlen(int);
+int game_strlen(int);
 int trafficControl(int);
 void nl_objput_mv_xchg_p0p1(float f4, float f5, float f6, float f7, float f8, float f9, float f10);
 int table(int a4);
@@ -58,7 +58,7 @@ int table(int a4)
     int t5;
     int t6;
 
-    t0 = strlen(a4);
+    t0 = game_strlen(a4);
     t1 = 0xC2A66A0;
     t2 = 0x0;
     do {

@@ -2,7 +2,7 @@
 
 extern void _destructFiber(char *srv, char *fbr);
 extern void buFbrKillFiber(char *srv, int i);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern void syMmuDeleteEntry(int e);
 
 /* Destroy every live fiber (292-byte records from +528; count at +520), then clear the server. */
@@ -66,14 +66,14 @@ int ADXSTM_GetFsizeSct(int dir, int *sct)
 
 extern int gdFsLoadDir(int dir, int buf);
 extern int *mpdrv_get_device(int port);
-extern void *memmove(void *d, void *s, unsigned int n);
+extern void *game_memmove(void *d, void *s, unsigned int n);
 extern void ADXCRS_Lock(void);
 extern void ADXCRS_Unlock(void);
 
 /* Clear a 100-byte handle. */
 void ADXSTMF_Destroy(void *h)
 {
-    memset(h, 0, 100);
+    game_memset(h, 0, 100);
 }
 
 /* Clear a 72-byte file handle. */
@@ -88,7 +88,7 @@ void SJMEM_Init(void)
 {
     if (*(int *)0x0C178684 <= 0) {
         (*(int *)0x0C178684)++;
-        memset((void *)0x0C2F7524, 0, 1152);
+        game_memset((void *)0x0C2F7524, 0, 1152);
     }
 }
 
@@ -97,7 +97,7 @@ void SJRBF_Init(void)
 {
     if (*(int *)0x0C1786BC <= 0) {
         (*(int *)0x0C1786BC)++;
-        memset((void *)0x0C2F79A4, 0, 3072);
+        game_memset((void *)0x0C2F79A4, 0, 3072);
     }
 }
 
@@ -106,7 +106,7 @@ void SJUNI_Init(void)
 {
     if (*(int *)0x0C1786F0 <= 0) {
         (*(int *)0x0C1786F0)++;
-        memset((void *)0x0C2F85A4, 0, 3072);
+        game_memset((void *)0x0C2F85A4, 0, 3072);
     }
 }
 
@@ -115,7 +115,7 @@ void ADXAMP_Destroy(void *amp)
 {
     if (amp) {
         ADXCRS_Lock();
-        memset(amp, 0, 48);
+        game_memset(amp, 0, 48);
         ADXCRS_Unlock();
     }
 }
@@ -136,7 +136,7 @@ void mwRnaErrEntryFunc(int func, int arg)
         *(int *)0x0C178724 = func;
         *(int *)0x0C178728 = arg;
     }
-    memset((void *)0x0C2FAB14, 0, 256);
+    game_memset((void *)0x0C2FAB14, 0, 256);
 }
 
 /* Split a chunk: the first n bytes (at most) into a, the rest into b. */
@@ -257,7 +257,7 @@ void ADXF_Close(signed char *h)
         if (h[1] == 2) {
             ADXF_Stop(h);
         }
-        memset(h, 0, 48);
+        game_memset(h, 0, 48);
         ADXCRS_Unlock();
         adxf_SetCmdHstry(3, 1, h, -1, -1);
     }
@@ -268,7 +268,7 @@ void ADXF_Close(signed char *h)
 
 /* Read the AICA clock (two 16-bit halves) into *count; -1 when the read fails. */
 
-extern int memcmp(void *a, void *b, int n);
+extern int game_memcmp(void *a, void *b, int n);
 extern void ovLibEntryTbl(void *e);
 extern void fmMngMcpy(void *d, void *s, int n);
 extern unsigned int fmcalccrc(int n, unsigned char *p);

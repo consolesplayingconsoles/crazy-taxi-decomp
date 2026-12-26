@@ -3,7 +3,7 @@
 
 int check_cache(int);
 int check_caps(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 extern int set_fat();
 int set_vmstime(int, int);
 int vmsfs_mediainfo_retry(int, int);
@@ -111,7 +111,7 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
     L_C163F70:;
     goto L_C164134;
     L_C163F74:;
-    memset((*(int *)((R14 + 0x20))), 0x0, 0x200);
+    game_memset((*(int *)((R14 + 0x20))), 0x0, 0x200);
     t21 = vmsfs_write_retry(R13, (*(int *)(((*(int *)((R14 + 0x1C))) + 0x8))), (*(int *)((R14 + 0x20))));
     R10 = (0xC081458);
     R4 = (t21);
@@ -143,8 +143,8 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
     L_C163FF8:;
     t35 = *(int *)((R14 + 0x1C));
     *(unsigned int *)((t35 + 0x30)) = (*(int *)((t35 + 0x1C)));
-    memset((*(int *)((R14 + 0x20))), 0x0, 0x200);
-    memset(((*(int *)((R14 + 0x20))) + 0x10), 0x20, 0x20);
+    game_memset((*(int *)((R14 + 0x20))), 0x0, 0x200);
+    game_memset(((*(int *)((R14 + 0x20))) + 0x10), 0x20, 0x20);
     R4 = (0x0);
     R5 = ((R1012));
     R6 = (0x20);
@@ -181,7 +181,7 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
     t113 = ((int (*)(int, int, int))((*(int *)(((*(int *)0xC2EE98C) + 0x10)))))((*(int *)((R14 + 0x20))), 0x54, (*(int *)(((*(int *)((R14 + 0x1C))) + 0x34))));
     t119 = ((int (*)(int, int, int))((*(int *)(((*(int *)0xC2EE98C) + 0x10)))))((*(int *)((R14 + 0x20))), 0x56, (*(int *)(((*(int *)((R14 + 0x1C))) + 0x38))));
     t125 = ((int (*)(int, int, int))((*(int *)(((*(int *)0xC2EE98C) + 0x10)))))((*(int *)((R14 + 0x20))), 0x44, (*(int *)(((*(int *)((R14 + 0x1C))) + 0x0))));
-    memset(R9, 0x0, 0x200);
+    game_memset(R9, 0x0, 0x200);
     R11 = (0x0);
     goto L_C164160;
     L_C164160:;
@@ -192,7 +192,7 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
     t132 = *(int *)((t131 + 0x18));
     *(volatile int *)(((0x30 + t131) + 0x0));
     R1004 = t132;
-    memset((*(int *)((R14 + 0x28))), 0x0, ((t132 << 8) << 1));
+    game_memset((*(int *)((R14 + 0x28))), 0x0, ((t132 << 8) << 1));
     write_dir_all(R13);
     t139 = ((int (*)(int, int, int))(set_fat))(R13, (*(int *)(((*(int *)((R14 + 0x1C))) + 0x8))), 0xFFFA);
     R11 = (0xFFFA);
@@ -210,9 +210,9 @@ int vmsfs_format(int a4, int a5, int a6, int a7, int a8)
     goto L_C1641D8;
     L_C1641D8:;
     write_fat(R13);
-    memset((*(int *)((R14 + 0x20))), 0x55, 0x10);
+    game_memset((*(int *)((R14 + 0x20))), 0x55, 0x10);
     write_sys(R13);
-    memset((*(int *)((R14 + 0x20))), 0x0, 0x10);
+    game_memset((*(int *)((R14 + 0x20))), 0x0, 0x10);
     *(unsigned char *)((R14 + 0xB)) = R12;
     *(unsigned char *)((R14 + 0xC)) = R12;
     *(unsigned char *)((R14 + 0xA)) = R12;

@@ -26,7 +26,7 @@ int panelLogoPut(Stk3);
 int resultBoxDraw(int, int, Stk3);
 int resultSideDraw(int, Stk3, float);
 int sprPutAtAlpha(int, Stk3, float);
-int strncpy(int, int, int);
+int game_strncpy(int, int, int);
 Stk3 vecMake(float, float, float);
 int resultDraw(int a4, int a5, int a6, float f4);
 int ADXSTM_OpenFname(int a4, int a5);

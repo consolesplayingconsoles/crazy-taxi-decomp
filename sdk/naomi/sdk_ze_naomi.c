@@ -2,7 +2,7 @@
 
 extern void _destructFiber(char *srv, char *fbr);
 extern void buFbrKillFiber(char *srv, int i);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern void syMmuDeleteEntry(int e);
 
 /* Destroy every live fiber (292-byte records from +528; count at +520), then clear the server. */
@@ -32,7 +32,7 @@ extern int gdFsGetDirInfo(int dir, int *info);
 
 extern int gdFsLoadDir(int dir, int buf);
 extern int *mpdrv_get_device(int port);
-extern void *memmove(void *d, void *s, unsigned int n);
+extern void *game_memmove(void *d, void *s, unsigned int n);
 extern void ADXCRS_Lock(void);
 extern void ADXCRS_Unlock(void);
 
@@ -177,7 +177,7 @@ extern void syRtcDbgWriteLog(int v);
 
 /* Read the AICA clock (two 16-bit halves) into *count; -1 when the read fails. */
 
-extern int memcmp(void *a, void *b, int n);
+extern int game_memcmp(void *a, void *b, int n);
 extern void ovLibEntryTbl(void *e);
 extern void fmMngMcpy(void *d, void *s, int n);
 extern unsigned int fmcalccrc(int n, unsigned char *p);

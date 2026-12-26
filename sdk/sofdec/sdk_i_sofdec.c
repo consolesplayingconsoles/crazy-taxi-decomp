@@ -4,7 +4,7 @@
 extern char g_8c462180[];
 extern char g_8c464598[];
 
-void *memset(void *p, int c, unsigned int n);
+void *game_memset(void *p, int c, unsigned int n);
 void kmiMemCopy4(int *d, int *s, unsigned int n);
 int kmiFBSortQueue(void);
 int kmiFBGarbageCollect(void);
@@ -24,7 +24,7 @@ int buFbrCreateServer(int n);
 int buFbrCreateFiber(int server, int a, int b, int c);
 void memcpy2(short *d, short *s, int n);
 int nlsndStreamGetParam(int a, int b, int c);
-int memcmp(void *a, void *b, int n);
+int game_memcmp(void *a, void *b, int n);
 void ADX_GetCoefficient(int a, int b, void *c, void *d);
 void ADXRNA_SetOutVol(int rna, int vol);
 
@@ -52,7 +52,7 @@ void ADXRNA_Destroy(void *rna)
 void ADXSJD_Init(void)
 {
     ADXB_Init();
-    memset((void *)0x0C2F4F1C, 0, 1216);
+    game_memset((void *)0x0C2F4F1C, 0, 1216);
 }
 
 void ADXSJD_Start(char *sjd)
@@ -73,14 +73,14 @@ void ADXSJD_ExecHndl(char *sjd)
 
 int ADXSTM_Init(void)
 {
-    memset((void *)0x0C2F53DC, 0, 3200);
+    game_memset((void *)0x0C2F53DC, 0, 3200);
     return 1;
 }
 
 void ADXB_Init(void)
 {
     ADXPD_Init();
-    memset((void *)0x0C2FA5B4, 0, 1376);
+    game_memset((void *)0x0C2FA5B4, 0, 1376);
 }
 
 
@@ -101,7 +101,7 @@ int mwlSbGetStreamParam(char *s, int b, int c)
 
 int ADXB_CheckSpsd(void *p)
 {
-    return memcmp(p, (void *)0x0C177210, 4) == 0;
+    return game_memcmp(p, (void *)0x0C177210, 4) == 0;
 }
 
 void ADXPD_Start(int *pd)
@@ -115,7 +115,7 @@ void ADXPD_Start(int *pd)
 void ADXPD_Stop(int *pd)
 {
     pd[3] = 0;
-    memset((char *)pd + 40, 0, 8);
+    game_memset((char *)pd + 40, 0, 8);
 }
 
 void ADXB_CopyExtraBufMono(short *buf, int pos, int unused, int n)

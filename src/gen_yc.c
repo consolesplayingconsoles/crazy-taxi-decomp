@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_yc): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int abs(int);
+int game_abs(int);
 void calcColliCheck(int a4);
 
 void calcColliCheck(int a4)
@@ -51,7 +51,7 @@ void calcColliCheck(int a4)
     if (t10) goto L_C045A1E;
     goto L_C0459D4;
     L_C0459D4:;
-    t14 = (int)(abs((*(short *)((R14 + 0xAA))))) >= (int)0x10;
+    t14 = (int)(game_abs((*(short *)((R14 + 0xAA))))) >= (int)0x10;
     *(unsigned int *)(((int)stk + 4)) = *(int *)((int)stk + 4);
     if (t14) goto L_C045A1E;
     goto L_C0459E2;

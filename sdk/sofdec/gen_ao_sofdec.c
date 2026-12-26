@@ -74,8 +74,8 @@ int kmiDefaultInterruptHandler(int);
 int kmiFBfree(int);
 int kmiReadRegister(int);
 int kmiTXalloc(int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int mwRnaGetPlaySw(int);
 int mwRnaGetTransSw(int);
 int mwRnaSetPlaySw(int, int);
@@ -646,7 +646,7 @@ int SJRBF_PutChunk(int a4, int a5, int a6)
             t9 = *(int *)((a4 + 0x20));
             t10 = *(int *)((a4 + 0x1C));
             t11 = *(int *)((a6 + 0x0));
-            memmove(((t9 + (t3 - t4)) + t10), t11, t8);
+            game_memmove(((t9 + (t3 - t4)) + t10), t11, t8);
         }
         t14 = *(int *)((a6 + 0x0));
         t15 = *(int *)((a4 + 0x1C));
@@ -660,7 +660,7 @@ int SJRBF_PutChunk(int a4, int a5, int a6)
                 t20 = t19;
             }
             t21 = *(int *)((a4 + 0x1C));
-            memmove(t21, (t21 + (((t14 - t15) + t16) - t20)), t20);
+            game_memmove(t21, (t21 + (((t14 - t15) + t16) - t20)), t20);
         }
     } else {
         if (a5 == 0) {

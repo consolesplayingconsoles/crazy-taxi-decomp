@@ -15,8 +15,8 @@ int SJ_SplitChunk(int, int, int, int);
 int adxf_ChkPrmGfr(int, int);
 int gdFsOpenRange(int, int);
 int gdFsSeek(int, int, int);
-int memset(int, int, int);
-int strncpy(int, int, int);
+int game_memset(int, int, int);
+int game_strncpy(int, int, int);
 int ADX_DecodeInfo(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
 int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
 int ADXF_GetFileRange(int a4, int a5, int a6, int a7);
@@ -66,7 +66,7 @@ int ADXSTM_OpenRange(int a4, int a5, int a6)
     }
     t3 = ADXSTMF_Create(t0, 0x0, (((a5 << 8) << 2) << 1), a6);
     if (t3 != 0) {
-        strncpy((t3 + 0x40), 0xC1764EC, 0x20);
+        game_strncpy((t3 + 0x40), 0xC1764EC, 0x20);
     }
     return t3;
 }

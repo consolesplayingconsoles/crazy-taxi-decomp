@@ -7,7 +7,7 @@ int ADXF_Open(int, int);
 int ADXSTM_GetFad(int, int);
 int adxf_ChkPrmPt(int, int);
 int adxf_LoadData(int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int ADXF_LoadPartition(int a4, int a5, int a6, int a7);
 
 int ADXF_LoadPartition(int a4, int a5, int a6, int a7)
@@ -86,7 +86,7 @@ int ADXF_LoadPartition(int a4, int a5, int a6, int a7)
     R5 = (R9);
     goto L_C15290A;
     L_C152914:;
-    memset(R14, 0x0, 0x18);
+    game_memset(R14, 0x0, 0x18);
     *(unsigned int *)((((R1008) << 2) + 0xC2B9F38)) = R14;
     *(unsigned int *)((R14 + 0x0)) = 0x0;
     *(unsigned int *)((R14 + 0x8)) = (*(int *)(((int)stk + 12)));

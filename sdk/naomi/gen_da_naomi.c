@@ -5,7 +5,7 @@ int nlMvGetFaceVerts(int, int);
 int nlMvSendTriangle(int, int, int);
 int nlMvSendQuad(int, int, int, int);
 int nlMvSendFan3(int, int, int, int, int);
-int abs(int);
+int game_abs(int);
 int GetStopPosCenter(int, int, int);
 int PutStringFixPfont(int, int, float, float, float, float);
 extern int getNearLineIndex();

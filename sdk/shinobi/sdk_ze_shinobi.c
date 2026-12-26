@@ -2,7 +2,7 @@
 
 extern void _destructFiber(char *srv, char *fbr);
 extern void buFbrKillFiber(char *srv, int i);
-extern void *memset(void *p, int c, unsigned int n);
+extern void *game_memset(void *p, int c, unsigned int n);
 extern void syMmuDeleteEntry(int e);
 
 /* Destroy every live fiber (292-byte records from +528; count at +520), then clear the server. */
@@ -17,7 +17,7 @@ void buFbrDestroyServer(char *srv)
         }
         f += 292;
     }
-    memset(srv, 0, 3452);
+    game_memset(srv, 0, 3452);
 }
 
 /* Kill every live fiber at or below the given level (+16). */
@@ -69,7 +69,7 @@ extern int gdFsGetDirInfo(int dir, int *info);
 
 extern int gdFsLoadDir(int dir, int buf);
 extern int *mpdrv_get_device(int port);
-extern void *memmove(void *d, void *s, unsigned int n);
+extern void *game_memmove(void *d, void *s, unsigned int n);
 extern void ADXCRS_Lock(void);
 extern void ADXCRS_Unlock(void);
 
@@ -78,7 +78,7 @@ extern void ADXCRS_Unlock(void);
 /* Clear a 72-byte file handle. */
 void close_file_handle(void *h)
 {
-    memset(h, 0, 72);
+    game_memset(h, 0, 72);
 }
 
 int gdFsChangeDir(int dir)
@@ -95,7 +95,7 @@ int mpdrv_stat(int port, int s)
 /* Set a drive's 8-byte time stamp (+108 of its 128-byte record). */
 void vmsfs_c_settime(int drive, void *time)
 {
-    memmove((char *)0x0C2EC578 + drive * 128 + 108, time, 8);
+    game_memmove((char *)0x0C2EC578 + drive * 128 + 108, time, 8);
 }
 
 /* First init only: count it and clear the 32 SJMEM records. */
@@ -327,7 +327,7 @@ int syRtcAicaGetCount(unsigned int *count)
     return 0;
 }
 
-extern int memcmp(void *a, void *b, int n);
+extern int game_memcmp(void *a, void *b, int n);
 extern void ovLibEntryTbl(void *e);
 extern void fmMngMcpy(void *d, void *s, int n);
 extern unsigned int fmcalccrc(int n, unsigned char *p);
@@ -343,12 +343,12 @@ int ovMdlEntryTbl(char *ov)
     char *e;
     int i;
 
-    if (memcmp(ov + 48, (void *)0x0C174DC8, 16)) {
+    if (game_memcmp(ov + 48, (void *)0x0C174DC8, 16)) {
         return -1;
     }
     for (i = 1;; i++) {
         e = ov + 32 + i * 32;
-        if (!memcmp(e + 16, (void *)0x0C174DD8, 16)) {
+        if (!game_memcmp(e + 16, (void *)0x0C174DD8, 16)) {
             return 0;
         }
         ovLibEntryTbl(e);
@@ -568,10 +568,10 @@ void init_sub(void)
     *(int *)0x0C2EC500 = 0;
     *(int *)0x0C2EC504 = 0;
     *(int *)0x0C2EC508 = 0;
-    memset((void *)0x0C2EC254, 0, 56);
-    memset((void *)0x0C2EC014, 0, 576);
-    memset((void *)0x0C2EC294, 0, 576);
-    memset((void *)0x0C2EBF94, 0, 128);
+    game_memset((void *)0x0C2EC254, 0, 56);
+    game_memset((void *)0x0C2EC014, 0, 576);
+    game_memset((void *)0x0C2EC294, 0, 576);
+    game_memset((void *)0x0C2EBF94, 0, 128);
 }
 
 extern void kdInitSystem(int a, int b);
@@ -589,7 +589,7 @@ void pdInitPeripheral(int mode, int a, int b)
     *(int *)0x0C2B8DA0 = 0;
     *(int *)0x0C2B8D9C = 1;
     *(int *)0x0C2B8DA4 = 0;
-    memset((void *)0x0C2B8DA8, 0, 1248);
+    game_memset((void *)0x0C2B8DA8, 0, 1248);
     if (b && a) {
         *(int *)0x0C2B8DA0 = 1;
         kdInitSystem(a, b);

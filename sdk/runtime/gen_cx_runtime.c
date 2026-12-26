@@ -5,7 +5,7 @@ int bootRecvHeader(int, int);
 int bootParsePacket(int);
 int lcdFillData(int, int);
 float _in_coss(void);
-int memmove(int, int, int);
+int game_memmove(int, int, int);
 int menuCursor(int, int, int);
 int menuEnterStep(void);
 int menuOpenStep(void);
@@ -18,7 +18,7 @@ int vibIsReady(void);
 int vmsfs_c_dispatch(int);
 int vmsfs_c_fiber7(void);
 int kmytex_ABSalloc(int a4, int a5, int a6, int a7);
-float cos(void);
+float game_cos(void);
 int bootRunPacket(int a4, int a5);
 int _fmtout_putstr(int a4, int a5, int a6);
 int menuOptionHandler(void);
@@ -28,7 +28,7 @@ int bootInitTables(void);
 struct o3C_uchar { char p[0x3C]; unsigned char v; };
 
 
-float cos(void)
+float game_cos(void)
 {
     float t0;
     int t1;
@@ -72,7 +72,7 @@ int _fmtout_putstr(int a4, int a5, int a6)
     t0 = *(int *)((a6 + 0x0));
     if (t0 == 1) {
         t1 = *(int *)((a6 + 0x4));
-        t2 = memmove(t1, a4, a5);
+        t2 = game_memmove(t1, a4, a5);
         t3 = *(int *)((a6 + 0x4));
         *(unsigned int *)((a6 + 0x4)) = (t3 + a5);
         t4 = *(int *)((a6 + 0x8));

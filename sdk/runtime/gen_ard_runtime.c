@@ -58,8 +58,8 @@ int kmiInitializeBackGroundPlane(void);
 int kmiInitializeHardware(void);
 int kmiSetTAEnvironment(int, int, int, int, int);
 int kmiTAallocEx(int, int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int nlCommonTextureGetNextTextureIndex(void);
 int nlCreateTextureParam(int);
 int open_file_handle(void);
@@ -180,12 +180,12 @@ int _power(int a4, int a5, int a6)
     t4 = (int)((int)t1 % (int)0x1B);
     if ((t0 == 1) && (t4 != 0)) {
         *(unsigned short *)(((int)stk + 4)) = (*(short *)0xC0DAEA8);
-        memmove((((int)stk + 4) + 0x1C), 0xC0DAE58, 0x8);
+        game_memmove((((int)stk + 4) + 0x1C), 0xC0DAE58, 0x8);
         *(unsigned char *)(((((int)stk + 4) + 0x1C) + 0x8)) = 0x0;
         t9 = 0x0;
         t10 = (0x1B - t4);
     } else {
-        memset((((int)stk + 4) + 0x1C), 0x0, 0x9);
+        game_memset((((int)stk + 4) + 0x1C), 0x0, 0x9);
         t8 = *(signed char *)(((((int)stk + 4) + 0x1C) + 0x0));
         *(unsigned char *)(((((int)stk + 4) + 0x1C) + 0x0)) = (t8 | 0x80);
         *(unsigned short *)(((int)stk + 4)) = 0x0;
@@ -241,7 +241,7 @@ int _power(int a4, int a5, int a6)
         }
     }
     *(unsigned short *)(((*(int *)(((int)stk + 12))) + 0x0)) = (*(short *)(((int)stk + 4)));
-    return (memmove((*(int *)(((int)stk + 16))), (((int)stk + 4) + 0x1C), 0x8));
+    return (game_memmove((*(int *)(((int)stk + 16))), (((int)stk + 4) + 0x1C), 0x8));
 }
 
 

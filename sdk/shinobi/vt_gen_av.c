@@ -52,7 +52,7 @@ int kmyGetFrameBufferSize(int);
 int kmyReleaseFrameBufferHandle(int);
 int kmyRequestCallback(int);
 int kmytex_VQFreeEntry(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlCalcPoint(int, int);
 int nlDispStripTexOfs(int, int, int);
 int nlDispStripTrnsl(int, int);

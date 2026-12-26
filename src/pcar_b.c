@@ -34,7 +34,7 @@ int nlUnitVector(NLpoint3 *);
 float nlInnerProduct(NLpoint3 *, NLpoint3 *);
 int Sound_Request(int, int);
 int nlRand(void);
-int abs(int);
+int game_abs(int);
 
 /* manual: written by hand from the Dreamcast code; tools must not regenerate it */
 void pcarDrive(int car, int a5, int a6, int a7)
@@ -148,7 +148,7 @@ void pcarDrive(int car, int a5, int a6, int a7)
                 I(0x114)--;
             if (I(0x114) > 0x78)
                 I(0xBC) = -1;
-            n = abs(steer);
+            n = game_abs(steer);
             if (n > 0x1000)
                 I(0x88) = 3;
             else if (n > 0xD00)

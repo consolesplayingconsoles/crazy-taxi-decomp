@@ -6,11 +6,11 @@ int buGetLastError(int);
 int buMakeBackupFileImage(int, int);
 int buSaveFile(int, int, int, int, int, int);
 int buStat(int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int nlFree(int);
 int nlMalloc(int);
-int strcpy(int, int);
+int game_strcpy(int, int);
 int syRtcGetDate(int);
 int SaveBackupData(int a4);
 
@@ -29,10 +29,10 @@ int SaveBackupData(int a4)
     register int t24;
     register int t23;
 
-    memset((((int)stk + 8) + 0x14), 0x0, 0x60);
-    strcpy((((int)stk + 8) + 0x14), 0xC0EEC58);
-    strcpy((((int)stk + 8) + 0x26), 0xC0EEC68);
-    memmove((((int)stk + 8) + 0x48), 0xC0EEC73, 0x10);
+    game_memset((((int)stk + 8) + 0x14), 0x0, 0x60);
+    game_strcpy((((int)stk + 8) + 0x14), 0xC0EEC58);
+    game_strcpy((((int)stk + 8) + 0x26), 0xC0EEC68);
+    game_memmove((((int)stk + 8) + 0x48), 0xC0EEC73, 0x10);
     *(unsigned int *)(((int)stk + 96)) = 0xC0EEC83;
     *(unsigned int *)(((int)stk + 100)) = 0xC0EECA3;
     *(unsigned short *)(((int)stk + 104)) = 0x3;
@@ -69,7 +69,7 @@ int SaveBackupData(int a4)
                             break;
                         }
                     }
-                    memmove(0xC28CA98, (((int)stk + 8) + 0xC), 0x8);
+                    game_memmove(0xC28CA98, (((int)stk + 8) + 0xC), 0x8);
                     nlFree(t12);
                     t23 = (buGetLastError(a4));
                 }

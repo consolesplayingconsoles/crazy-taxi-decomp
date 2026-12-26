@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_ks): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int memset(int, int, int);
+int game_memset(int, int, int);
 int vmsfs_init_work_normal(int a4, int a5, int a6, int a7);
 
 int vmsfs_init_work_normal(int a4, int a5, int a6, int a7)
@@ -211,16 +211,16 @@ int vmsfs_init_work_normal(int a4, int a5, int a6, int a7)
     t39 = *(short *)(((int)stk + 20));
     *(unsigned short *)((R14 + 0x12)) = t39;
     *(unsigned short *)((R14 + 0x14)) = 0x20;
-    memset((R14 + 0x38), 0x0, 0x10);
-    memset((R14 + 0x48), 0x0, 0x100);
+    game_memset((R14 + 0x38), 0x0, 0x10);
+    game_memset((R14 + 0x48), 0x0, 0x100);
     t42 = *(int *)((R14 + 0x2C));
-    memset(t42, 0x47, 0x20);
+    game_memset(t42, 0x47, 0x20);
     t44 = *(int *)((R14 + 0x20));
-    memset(t44, 0x53, 0x20);
+    game_memset(t44, 0x53, 0x20);
     t46 = *(int *)((R14 + 0x24));
-    memset(t46, 0x46, 0x20);
+    game_memset(t46, 0x46, 0x20);
     t48 = *(int *)((R14 + 0x28));
-    t51 = memset(t48, 0x44, 0x20);
+    t51 = game_memset(t48, 0x44, 0x20);
     t53 = R1012;
     t52 = (R11 + t53);
     R0 = t51;

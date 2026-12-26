@@ -173,7 +173,7 @@ for the read). Memory: `InitSys` loads `polDC0.BIN` at `0x0C390000` (2,358,960 b
 `0x0C5CFEB0`), 65,872 bytes below the city models at `0x0C5E0000`; `0x0C5E0000`-`0x0C880000` holds the
 city's models and its streamed pieces; `motDC.BIN` from `0x0C880000`; sprites at `0x0CB40000`
 (`gdc_SpriteSetAdv`). The game's heap (`nlMalloc`, the events') is 0x30000 bytes (`InitSys`'s
-`nlInitHeapMemory` call). Shinobi's `malloc` (`0x0C14F61C`) is never set up: it calls through the
+`nlInitHeapMemory` call). Shinobi's `game_malloc` (`0x0C14F61C`) is never set up: it calls through the
 interface word at `0x0C2B9334`, which stays 0, so calling it hangs.
 
 The city streams in pieces around a point: `gdc_CoursePointLoadReq(point, radius)` (`0x0C02EE20`;
@@ -872,7 +872,7 @@ Box (`loadCity`'s argument).
 
 Game BSS: the nlMalloc heap `0C1799E8-0C1A99E8` (0x30000; peak use polled every 5 s: 22,252 B in Arcade, 40,072 B in Original with a fare aboard, 96 events), peripheral buffers `0C1A99F8` and
 `0C1B5A18` (49,184 each), NAOMI library tables `0C1C1E78-0C1EDCE4`, three 67,716-byte buffers from
-`0C1EE824` (`gdc_StreamInit`), the course pool table at `0C26C5DC`. Katana's `malloc` is never set up (see Loading).
+`0C1EE824` (`gdc_StreamInit`), the course pool table at `0C26C5DC`. Katana's `game_malloc` is never set up (see Loading).
 
 ## Small wrappers
 

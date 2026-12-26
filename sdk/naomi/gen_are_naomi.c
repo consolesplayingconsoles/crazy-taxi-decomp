@@ -12,7 +12,7 @@ int gdGdcReqCmd(int, int);
 int kdRecvFrame(void);
 int kdSetCallback(int, int, int);
 int kmSetColorClampValue(int, int, int, int, int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_dpf(int, ...);
 int mpdrv_set_dreset_ns(int);
 int mwRnaErrEntryFunc(int, int);

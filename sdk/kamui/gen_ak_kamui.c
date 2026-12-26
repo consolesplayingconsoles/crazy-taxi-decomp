@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
     int w[239];
 } Block956;
-int memcmp(int, int, int);
+int game_memcmp(int, int, int);
 int kmiBGPlaneSetPCW(int, int, int);
 int kmiBGPlaneCountWords(int);
 int kmiFBallocQueue(int, int, int, int);

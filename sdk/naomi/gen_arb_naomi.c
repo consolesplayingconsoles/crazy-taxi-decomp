@@ -7,7 +7,7 @@ int ADX_DecodeInfoExADPCM2(int, int, int);
 int ADX_DecodeInfoExLoop(int, int, int, int, int, int, int, int, int);
 int gdFsCreateHnG(int, int, int, int);
 int gdFsSetGlobalErrG(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int nlsndSeqRequest(int);
 int ADXB_DecodeHeaderAdx(int a4, int a5, int a6);
 int nlsndIcsControl(int a4, int a5, int a6);

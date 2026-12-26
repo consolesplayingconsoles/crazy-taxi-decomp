@@ -39,7 +39,7 @@ int kmyInitializeInterrupt(void);
 int kmyInitializeTA(int);
 int kmyRegisterCallback(int, int, int);
 int kmyRegisterPALEXTCallback(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int motionRootAtFrame(int, int, int, int, int);
 int motionSet(int, int, int, int, int, int, float);
 int mtxGetPos(int, int, int);

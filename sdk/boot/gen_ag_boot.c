@@ -8,7 +8,7 @@ struct o24_uint { char p[0x24]; unsigned int v; };
 struct o28_uint { char p[0x28]; unsigned int v; };
 struct o2C_uint { char p[0x2C]; unsigned int v; };
 struct o4_uint { char p[0x4]; unsigned int v; };
-int free(int);
+int game_free(int);
 int syMallocChangeIF(int);
 int syMallocInit(int a4, int a5);
 int bootRelocate(void);

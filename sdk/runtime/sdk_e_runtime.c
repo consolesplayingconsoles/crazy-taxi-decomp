@@ -25,7 +25,7 @@ extern int g_0c2b7940;
 extern char g_0c14ab18[];
 
 
-char *strncpy(char *dst, char *src, unsigned int n)
+char *game_strncpy(char *dst, char *src, unsigned int n)
 {
     char *d;
     unsigned int i;

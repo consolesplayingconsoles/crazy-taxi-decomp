@@ -13,7 +13,7 @@ int Sound_Request(int, int);
 extern int _builtin_get_imask(void);
 extern void _builtin_prefetch(void *);
 extern void _builtin_set_imask(int);
-int free(void);
+int game_free(void);
 float nlCos(int);
 int nlGetMatrix(int);
 int nlLoadMatrix(int, int);
@@ -81,7 +81,7 @@ int syMalloc_default_realloc(int a4, int a5)
         t2 = *(int *)(((a4 - 32) + 0x4));
         t3 = t2;
     }
-    free();
+    game_free();
     t5 = *(int *)0xC2B9358;
     t6 = *(int *)((t5 + 0x0));
     t7 = t6;

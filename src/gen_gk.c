@@ -1,8 +1,8 @@
 /* Straight-line functions with calls and guards (batch gen_gk): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int strlen(int);
-int strncmp(int, int, int);
+int game_strlen(int);
+int game_strncmp(int, int, int);
 int search(int a4, int a5, int a6);
 
 int search(int a4, int a5, int a6)
@@ -32,8 +32,8 @@ int search(int a4, int a5, int a6)
     R5 = a5;
     R6 = a6;
     L_C04D548:;
-    *(unsigned int *)(((int)stk + 4)) = (strlen(R4));
-    t1 = strlen(R5);
+    *(unsigned int *)(((int)stk + 4)) = (game_strlen(R4));
+    t1 = game_strlen(R5);
     t2 = *(int *)(((int)stk + 4));
     R10 = (((t1 - 1) + R5));
     R11 = ((R4 + t2));
@@ -48,7 +48,7 @@ int search(int a4, int a5, int a6)
     if (((*(signed char *)((R14 + 0x0))) != (*(signed char *)((R10 + 0x0))))) goto L_C04D5A0;
     goto L_C04D58C;
     L_C04D58C:;
-    t15 = (strncmp(((R14 - R13) + 0x1), R12, R13)) != 0;
+    t15 = (game_strncmp(((R14 - R13) + 0x1), R12, R13)) != 0;
     if (t15) goto L_C04D5A0;
     goto L_C04D59C;
     L_C04D59C:;

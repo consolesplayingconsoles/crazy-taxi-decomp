@@ -58,8 +58,8 @@ int kmiInitializeBackGroundPlane(void);
 int kmiInitializeHardware(void);
 int kmiSetTAEnvironment(int, int, int, int, int);
 int kmiTAallocEx(int, int, int);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int nlCommonTextureGetNextTextureIndex(void);
 int nlCreateTextureParam(int);
 int open_file_handle(void);
@@ -183,7 +183,7 @@ int ADXB_DecodeHeaderAiff(int a4, int a5, int a6)
     } else {
         (((struct oAA_ushort *)(a4))->v) = 0x0;
     }
-    memset((a4 + 0x4C), 0x0, 0x4);
+    game_memset((a4 + 0x4C), 0x0, 0x4);
     return (*(short *)(((int)stk + 28)));
 }
 
@@ -363,7 +363,7 @@ int ADXB_DecodeHeaderAu(int a4, int a5, int a6)
         (((struct o98_uint *)(a4))->v) = 0x0;
         (((struct oA8_ushort *)(a4))->v) = 0x4;
         (((struct oAA_ushort *)(a4))->v) = (*(int *)(((int)stk + 32)));
-        memset((a4 + 0x4C), 0x0, 0x4);
+        game_memset((a4 + 0x4C), 0x0, 0x4);
         t14 = (*(short *)(((int)stk + 28)));
     }
     return t14;
@@ -405,7 +405,7 @@ int ADXB_DecodeHeaderSpsd(int a4, int a5, int a6)
         (((struct o9C_uint *)(a4))->v) = 0x0;
         (((struct o98_uint *)(a4))->v) = 0x0;
         (((struct oA8_ushort *)(a4))->v) = 0x2;
-        memset((a4 + 0x4C), 0x0, 0x4);
+        game_memset((a4 + 0x4C), 0x0, 0x4);
         t13 = (*(short *)(((int)stk + 32)));
     }
     return t13;
@@ -446,7 +446,7 @@ int ADXB_DecodeHeaderWav(int a4, int a5, int a6)
         (((struct o9C_uint *)(a4))->v) = 0x0;
         (((struct o98_uint *)(a4))->v) = 0x0;
         (((struct oA8_ushort *)(a4))->v) = 0x1;
-        memset((a4 + 0x4C), 0x0, 0x4);
+        game_memset((a4 + 0x4C), 0x0, 0x4);
         t13 = (*(short *)(((int)stk + 32)));
     }
     return t13;

@@ -179,7 +179,7 @@ fmMngRead
 fmMngRefresh
 fmMngWrite
 fmcalccrc
-free
+game_free
 gdFsChangeDir
 gdFsCheckEof
 gdFsClose
@@ -320,10 +320,10 @@ kmiProcessVertex_15
 kmiProcessVertex_16
 kmiProcessVertex_17
 kmiUnloadDevice
-malloc
-memcmp
+game_malloc
+game_memcmp
 memcpy2
-memset
+game_memset
 mpdrv_autoflash
 mpdrv_check_port
 mpdrv_debugmode
@@ -451,8 +451,8 @@ set_fat
 set_file_info
 set_vmstime
 str_len
-strlen
-strncpy
+game_strlen
+game_strncpy
 syBtCfgSet
 syBtCheckDisc
 syBtExit

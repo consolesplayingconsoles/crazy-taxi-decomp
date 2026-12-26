@@ -25,7 +25,7 @@ int kdSetBlockWrite(int, ...);
 int kdSetCallback(int, int, int);
 int kdSetGetMediaInfoEx(int, int, int, int);
 int kmyRegisterBGPlane(int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mpdrv_dpf(int, ...);
 int mpdrv_exit(void);
 int mpdrv_set_bread_ns(int, int, int, int, int);

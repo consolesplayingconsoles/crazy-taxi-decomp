@@ -6,7 +6,7 @@ extern int vmsfs_c_getstate(int a);
 extern int vmsfs_xcreate(int a, int b, int c, int d);
 extern int ADXRNA_DiscardData(int a);
 extern void FUN_8c1e16cc(void);
-extern void *memset(void *d, int c, int n);
+extern void *game_memset(void *d, int c, int n);
 extern void vmsio_exit(void);
 extern void ADXB_Destroy(int a);
 extern void ADXCRS_Lock(void);
@@ -34,7 +34,7 @@ void ADXSJD_Destroy(int *p)
         if (p[1] != 0)
             ADXB_Destroy(p[1]);
         ADXCRS_Lock();
-        memset(p, 0, 152);
+        game_memset(p, 0, 152);
         ADXCRS_Unlock();
     }
 }

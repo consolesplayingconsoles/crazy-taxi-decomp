@@ -46,7 +46,7 @@ void _mvsto2b(char *dst, unsigned short *src)
         *dst++ = h >> (8 - 8 * i);
 }
 
-int memcmp(unsigned char *a, unsigned char *b, unsigned int n)
+int game_memcmp(unsigned char *a, unsigned char *b, unsigned int n)
 {
     unsigned int i;
 

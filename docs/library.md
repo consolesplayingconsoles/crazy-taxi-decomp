@@ -116,7 +116,7 @@ triangles; `p0`, `p1` and `p2` are the corners.
 
 | Address | Function | What it does |
 |---|---|---|
-| `0x0C14F544` | `syMallocInit` | sets up the heap: start rounded up and size down to 32 bytes, the heap's words at `0x0C2B9338`-`0x0C2B9364`, then the whole block given to `free` |
+| `0x0C14F544` | `syMallocInit` | sets up the heap: start rounded up and size down to 32 bytes, the heap's words at `0x0C2B9338`-`0x0C2B9364`, then the whole block given to `game_free` |
 | `0x0C156960` | `kmytex_ABSalloc_tail_0c156960` | the body of `kmytex_ABSalloc`: takes video memory at a given address. Finds the free block that holds the range, cuts it in up to three and lists the middle one as used; 3 when the range is not free |
 | `0x0C15725C` | `FBfree` | gives a block of video memory back and joins it with the free blocks it touches |
 | `0x0C157360` | `FBfree_tail_0c157360` | the end of `FBfree`: puts the block at the top of the free list and returns 0 |

@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_tx): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int abs(int);
+int game_abs(int);
 float nlLength(int, int, float, float);
 void calcCheck(int a4, int a5, int a6, float f4, float f5);
 
@@ -60,7 +60,7 @@ void calcCheck(int a4, int a5, int a6, float f4, float f5)
     if ((!(u15 > _builtin_fabsf((*(float *)((R14 + 0x60))))))) goto L_C045B0A;
     goto L_C045AC0;
     L_C045AC0:;
-    if (((int)(abs((*(short *)((R14 + 0xAA))))) >= (int)0x10)) goto L_C045B0A;
+    if (((int)(game_abs((*(short *)((R14 + 0xAA))))) >= (int)0x10)) goto L_C045B0A;
     goto L_C045ACE;
     L_C045ACE:;
     if ((!(9.9999994e-08f > _builtin_fabsf((*(float *)((R14 + 0x100))))))) goto L_C045B0A;

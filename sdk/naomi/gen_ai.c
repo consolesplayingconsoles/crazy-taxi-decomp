@@ -4,7 +4,7 @@
 int Exec_FogDensity(void);
 int Exec_FogColor(void);
 int Check_FogArea(void);
-int abs(int);
+int game_abs(int);
 float nlLength(int, int);
 
 

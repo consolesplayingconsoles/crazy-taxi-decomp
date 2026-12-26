@@ -1,7 +1,7 @@
 /* Straight-line functions with calls and guards (batch gen_iy): generated from the code and checked by tests. Calls are
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
-int abs(int);
+int game_abs(int);
 int courseStatusGet(int a4, int a5, int a6, int a7);
 
 int courseStatusGet(int a4, int a5, int a6, int a7)
@@ -59,7 +59,7 @@ int courseStatusGet(int a4, int a5, int a6, int a7)
     R1020 = R7;
     R1012 = 0x0;
     t0 = *(int *)((((R4 << 2) << 1) + 0xC2A3A40));
-    t2 = abs((R1020));
+    t2 = game_abs((R1020));
     R1008 = t2;
     R1016 = ((int)t2 >> 5);
     R10 = (0x1);

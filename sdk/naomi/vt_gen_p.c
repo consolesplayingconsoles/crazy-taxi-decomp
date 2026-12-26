@@ -28,7 +28,7 @@ int fileLoadCloseSlot(int);
 int fileLoadPollSlot(int);
 int fileLoadStartSlot(int, int, int, int);
 int kmyiInitializeDriverObject(int, int);
-int memset(int, int, int);
+int game_memset(int, int, int);
 int mwlRnaExecSvrHndl(int);
 int nlArcTan(float);
 int nlCalcPoint(int, int);

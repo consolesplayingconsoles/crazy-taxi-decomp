@@ -86,8 +86,8 @@ int kmSetHSyncLine(void);
 int kmiDiscardRenderPipeline(void);
 int kmiResetBoard(void);
 int kmiWriteRegister(void);
-int memmove(int, int, int);
-int memset(int, int, int);
+int game_memmove(int, int, int);
+int game_memset(int, int, int);
 int menuPutHelpBar(int, float, float);
 int mwRnaCreate(void);
 int mwRnaDiscardData(void);
@@ -363,8 +363,8 @@ void mwlSbFreeWork(int a4)
 
     if (a4 != 0) {
         t0 = *(int *)((a4 + 0x4));
-        memset(t0, 0x0, 0x100);
-        memset(a4, 0x0, 0x8);
+        game_memset(t0, 0x0, 0x100);
+        game_memset(a4, 0x0, 0x8);
         *(unsigned int *)((a4 + 0x0)) = 0x0;
     }
 }
